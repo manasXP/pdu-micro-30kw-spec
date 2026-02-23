@@ -7,40 +7,39 @@ status: draft
 # 07 – PCB Layout: Multi-Board Architecture for 30 kW PDU
 
 > [!summary] Overview
-> PCB layout documentation for the 30 kW PDU, organized as a **5-board architecture**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The 5th board — the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry board]] — consolidates all electromechanical wear items (NTC thermistors, bypass relays, output contactor) for serviceability and thermal isolation. Layout guidelines address SiC switching transients (20–35 kV/µs dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
+> PCB layout documentation for the 30 kW PDU, organized as a **4-board architecture**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The AC-Entry board (AC-ENTRY-01) merges the former Power Entry and AC-DC boards, consolidating AC input protection, EMI filtering, Vienna PFC, and DC output contactor onto a single 300×180 mm PCB. Layout guidelines address SiC switching transients (20–35 kV/µs dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
 
 ## 1. Board Architecture
 
 | Board | Function | Layers | Size (mm) | Cu Weight |
 |-------|----------|--------|-----------|-----------|
-| **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry]]** | AC input protection (NTC, bypass relay), DC output isolation (contactor), external connectors | 2 | 150 × 120 | 4 oz |
-| **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC]]** | Vienna Rectifier PFC — EMI filter, 3-phase rectification, DC bus caps. Uses MSCSM120VR1M16CTPAG SiC module (simplified layout vs discrete) | 6 | 250 × 180 | 2 oz |
+| **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]]** | AC input protection (NTC, bypass relay), EMI filter, Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | 300 × 180 | 3 oz outer, 2/1 oz inner |
 | **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]]** | DAB DC-DC converter — primary bridges, transformers, secondary bridges, output caps | 6 | 250 × 180 | 2 oz |
 | **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller]]** | dsPIC33CH512MP506, CAN bus, analog signal conditioning, OCPP/ISO 15118 | 4 | 120 × 100 | 1 oz |
 | **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux-PSU]]** | Isolated supplies — gate drive (+18 V/−5 V × 15 outputs), logic (3.3 V/5 V), fan (12 V), standby | 4 | 100 × 80 | 1 oz |
 
-See [[00-Board Partitioning]] for inter-board connector pinouts, harness design, and grounding strategy.
+See [[00-Board Partitioning]] for inter-board connector pinouts, harness design, and grounding strategy. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for why the Power Entry and AC-DC boards were combined.
 
 ## 2. System Block Diagram
 
 ```
-  AC Input     ┌──────────┐  P1b     ┌──────────┐  P2 (Bus Bar)  ┌──────────┐
-  3φ 530 VAC ─→│  Power   │ ──60A──→ │  AC-DC   │ =====920V===→  │  DC-DC   │
-  60 A    P1a  │  Entry   │  530VAC  │  Board   │     40 A       │  Board   │
-               │  Board   │          └────┬─────┘                └────┬─────┘
-  DC Output  ←─│          │←── P3a ─── 100A DC ──────────────────────┘
-  150–1000 VDC │(contactor│  (pre-contactor)
-  100 A   P3b  └────┬─────┘
-                  S4 │ Signal Harness          S1 │          S2 │
-               ┌─────┴─────────────────────────┬──┴──────┬───┴──┐
-               │         Controller Board       │         │      │
-               │         dsPIC33CH512MP506      │         │      │
-               └────────────┬───────────────────┘         │      │
-                            │ CAN / OCPP / ISO 15118      │      │
-                       ┌────┴─────┐                       │      │
-                       │  Aux PSU │ ── Gate Drive Power ──┘      │
-                       │  Board   │ ── +18 V / −5 V ────────────┘
-                       │          │ ── +24 V coil (to Power Entry via S4)
+  AC Input     ┌─────────────────────────────────┐  P2 (Bus Bar)  ┌──────────┐
+  3φ 530 VAC ─→│         AC-Entry Board          │ =====920V===→  │  DC-DC   │
+  60 A    P1a  │  AC-ENTRY-01 (300 × 180 mm)    │     40 A       │  Board   │
+               │                                 │                └────┬─────┘
+  DC Output  ←─│  [NTC/Relay] [EMI] [PFC] [Caps] │←── P3a ─── 100A ──┘
+  150–1000 VDC │  [contactor]                     │  (pre-contactor)
+  100 A   P3b  └────┬──────────┬─────────────────┘
+                  S4 │          │ S1 Harness             S2 │
+               ┌─────┴──────────┴──────────────────┬──────┴──┐
+               │         Controller Board           │         │
+               │         dsPIC33CH512MP506          │         │
+               └────────────┬───────────────────────┘         │
+                            │ CAN / OCPP / ISO 15118          │
+                       ┌────┴─────┐                           │
+                       │  Aux PSU │ ── Gate Drive Power ──────┘
+                       │  Board   │ ── +18 V / −5 V
+                       │          │ ── +24 V coil (to AC-Entry via S4)
                        └──────────┘
 ```
 
@@ -52,23 +51,21 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 |-----|-------|-----------|
 | [[00-Board Partitioning]] | Board partitioning | 5-board rationale, connector/harness definitions, grounding strategy |
 
-### 3.2 Power Entry Board (Contactor and Relay Board)
+### 3.2 AC-Entry Board (Power Entry + Vienna Rectifier PFC)
 
 | Doc | Title | Key Focus |
 |-----|-------|-----------|
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Overview]] | Board overview | 150×120 mm, 2-layer, 4 oz Cu, NTC/relay/contactor zones, creepage analysis |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Overview]] | Board overview | 300×180 mm, 6-layer, 3 oz outer; 5 zones (Power Entry, EMI, PFC, DC Bus, DC Output) |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] | Trade-off analysis | Why Power Entry + AC-DC were merged; P1b elimination |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment|AC-Entry Stack-Up]] | Stack-up and layer assignment | 6-layer, 3 oz outer, Phase C on L5, zone copper map |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/02-Power Loop Analysis|AC-Entry Power Loops]] | Power loop analysis | Vienna PFC loop ≤10 nH, DC bus charge loop, Zone P isolation |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout|AC-Entry Gate Drivers]] | Gate driver layout | Isolated drivers × 6, Kelvin source, MSCSM120VR1M16CTPAG module |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal]] | Thermal layout | Module heatsink, thermal vias, IPC-2152, Zone P thermal budget |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI]] | EMI-aware layout | CM current, switching node area, filter separation, Zone P containment |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance|AC-Entry Creepage]] | Creepage and clearance | 4 voltage domains, 2 PCB slots, expanded DRC net classes |
 
-### 3.3 AC-DC Board (Vienna Rectifier PFC)
-
-| Doc | Title | Key Focus |
-|-----|-------|-----------|
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Overview]] | Board overview | 250×180 mm, 6-layer, BOM cross-references |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/01-Stack-Up and Layer Assignment|AC-DC Stack-Up]] | Stack-up and layer assignment | 6-layer, 2 oz Cu, zone map (EMI → rectifier → DC bus) |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/02-Power Loop Analysis|AC-DC Power Loops]] | Power loop analysis | Vienna PFC loop ≤10 nH, DC bus charge loop |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/03-Gate Driver Layout|AC-DC Gate Drivers]] | Gate driver layout | STGAP2SiC × 6, Kelvin source, bootstrap |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/04-Thermal Layout|AC-DC Thermal]] | Thermal layout | TO-247 heatsink, thermal vias, IPC-2152 traces |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/05-EMI-Aware Layout|AC-DC EMI]] | EMI-aware layout | CM choke placement, switching node area, filter grounding |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|AC-DC Creepage]] | Creepage and clearance | AC input 530 VAC, DC bus 920 VDC, safety distances |
+> [!note] Deprecated Boards
+> The standalone [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC]] board docs are retained for reference but superseded by the AC-Entry board docs above.
 
 ### 3.4 DC-DC Board (DAB Converter)
 
@@ -108,18 +105,19 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 
 | Parameter | Target | Board | Rationale |
 |-----------|--------|-------|-----------|
-| Vienna PFC loop L_loop | ≤10 nH | AC-DC | Overshoot <170 V at 10 A/ns on 650 V devices |
+| Vienna PFC loop L_loop | ≤10 nH | AC-Entry | Overshoot <170 V at 10 A/ns on 1200 V devices |
 | DAB primary loop L_loop (PCB) | ≤8 nH | DC-DC | Package L (~24 nH) dominates; total ≤34 nH for 1200 V margin |
 | DAB secondary loop L_loop | ≤12 nH | DC-DC | Secondary has active switches — wide pours for 33 A/phase, low loop L critical for ZVS transitions |
-| Gate loop inductance | <5 nH | AC-DC, DC-DC | dV/dt immunity and Miller clamp effectiveness |
-| Switching node area (PFC) | ≤1 cm² | AC-DC | CM noise ∝ dV/dt × area |
+| Gate loop inductance | <5 nH | AC-Entry, DC-DC | dV/dt immunity and Miller clamp effectiveness |
+| Switching node area (PFC) | ≤1 cm² | AC-Entry | CM noise ∝ dV/dt × area |
 | Switching node area (DAB) | ≤1.5 cm² | DC-DC | CM noise ∝ dV/dt × area |
-| EMI filter ↔ power stage gap | ≥20 mm | AC-DC | Per [[05-EMI Filter Design]] risk table |
-| DC bus bus bar inductance | <5 nH | AC-DC ↔ DC-DC | Avoid additional overshoot at DAB input |
-| Creepage (AC input → PE) | 10 mm | AC-DC, Power Entry | IEC 62368-1, PD2, IIIb, reinforced |
-| Creepage (DC bus → PE) | 14 mm | AC-DC, DC-DC | IEC 62368-1, 920 VDC, reinforced |
-| Creepage (DC output → PE) | 15 mm | DC-DC, Power Entry | IEC 62368-1, 1000 VDC, reinforced |
-| Creepage (AC zone → DC zone) | ≥20 mm | Power Entry | Reinforced insulation, PCB slot between voltage domains |
+| EMI filter ↔ power stage gap | ≥20 mm | AC-Entry | Per [[05-EMI Filter Design]] risk table |
+| DC bus bus bar inductance | <5 nH | AC-Entry ↔ DC-DC | Avoid additional overshoot at DAB input |
+| Creepage (AC input → PE) | 10 mm | AC-Entry | IEC 62368-1, PD2, IIIb, reinforced |
+| Creepage (DC bus → PE) | 14 mm | AC-Entry, DC-DC | IEC 62368-1, 920 VDC, reinforced |
+| Creepage (DC output → PE) | 15 mm | AC-Entry, DC-DC | IEC 62368-1, 1000 VDC, reinforced |
+| Creepage (AC zone → DC bus) | ≥20 mm | AC-Entry | Reinforced insulation, PCB Slot 1 |
+| Creepage (DC bus → DC output) | ≥20 mm | AC-Entry | Reinforced insulation, PCB Slot 2 |
 | Primary-secondary isolation | 4 kV hipot | DC-DC, Aux-PSU | Reinforced insulation per IEC 62368-1 |
 | Signal harness length | ≤200 mm | All | Minimize EMI pickup and propagation delay |
 
@@ -136,7 +134,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | [[05-EMI Filter Design]] | CM/DM noise sources, Cdh values, 20 mm separation rule |
 | [[06-Firmware Architecture]] | HS-PWM dead-time settings, PWM frequencies, control signal mapping |
 | [[08-Power-On Sequence and Inrush Management]] | NTC, relay, contactor specs; startup sequence timing |
-| [[10-Mechanical Integration]] | Enclosure, 5-board mounting, bus bar routing, airflow path |
+| [[10-Mechanical Integration]] | Enclosure, 4-board mounting, bus bar routing, airflow path |
 | [[SiC Device Thermal Parameters]] | Package types, Rth, HiP247-4 pinout, gate driver thermal |
 
 ---
@@ -147,3 +145,4 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: updated board descriptions, signal harnesses, design targets; removed LLC/STM32/HRTIM references |
+| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry (AC-ENTRY-01): 5→4 board architecture, replaced Power Entry + AC-DC sections with AC-Entry, updated block diagram, design targets, and cross-references |

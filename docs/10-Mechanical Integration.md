@@ -10,7 +10,7 @@ aliases: [Mechanical Integration, Enclosure Design]
 
 ## 1. Overview
 
-This document defines the mechanical integration of the 30 kW PDU module, covering how five PCBs (AC-DC, DC-DC, Controller, Aux PSU, and Power Entry), the shared heatsink assembly, fan system, bus bars, signal harnesses, and external connectors are packaged into a single hot-swappable enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs.
+This document defines the mechanical integration of the 30 kW PDU module, covering how four PCBs (AC-Entry, DC-DC, Controller, Aux PSU), the shared heatsink assembly, fan system, bus bars, signal harnesses, and external connectors are packaged into a single hot-swappable enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs. The AC-Entry board (AC-ENTRY-01) merges the former Power Entry and AC-DC boards into a single 300×180 mm PCB.
 
 ### 1.1 Scope
 
@@ -103,17 +103,18 @@ The mechanical design addresses:
 | FRONT PANEL  [AC IN]  [CAN] [ETH] [LEDs]  [HANDLE/LATCH]   |
 +-------------------------------------------------------------+
 |                                                              |
-|  +----------------------+    +----------------------+        |
-|  |                      |    |                      |        |
-|  |     AC-DC Board      |    |     DC-DC Board      |        |
-|  |     250 x 180 mm     | P2 |     250 x 180 mm     |        |
-|  |                      |<-->|                      |        |
-|  |  [EMI]  [PFC]  [Caps]|bus | [Pri] [Xfmr] [Sec]   |        |
-|  |                      |bar |                      |        |
-|  +----------+-----------+    +----------+-----------+        |
-|             |                           |                    |
-|       +-----+------+  +------------+    |  output bus bar    |
-|       |  Aux PSU   |  | Controller |    |  to rear panel     |
+|  +-------------------------------+  +----------------------+|
+|  |                               |  |                      ||
+|  |   AC-Entry Board              |  |     DC-DC Board      ||
+|  |   AC-ENTRY-01                 |P2|     250 x 180 mm     ||
+|  |   300 x 180 mm               |<>|                      ||
+|  |                               |bb| [Pri] [Xfmr] [Sec]   ||
+|  | [NTC][EMI][PFC][Caps][EV200]  |  |                      ||
+|  |                               |  +----------+-----------+|
+|  +----------+--------------------+             |             |
+|             |                                  |             |
+|       +-----+------+  +------------+    output bus bar       |
+|       |  Aux PSU   |  | Controller |    to rear panel        |
 |       |  100 x 80  |  | 120 x 100  |    v                    |
 |       +------------+  +------------+  [DC OUT STUDS]         |
 |                                                              |
@@ -126,6 +127,9 @@ The mechanical design addresses:
 | REAR PANEL      [DC+] [DC-] [PE]     [FAN EXHAUST GRILLE]   |
 +-------------------------------------------------------------+
 ```
+
+> [!note] AC-Entry Board Size
+> The AC-Entry board (300×180 mm) is larger than the former AC-DC board (250×180 mm) due to the merged Zone P (Power Entry) and Zone D (DC Output/Contactor). It fits within the 455 mm enclosure width: 300 mm (AC-Entry) + 250 mm (DC-DC) ≤ 455 mm with P2 bus bar overlap at the board junction.
 
 ### 3.2 Side Profile (Cross-Section)
 
@@ -152,8 +156,8 @@ The mechanical design addresses:
 
 | Rule | Specification |
 |------|---------------|
-| AC-DC board position | Left side, adjacent to AC input connector |
-| DC-DC board position | Right side, adjacent to DC output studs |
+| AC-Entry board position | Left side, spanning from AC input connector to bus bar junction (300 mm) |
+| DC-DC board position | Right side, adjacent to DC output studs (250 mm) |
 | Controller board position | Bottom-center, below power boards, shielded from power stage EMI |
 | Aux PSU position | Bottom-left, between AC-DC and controller, close to gate drive outputs |
 | Board-to-board clearance | >= 10 mm vertical, >= 5 mm horizontal (airflow channels) |
@@ -166,12 +170,13 @@ The mechanical design addresses:
 The airflow path is designed as a single front-to-rear pass:
 
 1. **Intake** — air enters through bottom and front ventilation slots, passes through removable dust filter
-2. **EMI filter section** — low-loss components, air pre-heats minimally (~2-3 C)
-3. **PFC MOSFETs and boost inductors** — primary heat source on AC-DC board; PFC module (MSCSM120VR1M16CTPAG) baseplate conducts heat to heatsink fins below
-4. **DC bus capacitors** — moderate heating, benefits from airflow
-5. **DAB primary H-bridge MOSFETs** — major heat source on DC-DC board bottom side, mounted directly to heatsink
-6. **Transformers and DAB secondary H-bridge MOSFETs** — remaining losses on DC-DC board; secondary MOSFETs are on the top side with top-side heatsink pads or thermal vias to the bottom-side heatsink
-7. **Exhaust fans** — pull air through the entire heatsink fin field and exhaust through rear grille
+2. **Power Entry section (Zone P)** — NTCs, relays, contactor (~18 W steady-state); coolest air, minimal pre-heating
+3. **EMI filter section (Zone A)** — low-loss components, air pre-heats minimally (~2-3 C)
+4. **PFC MOSFETs and boost inductors (Zone B)** — primary heat source on AC-Entry board; PFC module (MSCSM120VR1M16CTPAG) baseplate conducts heat to heatsink fins below
+5. **DC bus capacitors (Zone C)** — moderate heating, benefits from airflow
+6. **DAB primary H-bridge MOSFETs** — major heat source on DC-DC board bottom side, mounted directly to heatsink
+7. **Transformers and DAB secondary H-bridge MOSFETs** — remaining losses on DC-DC board; secondary MOSFETs are on the top side with top-side heatsink pads or thermal vias to the bottom-side heatsink
+8. **Exhaust fans** — pull air through the entire heatsink fin field and exhaust through rear grille
 
 > [!warning] DAB secondary-side thermal consideration
 > Unlike the LLC topology where the secondary uses passive diodes, the DAB secondary has active SiC MOSFETs generating switching and conduction losses. Total DC-DC losses remain similar (per [[04-Thermal Budget]]), but heat is distributed differently: more loss on the secondary side and less on the primary side compared to LLC. Top-side cooling of secondary MOSFETs requires adequate clearance and possibly a secondary heatsink bar or thermal pad to the enclosure top cover.
@@ -442,10 +447,10 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 | ID | Connector | Mating Pair | Rating | From -> To |
 |----|-----------|-------------|--------|-----------|
-| P2 | Bus bar (bolted) | M4 bolted pads | 920 VDC, 40 A | AC-DC -> DC-DC |
-| P4 | Molex Micro-Fit 3.0, 8-pin (43025-0800) | 43020-0801 | 18 VDC, 0.5 A/pin | Aux PSU -> AC-DC & DC-DC gate drives |
+| P2 | Bus bar (bolted) | M4 bolted pads | 920 VDC, 40 A | AC-Entry -> DC-DC |
+| P4 | Molex Micro-Fit 3.0, 8-pin (43025-0800) | 43020-0801 | 18 VDC, 0.5 A/pin | Aux PSU -> AC-Entry & DC-DC gate drives |
 | P5 | Molex Micro-Fit 3.0, 4-pin (43025-0400) | 43020-0401 | 5 VDC, 1 A/pin | Aux PSU -> Controller board |
-| S1 | Molex Pico-Lock 12-pin (504050-1200) | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-DC (PFC PWM, ADC, fault) |
+| S1 | Molex Pico-Lock 12-pin (504050-1200) | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-Entry (PFC PWM, ADC, fault) |
 | S2 | Molex Pico-Lock 16-pin (504050-1600) | 504051-1601 | 3.3 V signal, 50 mA | Controller -> DC-DC (DAB PWM, ADC, fault) |
 | F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Fan 1 power |
 | F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Fan 2 power |
@@ -472,13 +477,13 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 | Board | Mount Surface | Standoff Height | Standoff Type | Fastener | Count |
 |-------|--------------|-----------------|---------------|----------|-------|
-| AC-DC | Heatsink | 0 mm (direct via module screws) + 8 mm corner standoffs | Brass, M3/M4, nickel-plated | M4 x 10 module screws + M3 x 6 corner | 4 module mounting + 4 corner |
+| AC-Entry | Heatsink | 0 mm (direct via module screws) + 8 mm corner standoffs | Brass, M3/M4, nickel-plated | M4 x 10 module screws + M3 x 6 corner | 4 module mounting + 6 corner (300 mm board) |
 | DC-DC | Heatsink | 0 mm (direct via MOSFET screws) + 8 mm corner standoffs | Brass, M3, nickel-plated | M3 x 8 pan-head + Belleville | 12 primary MOSFET + 4 corner |
 | Controller | Enclosure floor | 8 mm | Nylon, M3 (isolated from chassis ground) | M3 x 6 nylon screw | 4 corner |
 | Aux PSU | Enclosure floor | 6 mm | Brass, M3, nickel-plated | M3 x 6 pan-head | 4 corner |
 
-> [!note] AC-DC module mounting
-> The MSCSM120VR1M16CTPAG PFC module has an integrated baseplate with 4 factory-provided M4 mounting holes. This simplifies the AC-DC board mounting compared to the previous discrete MOSFET design: instead of 18 individual MOSFET screws, the module bolts down with 4 screws through the PCB into the heatsink. The module's baseplate provides uniform thermal contact without individual TIM pad placement for each device.
+> [!note] AC-Entry module mounting
+> The MSCSM120VR1M16CTPAG PFC module has an integrated baseplate with 4 factory-provided M4 mounting holes. This simplifies the AC-Entry board mounting in Zone B: instead of 18 individual MOSFET screws, the module bolts down with 4 screws through the PCB into the heatsink. The module's baseplate provides uniform thermal contact without individual TIM pad placement for each device. The AC-Entry board (300×180 mm) requires 6 corner standoffs instead of 4 due to its larger footprint.
 
 > [!note] DC-DC board high MOSFET count
 > The DAB topology uses 24 discrete MOSFETs (12 primary + 12 secondary). Only the 12 primary-side MOSFETs (bottom side) mount directly to the heatsink via M3 screws. The 12 secondary-side MOSFETs are on the top side of the PCB and are cooled via thermal vias and an optional top-side heatsink bar. For designs where individual MOSFET screw mounting of 12 devices is impractical, consider daughter card sub-assemblies for each H-bridge leg (3 MOSFETs per daughter card, 4 daughter cards total on the primary side).
@@ -635,8 +640,8 @@ An optional internal EMC shield (0.5 mm aluminum sheet) can be installed between
 | 1 | Install heatsink into enclosure baseplate | 6x M4 x 10 flat-head, from below | 1.2 N-m |
 | 2 | Apply thermal grease to heatsink at PFC module location | Shin-Etsu TC-30AG, stencil-applied | — |
 | 3 | Apply TIM pads to heatsink at DAB primary MOSFET locations | Pre-cut GP3000S pads, peel-and-place | — |
-| 4 | Install AC-DC board corner standoffs into heatsink | 4x M3 brass standoffs, threaded insert | Hand-tight |
-| 5 | Mount AC-DC board onto heatsink | 4x M4 x 10 module mounting screws + Belleville washers; 4x M3 x 6 at corner standoffs | 0.9 N-m (module) / 0.3 N-m (corners) |
+| 4 | Install AC-Entry board corner standoffs into heatsink | 6x M3 brass standoffs, threaded insert | Hand-tight |
+| 5 | Mount AC-Entry board onto heatsink | 4x M4 x 10 module mounting screws + Belleville washers; 6x M3 x 6 at corner standoffs | 0.9 N-m (module) / 0.3 N-m (corners) |
 | 6 | Install DC-DC board corner standoffs | 4x M3 brass standoffs | Hand-tight |
 | 7 | Mount DC-DC board onto heatsink | 12x M3 x 8 primary MOSFET screws + Belleville washers; 4x M3 x 6 at corner standoffs | 0.45 N-m |
 | 8 | Install P2 DC bus bar | 4x M4 hex-flange bolts (2 per board) | 1.0 N-m |
@@ -652,23 +657,25 @@ An optional internal EMC shield (0.5 mm aluminum sheet) can be installed between
 | 18 | Install fan bracket with 2x fans | 8x M4 screws with rubber grommets | 0.5 N-m |
 | 19 | Connect fan power (F1, F2) and control (F3) harnesses | JST PH connectors | — |
 | 20 | Connect NTC harnesses (T1, T2) | JST PH connectors | — |
-| 21 | Route AC input cables from front panel to AC-DC board | Ring terminals, M6 stud nuts | 2.0 N-m |
+| 21 | Route AC input cables from front panel to AC-Entry board (Zone P) | Ring terminals, M6 stud nuts | 2.0 N-m |
 | 22 | Install dust filter at intake | Snap-in frame | — |
 | 23 | Close top cover | 4x M3 captive screws | 0.3 N-m |
 | 24 | Final inspection: verify all panel screws torqued, harnesses seated, no loose hardware | — | — |
 
 ### 11.2 Disassembly for Board Replacement
 
-To replace a single power board (e.g., AC-DC):
+To replace the AC-Entry board:
 
 1. Remove top cover (4x captive screws)
-2. Disconnect signal harness S1 (Pico-Lock release tab)
+2. Disconnect signal harnesses S1 (Pico-Lock) and S4 (Micro-Fit 3.0)
 3. Disconnect power harness P4 (Micro-Fit 3.0 release tab)
-4. Remove P2 bus bar (4x M4 bolts — only the 2 bolts on the target board side if using Option B heatsink)
-5. Remove 4x module mounting screws and 4x corner standoff screws
-6. Lift board vertically off heatsink
-7. Clean and replace thermal grease / TIM pads on heatsink
-8. Install replacement board (reverse of above)
+4. Remove P2 bus bar (4x M4 bolts — only the 2 bolts on the AC-Entry side)
+5. Disconnect P3a bus bar/studs (DC-DC output to contactor)
+6. Remove 4x module mounting screws and 6x corner standoff screws
+7. Disconnect AC input cables from P1a (M6 stud nuts)
+8. Lift board vertically off heatsink
+9. Clean and replace thermal grease / TIM pads on heatsink
+10. Install replacement board (reverse of above)
 
 Estimated field replacement time: < 15 minutes per board.
 
@@ -679,7 +686,7 @@ Estimated field replacement time: < 15 minutes per board.
 - [[07-PCB-Layout/00-Board Partitioning|00-Board Partitioning]] — Board dimensions, layer counts, connector pinout definitions, harness specifications
 - [[04-Thermal Budget]] — Loss allocation per board, thermal derating curves, CFD simulation parameters
 - [[07-PCB-Layout/__init|07-PCB Layout]] — PCB-level thermal and mechanical constraints, keepout zones
-- [[07-PCB-Layout/AC-DC/04-Thermal Layout|AC-DC Thermal Layout]] — PFC module pad placement, heatsink mounting hole pattern, TIM application area
+- [[07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal Layout]] — PFC module pad placement, heatsink mounting hole pattern, TIM application area, Zone P thermal budget
 - [[07-PCB-Layout/DC-DC/04-Thermal Layout|DC-DC Thermal Layout]] — DAB MOSFET thermal interface, primary/secondary heatsink mounting
 - [[09-Protection and Safety]] — Fan failure detection logic, OTP thresholds, fault response matrix
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, pre-charge contactor mechanical placement
