@@ -1,0 +1,666 @@
+---
+tags: [PDU, firmware, ADC, DMA, dsPIC33CH, dual-core]
+created: 2026-02-23
+---
+
+# 06 – ADC Pipeline and DMA Configuration
+
+> [!note] Scope
+> This document covers **dual-core ADC architecture, PWM-triggered sampling, DMA buffer layout, hardware oversampling (accumulation mode), software filter chains, and trigger routing** for the dsPIC33CH512MP506. For the ADC signal list, channel allocation, and sampling rate requirements, see [[06-Firmware Architecture]] §2. For the dual-core partitioning rationale, see [[06-Firmware Architecture]] §1.3.
+
+> [!warning] Migration Note
+> This is a complete rewrite from the STM32G474RE version. The dsPIC33CH dual-core architecture is fundamentally different: each core has its own dedicated ADC module, there is no injected/regular group distinction, PWM generators provide direct ADC trigger outputs (ADTRGx), and there is no FMAC co-processor. The STM32 ES0430 errata concern is eliminated entirely by the dual-core ADC separation.
+
+---
+
+## 1. Dual-Core ADC Architecture
+
+The dsPIC33CH512MP506 contains two independent processor cores (master and slave), each with its own dedicated ADC module, DMA controller, and PWM peripherals. Unlike the STM32G474 where five ADC instances are shared across a single CPU, the dsPIC architecture provides complete hardware isolation between the PFC and DAB signal acquisition paths.
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        SLAVE CORE (PFC)                                 │
+│                                                                         │
+│  HS-PWM PG1 ADTRG ──→ Slave ADC ──→ I_A, V_A                         │
+│  HS-PWM PG2 ADTRG ──→ Slave ADC ──→ I_B, V_B                         │
+│  HS-PWM PG3 ADTRG ──→ Slave ADC ──→ I_C, V_C, V_bus                  │
+│                           │                                             │
+│                           ▼                                             │
+│                    ADCBUFx registers ──→ ISR direct read                │
+│                           │                                             │
+│                           ▼                                             │
+│                    PFC dq-frame control loop (140 kHz)                  │
+│                                                                         │
+│  Timer1 (1 kHz) ──→ Slave ADC ──→ V_cap_top, V_cap_bot                │
+│                           │                                             │
+│                           ▼                                             │
+│                    DMA ──→ RAM buffer ──→ background task               │
+│                                                                         │
+│  ═══════════════ MSI Mailbox (1 kHz) ═══════════════════                │
+│          V_bus, I_rms, PFC_state → Master Core                          │
+│                                                                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│                       MASTER CORE (DAB + Monitor)                       │
+│                                                                         │
+│  HS-PWM PG4 ADTRG ──→ Master ADC ──→ V_out, I_out                     │
+│  HS-PWM PG4/PG6/PG8 ADTRG ──→ Master ADC ──→ I_DAB_ph1/2/3           │
+│                           │                                             │
+│                           ▼                                             │
+│                    ADCBUFx registers ──→ ISR direct read                │
+│                           │                                             │
+│                           ▼                                             │
+│                    DAB phase-shift control loop (100 kHz)               │
+│                                                                         │
+│  Timer1 (100 Hz) ──→ Master ADC ──→ T_SiC_PFC, T_SiC_DAB,            │
+│                                      T_magnetics, T_ambient, V_aux     │
+│                           │                                             │
+│                           ▼                                             │
+│                    DMA ──→ RAM buffer ──→ thermal derating task          │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 1.1 Key Differences from STM32G474
+
+| Aspect | STM32G474RE | dsPIC33CH512MP506 |
+|--------|------------|-------------------|
+| ADC instances | 5 shared across 1 CPU | 1 per core (2 total, fully isolated) |
+| Conversion groups | Injected + Regular per instance | Scan mode with trigger sources (no distinction) |
+| Trigger routing | HRTIM ADC trigger events (indirect) | PWM PGx ADTRG output (direct, per generator) |
+| DMA buffering | Circular double-buffer (HT+TC) | Auto-reload DMA (simpler configuration) |
+| Hardware filter | FMAC co-processor (IIR/FIR) | None — software DSP (single-cycle MAC) |
+| Errata risk | ES0430 regular/injected intermix | None — each core owns its ADC exclusively |
+| Cross-path data | Direct register access (same CPU) | MSI mailbox (inter-core protocol) |
+
+---
+
+## 2. Slave Core ADC (PFC Signals)
+
+The slave core ADC handles all signals required for the Vienna rectifier PFC control loop. The slave core runs the inner current loop at 140 kHz and the bus voltage outer loop at 1 kHz.
+
+### 2.1 PWM-Triggered High-Speed Channels
+
+Each PFC PWM generator (PG1, PG2, PG3) has a dedicated ADC trigger output (`ADTRGx`) that fires at the center of the PWM period. This ensures current sampling occurs at the midpoint of the switching cycle, capturing the average inductor current without switching noise.
+
+**Trigger mechanism:** The PWM module `PGxTRIGA/B/C` register defines the trigger point within the PWM period. Setting `PGxTRIGA = PGxPER / 2` places the trigger at center-of-PWM. The ADC trigger is directly routed — no intermediate "HRTIM trigger event" routing table is needed.
+
+```c
+/* Slave Core — PFC Current Control ISR
+ * Triggered by PG1 ADTRG at center-of-PWM (140 kHz)
+ * All three PG triggers are phase-aligned, so all channels convert simultaneously
+ */
+void __attribute__((interrupt, auto_psv)) _ADCAN0Interrupt(void)
+{
+    IFS5bits.ADCAN0IF = 0;  /* Clear interrupt flag */
+
+    /* Direct register reads from dedicated ADC buffers — ~100 ns total */
+    int16_t ia_raw = ADCBUF0;   /* AN0: I_A (phase A current) */
+    int16_t ib_raw = ADCBUF1;   /* AN1: I_B (phase B current) */
+    int16_t ic_raw = ADCBUF2;   /* AN2: I_C (phase C current) */
+
+    int16_t va_raw = ADCBUF3;   /* AN3: V_A (grid voltage phase A) */
+    int16_t vb_raw = ADCBUF4;   /* AN4: V_B (grid voltage phase B) */
+    int16_t vc_raw = ADCBUF5;   /* AN5: V_C (grid voltage phase C) */
+
+    int16_t vbus_raw = ADCBUF6; /* AN6: V_DC_bus */
+
+    /* Scale to engineering units */
+    float ia   = (float)ia_raw   * ADC_TO_AMPS;
+    float ib   = (float)ib_raw   * ADC_TO_AMPS;
+    float ic   = (float)ic_raw   * ADC_TO_AMPS;
+    float va   = (float)va_raw   * ADC_TO_VGRID;
+    float vb   = (float)vb_raw   * ADC_TO_VGRID;
+    float vc   = (float)vc_raw   * ADC_TO_VGRID;
+    float vbus = (float)vbus_raw * ADC_TO_VBUS;
+
+    /* Clarke → Park → PI → Inverse Park → SVM → PWM update */
+    PFC_dq_Control(ia, ib, ic, va, vb, vc, vbus);
+}
+```
+
+**Why direct register reads (no DMA) for high-speed channels:**
+- ISR execution is deterministic (< 3 us at 100 MIPS slave core clock)
+- ADCBUFx registers are dedicated per channel — no race condition
+- DMA interrupt latency would add unnecessary jitter to the control loop
+- This is analogous to the STM32 injected group JDRx read, but simpler (no injected rank indexing)
+
+### 2.2 High-Speed Channel Assignment
+
+| ADC Channel (Slave) | Signal | Pin | Trigger Source | Sample Rate |
+|---------------------|--------|-----|---------------|-------------|
+| AN0 (dedicated S&H) | I_A (phase A current) | RA0 | PG1 ADTRG | 140 kHz |
+| AN1 (dedicated S&H) | I_B (phase B current) | RA1 | PG2 ADTRG | 140 kHz |
+| AN2 (dedicated S&H) | I_C (phase C current) | RB0 | PG3 ADTRG | 140 kHz |
+| AN3 (shared S&H) | V_A (grid voltage) | RB1 | PG1 ADTRG | 140 kHz |
+| AN4 (shared S&H) | V_B (grid voltage) | RB2 | PG2 ADTRG | 140 kHz |
+| AN5 (shared S&H) | V_C (grid voltage) | RB3 | PG3 ADTRG | 140 kHz |
+| AN6 (shared S&H) | V_DC_bus | RC0 | PG3 ADTRG | 140 kHz |
+
+> [!tip] Dedicated vs Shared S&H
+> The dsPIC33CH ADC module provides dedicated sample-and-hold circuits for the first few analog inputs (AN0–AN3 typically). Phase currents are assigned to dedicated S&H channels for simultaneous sampling. Grid voltages and bus voltage use the shared S&H, which is acceptable since these signals change slowly relative to the sampling rate.
+
+### 2.3 Timer-Triggered Low-Speed Channels (Slave Core)
+
+The DC-link capacitor split voltages (V_cap_top and V_cap_bot) are used for capacitor balance monitoring and do not require high-speed sampling. These are triggered by Timer1 on the slave core at 1 kHz.
+
+| ADC Channel (Slave) | Signal | Trigger Source | Sample Rate | Notes |
+|---------------------|--------|---------------|-------------|-------|
+| AN7 (shared S&H) | V_cap_top | Timer1 (1 kHz) | 1 kHz | DMA to RAM |
+| AN8 (shared S&H) | V_cap_bot | Timer1 (1 kHz) | 1 kHz | DMA to RAM |
+
+```c
+/* Slave core Timer1 configuration for low-speed ADC trigger */
+void SlaveADC_SlowTrigger_Init(void)
+{
+    /* Timer1: 1 kHz period from Fp = 100 MHz / 2 = 50 MHz */
+    T1CONbits.TON = 0;
+    T1CONbits.TCKPS = 0b01;    /* 1:8 prescaler → 6.25 MHz */
+    PR1 = 6250 - 1;            /* 6.25 MHz / 6250 = 1 kHz */
+
+    /* ADC trigger on Timer1 period match */
+    ADTRIG0Lbits.TRGSRC7 = 0x0C;  /* AN7 trigger = Timer1 period */
+    ADTRIG0Lbits.TRGSRC8 = 0x0C;  /* AN8 trigger = Timer1 period */
+
+    T1CONbits.TON = 1;
+}
+```
+
+---
+
+## 3. Master Core ADC (DAB + Monitor Signals)
+
+The master core ADC handles all DAB (Dual Active Bridge) converter feedback signals and slow-speed monitoring channels (temperatures, auxiliary voltages). The master core runs the DAB phase-shift control at 100 kHz and thermal management at 10–100 Hz.
+
+### 3.1 PWM-Triggered High-Speed Channels
+
+| ADC Channel (Master) | Signal | Pin | Trigger Source | Sample Rate |
+|---------------------|--------|-----|---------------|-------------|
+| AN0 (dedicated S&H) | V_out (output voltage) | RA0 | PG4 ADTRG | 100 kHz |
+| AN1 (dedicated S&H) | I_out (output current) | RA1 | PG4 ADTRG | 100 kHz |
+| AN2 (dedicated S&H) | I_DAB_ph1 (transformer phase 1) | RB0 | PG4 ADTRG | 100 kHz |
+| AN3 (shared S&H) | I_DAB_ph2 (transformer phase 2) | RB1 | PG6 ADTRG | 100 kHz |
+| AN4 (shared S&H) | I_DAB_ph3 (transformer phase 3) | RB2 | PG8 ADTRG | 100 kHz |
+
+```c
+/* Master Core — DAB Control ISR
+ * Triggered by PG4 ADTRG at center-of-PWM (100 kHz)
+ */
+void __attribute__((interrupt, auto_psv)) _ADCAN0Interrupt(void)
+{
+    IFS5bits.ADCAN0IF = 0;
+
+    /* Direct register reads */
+    int16_t vout_raw     = ADCBUF0;  /* AN0: V_out */
+    int16_t iout_raw     = ADCBUF1;  /* AN1: I_out */
+    int16_t idab1_raw    = ADCBUF2;  /* AN2: I_DAB phase 1 */
+    int16_t idab2_raw    = ADCBUF3;  /* AN3: I_DAB phase 2 */
+    int16_t idab3_raw    = ADCBUF4;  /* AN4: I_DAB phase 3 */
+
+    float vout  = (float)vout_raw  * ADC_TO_VOUT;
+    float iout  = (float)iout_raw  * ADC_TO_IOUT;
+    float idab1 = (float)idab1_raw * ADC_TO_IDAB;
+    float idab2 = (float)idab2_raw * ADC_TO_IDAB;
+    float idab3 = (float)idab3_raw * ADC_TO_IDAB;
+
+    /* Apply V_out filter → CC/CV control → phase-shift update */
+    DAB_PhaseShift_Control(vout, iout, idab1, idab2, idab3);
+}
+```
+
+### 3.2 Timer-Triggered Low-Speed Channels (Master Core)
+
+Temperature NTCs and auxiliary voltage monitoring run at 10–100 Hz, triggered by Timer1 on the master core. These channels use hardware oversampling (16x accumulation) and DMA transfer.
+
+| ADC Channel (Master) | Signal | Trigger Source | Sample Rate | Oversample |
+|---------------------|--------|---------------|-------------|-----------|
+| AN5 (shared S&H) | T_SiC_PFC | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN6 (shared S&H) | T_SiC_DAB | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN7 (shared S&H) | T_magnetics | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN8 (shared S&H) | T_ambient | Timer1 (10 Hz) | 10 Hz | 16x |
+| AN9 (shared S&H) | V_aux_12V | Timer1 (100 Hz) | 100 Hz | 16x |
+
+```c
+/* Master core Timer1 configuration for slow ADC channels */
+void MasterADC_SlowTrigger_Init(void)
+{
+    T1CONbits.TON = 0;
+    T1CONbits.TCKPS = 0b11;    /* 1:256 prescaler */
+    PR1 = (uint16_t)((FCY / 256 / 100) - 1);  /* 100 Hz base rate */
+
+    /* Assign Timer1 period match as trigger for slow channels */
+    ADTRIG1Lbits.TRGSRC5  = 0x0C;  /* AN5 trigger = Timer1 */
+    ADTRIG1Lbits.TRGSRC6  = 0x0C;  /* AN6 trigger = Timer1 */
+    ADTRIG1Hbits.TRGSRC7  = 0x0C;  /* AN7 trigger = Timer1 */
+    ADTRIG2Lbits.TRGSRC8  = 0x0C;  /* AN8 trigger = Timer1 */
+    ADTRIG2Lbits.TRGSRC9  = 0x0C;  /* AN9 trigger = Timer1 */
+
+    T1CONbits.TON = 1;
+}
+```
+
+---
+
+## 4. Hardware Oversampling (Accumulation Mode)
+
+The dsPIC33CH ADC supports hardware accumulation, where the ADC automatically sums multiple conversion results before generating a ready interrupt. This provides effective resolution improvement without CPU overhead, analogous to the STM32G474 oversampler but configured differently.
+
+### 4.1 Configuration
+
+The accumulation mode is configured per-channel via the `ADCON3H` register and the individual channel control registers (`ADCHITxH`).
+
+| Parameter | Value | Register |
+|-----------|-------|----------|
+| Accumulation count | 16 samples | `ADCON3Hbits.CNVCHSEL` + loop |
+| Result format | 16-bit accumulated sum | ADCBUFx |
+| Right-shift (software) | 4 bits (divide by 16) | Done in ISR/DMA callback |
+| Effective resolution | ~14-bit (12 + 2 from averaging) | — |
+
+> [!note] Implementation Detail
+> Unlike the STM32 where `CFGR2.OVSR` directly sets the ratio and `OVSS` the shift, the dsPIC33CH accumulation is configured by enabling oversampling in the `ADCON2L` register and setting the sample count in `ADCON2H.SHRSAMC`. The accumulated result must be right-shifted in software or DMA post-processing.
+
+### 4.2 Effective ENOB Improvement
+
+| Accumulation Count | Additional Bits | Effective ENOB | Conversion Time (at 300 MHz TAD) |
+|-------------------|----------------|----------------|----------------------------------|
+| 1x (none) | 0 | ~10.5 | 0.3 us |
+| 4x | 1 | ~11.5 | 1.2 us |
+| 16x | 2 | ~12.5 | 4.8 us |
+| 64x | 3 | ~13.5 | 19.2 us |
+
+16x accumulation remains the optimal trade-off for NTC and auxiliary signals: 4.8 us total conversion time is negligible at 100 Hz rate, and ~12.5 ENOB provides approximately 0.3 degrees C temperature resolution with a typical NTC divider network.
+
+### 4.3 Configuration Code
+
+```c
+void ADC_Oversampling_Config(uint16_t channel, uint16_t accum_count)
+{
+    /* Configure channel for hardware accumulation
+     * accum_count: number of samples to accumulate (must be power of 2)
+     * Result in ADCBUFx will be the sum; software divides by accum_count
+     */
+
+    /* Set oversampling filter for the channel */
+    ADFL0CONbits.FLEN = 1;           /* Enable digital filter */
+    ADFL0CONbits.MODE = 0b11;        /* Averaging mode */
+    ADFL0CONbits.OVRSAM = 0b010;     /* 16x oversampling */
+    ADFL0CONbits.FLCHSEL = channel;  /* Assign filter to this channel */
+
+    /* Alternative: use accumulation via repeated trigger
+     * and software right-shift in DMA callback */
+}
+
+/* Software right-shift applied in DMA completion callback */
+static inline int16_t ADC_Oversample_Result(int32_t accumulated, uint16_t shift)
+{
+    return (int16_t)(accumulated >> shift);
+}
+```
+
+---
+
+## 5. Software Filter Chains
+
+The software filter implementations remain functionally identical to the STM32 version. The dsPIC33CH does not have an FMAC co-processor, but its DSP-enhanced CPU core provides single-cycle multiply-accumulate (MAC) instructions that make biquad IIR filters very efficient (~10 CPU cycles per sample vs. ~25 cycles on the STM32 Cortex-M4F).
+
+### 5.1 Bus Voltage Biquad IIR (100 Hz Butterworth)
+
+Applied to V_DC_bus on the slave core in the 1 kHz bus voltage outer-loop ISR to reject 300 Hz ripple (6-pulse rectifier ripple at 3x grid frequency).
+
+**Design:**
+- Type: 2nd-order Butterworth low-pass
+- Cutoff: 100 Hz
+- Sample rate: 1 kHz (bus voltage ISR)
+- 300 Hz attenuation: -18 dB
+
+**Coefficients** (Direct Form II Transposed):
+
+```
+Transfer function: H(z) = (b0 + b1*z^-1 + b2*z^-2) / (1 + a1*z^-1 + a2*z^-2)
+
+  b0 =  0.06745527f
+  b1 =  0.13491055f
+  b2 =  0.06745527f
+  a1 = -1.14298050f
+  a2 =  0.41280160f
+```
+
+```c
+typedef struct {
+    float b0, b1, b2;
+    float a1, a2;
+    float z1, z2;    /* state variables (Direct Form II Transposed) */
+} Biquad_t;
+
+/* dsPIC MAC instruction makes this ~10 cycles per call.
+ * The compiler generates DSP instructions for float multiply-accumulate
+ * when optimization is enabled (-O2 or higher). */
+float Biquad_Update(Biquad_t *f, float x)
+{
+    float y = f->b0 * x + f->z1;
+    f->z1 = f->b1 * x - f->a1 * y + f->z2;
+    f->z2 = f->b2 * x - f->a2 * y;
+    return y;
+}
+
+/* Initialization — same coefficients as STM32 version */
+static Biquad_t g_vbus_filter = {
+    .b0 =  0.06745527f,
+    .b1 =  0.13491055f,
+    .b2 =  0.06745527f,
+    .a1 = -1.14298050f,
+    .a2 =  0.41280160f,
+    .z1 = 0.0f, .z2 = 0.0f,
+};
+```
+
+> [!note] FMAC Replacement
+> The STM32G474 FMAC co-processor offloaded the biquad filter at ~60 ns (0 CPU cycles via DMA). On the dsPIC33CH, the same filter executes in ~10 CPU cycles (~100 ns at 100 MIPS) using the DSP multiply-accumulate instruction. The overhead is negligible compared to the 1 kHz ISR period (1 ms budget). For the PFC inner loop where the biquad is not needed (raw ADC values are used), there is no impact.
+
+### 5.2 Temperature EMA (Exponential Moving Average)
+
+Applied to all NTC temperature readings on the master core in the 100 Hz background task.
+
+```c
+#define TEMP_EMA_ALPHA  0.01f   /* tau = 1/alpha * T_s = 1 s at 100 Hz */
+
+float Temp_EMA_Update(float *state, float new_sample)
+{
+    *state = TEMP_EMA_ALPHA * new_sample + (1.0f - TEMP_EMA_ALPHA) * (*state);
+    return *state;
+}
+```
+
+| Parameter | Value |
+|-----------|-------|
+| Alpha | 0.01 |
+| Sample rate | 100 Hz |
+| Time constant | ~1 s |
+| Settling time (2%) | ~4 s |
+
+This is appropriate for NTC thermal response (thermal time constant of heatsink is 10-30 s).
+
+### 5.3 DAB Output Voltage 1st-Order IIR
+
+Applied to V_out on the master core in the DAB voltage ISR at 100 kHz (changed from 20 kHz on STM32 to match DAB switching frequency). The filter alpha is adjusted to maintain the same effective cutoff frequency.
+
+```c
+#define VOUT_IIR_ALPHA   0.06f  /* fc = alpha * fs / (2*pi) ~ 955 Hz at 100 kHz */
+
+float Vout_IIR_Update(float *state, float x)
+{
+    *state = VOUT_IIR_ALPHA * x + (1.0f - VOUT_IIR_ALPHA) * (*state);
+    return *state;
+}
+```
+
+| Parameter | Value |
+|-----------|-------|
+| Alpha | 0.06 |
+| Sample rate | 100 kHz |
+| Effective cutoff | ~955 Hz |
+| 50 kHz attenuation | -34 dB |
+
+> [!note] Alpha Adjustment
+> The STM32 version used alpha=0.3 at fs=20 kHz. With the dsPIC DAB loop running at 100 kHz, alpha is reduced to 0.06 to maintain the same ~955 Hz effective cutoff: fc = alpha * fs / (2*pi).
+
+---
+
+## 6. DMA Configuration
+
+The dsPIC33CH DMA module is simpler than the STM32 DMA: it provides direct peripheral-to-RAM transfers with auto-reload capability. There is no circular double-buffer mode with half-transfer/transfer-complete interrupts. Instead, DMA channels transfer individual ADC results to a RAM buffer and generate an interrupt on completion.
+
+### 6.1 DMA Architecture
+
+Each core has its own DMA controller with independent channels. DMA is used only for low-speed channels (timer-triggered); high-speed channels are read directly in the ISR.
+
+```
+SLAVE CORE DMA:
+  DMA CH0: AN7 (V_cap_top) ADCBUFx → slave_slow_buf[0]
+  DMA CH1: AN8 (V_cap_bot) ADCBUFx → slave_slow_buf[1]
+  → DMA completion interrupt at 1 kHz → background processing
+
+MASTER CORE DMA:
+  DMA CH0: AN5 (T_SiC_PFC)    ADCBUFx → master_slow_buf[0]
+  DMA CH1: AN6 (T_SiC_DAB)    ADCBUFx → master_slow_buf[1]
+  DMA CH2: AN7 (T_magnetics)  ADCBUFx → master_slow_buf[2]
+  DMA CH3: AN8 (T_ambient)    ADCBUFx → master_slow_buf[3]
+  DMA CH4: AN9 (V_aux_12V)    ADCBUFx → master_slow_buf[4]
+  → DMA completion interrupt at 100 Hz → thermal derating + monitoring
+```
+
+### 6.2 DMA Buffer Layout
+
+```c
+/* Slave core DMA buffers — low-speed PFC monitoring */
+#define SLAVE_SLOW_CHANNELS   2
+#define SLAVE_DMA_DEPTH       8    /* 8 samples per channel for averaging */
+
+static volatile uint16_t slave_slow_buf[SLAVE_SLOW_CHANNELS][SLAVE_DMA_DEPTH]
+    __attribute__((space(dma), aligned(16)));
+
+/* Total: 2 channels x 8 samples x 2 bytes = 32 bytes */
+
+/* Master core DMA buffers — temperatures and aux */
+#define MASTER_SLOW_CHANNELS  5
+#define MASTER_DMA_DEPTH      16   /* 16 samples for hardware averaging */
+
+static volatile uint16_t master_slow_buf[MASTER_SLOW_CHANNELS][MASTER_DMA_DEPTH]
+    __attribute__((space(dma), aligned(32)));
+
+/* Total: 5 channels x 16 samples x 2 bytes = 160 bytes */
+```
+
+**Total DMA buffer: 32 + 160 = 192 bytes** (negligible RAM usage on 48 kB master SRAM + 16 kB slave SRAM)
+
+### 6.3 DMA Initialization (Master Core Example)
+
+```c
+void MasterADC_DMA_Init(void)
+{
+    /* --- DMA Channel 0: AN5 (T_SiC_PFC) --- */
+    DMACH0bits.CHEN = 0;              /* Disable during config */
+    DMACH0bits.SIZE = 0;              /* Word (16-bit) transfer */
+    DMACH0bits.TRMODE = 0b01;         /* Repeated one-shot mode */
+    DMACH0bits.DATEFM = 0;            /* Normal data format */
+    DMACH0bits.RELOAD = 1;            /* Auto-reload source/dest addresses */
+
+    DMASRC0 = (uint16_t)&ADCBUF5;    /* Source: ADC buffer for AN5 */
+    DMADST0 = (uint16_t)&master_slow_buf[0][0];  /* Destination: RAM */
+    DMACNT0 = MASTER_DMA_DEPTH;       /* Transfer count */
+
+    DMAINT0bits.CHSEL = 0x17;         /* DMA trigger: ADC AN5 done */
+    DMAINT0bits.DONEIF = 0;           /* Clear done flag */
+    DMAINT0bits.DONEEN = 1;           /* Enable done interrupt */
+
+    DMACH0bits.CHEN = 1;              /* Enable channel */
+
+    /* --- DMA Channels 1-4: AN6..AN9 (same pattern) --- */
+    /* ... configured identically with appropriate source/dest addresses ... */
+
+    /* Enable DMA module */
+    DMACONbits.DMAEN = 1;
+}
+```
+
+### 6.4 DMA Completion Callback
+
+```c
+/* Master core DMA done interrupt — process slow channels */
+void __attribute__((interrupt, auto_psv)) _DMA0Interrupt(void)
+{
+    IFS0bits.DMA0IF = 0;
+
+    /* Average the DMA buffer (software post-processing for accumulation) */
+    int32_t sum = 0;
+    for (uint16_t i = 0; i < MASTER_DMA_DEPTH; i++) {
+        sum += master_slow_buf[0][i];
+    }
+    int16_t t_sic_pfc_avg = (int16_t)(sum >> 4);  /* Divide by 16 */
+
+    /* Apply EMA filter and update thermal state */
+    float t_sic_pfc = (float)t_sic_pfc_avg * ADC_TO_DEGC;
+    Temp_EMA_Update(&g_temp_sic_pfc, t_sic_pfc);
+}
+```
+
+---
+
+## 7. ADC Trigger Routing Summary
+
+Complete mapping of PWM generators and timers to ADC channels across both cores.
+
+### 7.1 Slave Core (PFC)
+
+| PWM Generator | Trigger Event | ADC Channel(s) | Signal(s) | Rate | Purpose |
+|--------------|--------------|----------------|-----------|------|---------|
+| PG1 | ADTRG (PER/2) | AN0, AN3 | I_A, V_A | 140 kHz | PFC phase A feedback |
+| PG2 | ADTRG (PER/2) | AN1, AN4 | I_B, V_B | 140 kHz | PFC phase B feedback |
+| PG3 | ADTRG (PER/2) | AN2, AN5, AN6 | I_C, V_C, V_bus | 140 kHz | PFC phase C + bus voltage |
+| Timer1 | Period match | AN7, AN8 | V_cap_top, V_cap_bot | 1 kHz | Capacitor balance (DMA) |
+
+### 7.2 Master Core (DAB + Monitor)
+
+| PWM Generator | Trigger Event | ADC Channel(s) | Signal(s) | Rate | Purpose |
+|--------------|--------------|----------------|-----------|------|---------|
+| PG4 | ADTRG (PER/2) | AN0, AN1, AN2 | V_out, I_out, I_DAB_ph1 | 100 kHz | DAB output + phase 1 |
+| PG6 | ADTRG (PER/2) | AN3 | I_DAB_ph2 | 100 kHz | DAB phase 2 current |
+| PG8 | ADTRG (PER/2) | AN4 | I_DAB_ph3 | 100 kHz | DAB phase 3 current |
+| Timer1 | Period match | AN5–AN9 | T_SiC_PFC, T_SiC_DAB, T_mag, T_amb, V_aux | 100 Hz | Thermal + aux (DMA) |
+
+### 7.3 Trigger Routing Initialization (Slave Core)
+
+```c
+void SlaveADC_TriggerRouting_Init(void)
+{
+    /* --- PWM-triggered high-speed channels --- */
+
+    /* PG1 ADTRG → AN0 (I_A) and AN3 (V_A) */
+    ADTRIG0Lbits.TRGSRC0 = 0x04;  /* AN0 trigger = PG1 trigger */
+    ADTRIG0Hbits.TRGSRC3 = 0x04;  /* AN3 trigger = PG1 trigger */
+
+    /* PG2 ADTRG → AN1 (I_B) and AN4 (V_B) */
+    ADTRIG0Lbits.TRGSRC1 = 0x05;  /* AN1 trigger = PG2 trigger */
+    ADTRIG1Lbits.TRGSRC4 = 0x05;  /* AN4 trigger = PG2 trigger */
+
+    /* PG3 ADTRG → AN2 (I_C), AN5 (V_C), AN6 (V_bus) */
+    ADTRIG0Lbits.TRGSRC2 = 0x06;  /* AN2 trigger = PG3 trigger */
+    ADTRIG1Lbits.TRGSRC5 = 0x06;  /* AN5 trigger = PG3 trigger */
+    ADTRIG1Hbits.TRGSRC6 = 0x06;  /* AN6 trigger = PG3 trigger */
+
+    /* --- Timer-triggered low-speed channels --- */
+
+    /* Timer1 → AN7 (V_cap_top), AN8 (V_cap_bot) */
+    ADTRIG1Hbits.TRGSRC7 = 0x0C;  /* AN7 trigger = Timer1 */
+    ADTRIG2Lbits.TRGSRC8 = 0x0C;  /* AN8 trigger = Timer1 */
+
+    /* Configure PWM trigger points at center-of-PWM */
+    PG1TRIGAbits.TRIGA = PG1PER >> 1;  /* PG1 trigger at PER/2 */
+    PG2TRIGAbits.TRIGA = PG2PER >> 1;  /* PG2 trigger at PER/2 */
+    PG3TRIGAbits.TRIGA = PG3PER >> 1;  /* PG3 trigger at PER/2 */
+
+    /* Enable ADC trigger output on each PWM generator */
+    PG1CONHbits.UPDTRG = 0b01;   /* Trigger on TRIGA match */
+    PG2CONHbits.UPDTRG = 0b01;
+    PG3CONHbits.UPDTRG = 0b01;
+}
+```
+
+---
+
+## 8. Inter-Core Data Sharing (MSI Mailbox)
+
+The dsPIC33CH dual-core architecture means the master core **cannot** directly read slave core ADC registers. All PFC measurements needed by the master core (for system monitoring, fault coordination, CAN reporting) must be explicitly shared via the MSI (Master-Slave Interface) mailbox protocol.
+
+### 8.1 Shared Data Structure
+
+```c
+/* Data structure written by slave core, read by master core */
+typedef struct {
+    int16_t  v_bus_filtered;    /* Filtered V_DC_bus (Q12 format) */
+    int16_t  i_rms_a;          /* Phase A RMS current (Q12) */
+    int16_t  i_rms_b;          /* Phase B RMS current (Q12) */
+    int16_t  i_rms_c;          /* Phase C RMS current (Q12) */
+    int16_t  v_cap_top;        /* Capacitor top voltage (Q12) */
+    int16_t  v_cap_bot;        /* Capacitor bottom voltage (Q12) */
+    uint16_t pfc_state;        /* PFC FSM state (enum) */
+    uint16_t pfc_fault_code;   /* Active fault bitmap */
+} SlaveToMaster_ADC_t;         /* 16 bytes = 8 mailbox slots */
+```
+
+### 8.2 Mailbox Update Rate
+
+| Data | Update Rate | Rationale |
+|------|------------|-----------|
+| V_bus_filtered | 1 kHz | Bus voltage outer loop (master monitors for UV/OV) |
+| I_rms (all phases) | 1 kHz | Current sharing, CAN reporting |
+| V_cap_top/bot | 1 kHz | Capacitor balance monitoring |
+| PFC state + fault code | 1 kHz | State coordination with master FSM |
+
+1 kHz update rate is sufficient because:
+- The master core outer loops (DAB voltage/current) run at 1-10 kHz
+- CAN bus reporting is at 100 Hz maximum
+- Thermal derating decisions are at 10-100 Hz
+- The PFC inner loop (140 kHz) does not need any data from the master core
+
+### 8.3 Mailbox Write (Slave Core)
+
+```c
+/* Called from slave core 1 kHz timer ISR */
+void SlaveADC_UpdateMailbox(void)
+{
+    /* Write PFC measurements to MSI mailbox registers */
+    MSI1MBX0D = g_vbus_filtered_q12;
+    MSI1MBX1D = g_irms_a_q12;
+    MSI1MBX2D = g_irms_b_q12;
+    MSI1MBX3D = g_irms_c_q12;
+    MSI1MBX4D = g_vcap_top_q12;
+    MSI1MBX5D = g_vcap_bot_q12;
+    MSI1MBX6D = (uint16_t)g_pfc_state;
+    MSI1MBX7D = g_pfc_fault_code;
+
+    /* Set protocol A data ready flag → triggers master interrupt */
+    MSI1MBX0Dbits.DTRDYA = 1;
+}
+```
+
+### 8.4 Mailbox Read (Master Core)
+
+```c
+/* Master core MSI read-ready interrupt */
+void __attribute__((interrupt, auto_psv)) _MSI1Interrupt(void)
+{
+    IFS8bits.MSI1IF = 0;
+
+    /* Read all mailbox slots atomically */
+    g_slave_data.v_bus_filtered = (int16_t)MSI1MBX0D;
+    g_slave_data.i_rms_a       = (int16_t)MSI1MBX1D;
+    g_slave_data.i_rms_b       = (int16_t)MSI1MBX2D;
+    g_slave_data.i_rms_c       = (int16_t)MSI1MBX3D;
+    g_slave_data.v_cap_top     = (int16_t)MSI1MBX4D;
+    g_slave_data.v_cap_bot     = (int16_t)MSI1MBX5D;
+    g_slave_data.pfc_state     = MSI1MBX6D;
+    g_slave_data.pfc_fault_code = MSI1MBX7D;
+}
+```
+
+> [!warning] Latency
+> The MSI mailbox introduces up to 1 ms latency for PFC data visibility on the master core. This is acceptable for monitoring and outer-loop control but means the master core **must not** attempt to close fast control loops using slave-core ADC data. Each core's fast control loop operates exclusively on its own local ADC readings.
+
+---
+
+## References
+
+- [[06-Firmware Architecture]] — ADC signal list (§2), dual-core architecture (§1.3)
+- Microchip DS70005349 — dsPIC33CH ADC Module Reference Manual
+- Microchip DS70005348 — dsPIC33CH DMA Module Reference Manual
+- Microchip DS70005371 — dsPIC33CH Master-Slave Interface (MSI) Reference Manual
+- Microchip DS70005320 — dsPIC33CH High-Speed PWM Module Reference Manual
+
+---
+
+## Revision History
+
+| Rev | Date | Author | Changes |
+|-----|------|--------|---------|
+| 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (STM32G474RE) |
+| 0.2 | 2026-02-23 | Manas Pradhan | Complete rewrite for dsPIC33CH dual-core ADC |

@@ -1,0 +1,19 @@
+# Obsidian
+.obsidian/
+
+# macOS
+.DS_Store
+._*
+
+# KiCad backups and autosaves
+*-backups/
+*.kicad_sch-bak
+*.kicad_pcb-bak
+*~
+fp-info-cache
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
