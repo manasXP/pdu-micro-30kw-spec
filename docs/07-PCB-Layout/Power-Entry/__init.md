@@ -7,6 +7,11 @@ aliases: [Power Entry Board, Contactor Board, PE-CONT-01]
 
 # Power Entry Board — Contactor and Relay Board
 
+> [!warning] DEPRECATED
+> This board design has been **superseded** by the merged [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board (AC-ENTRY-01)]]. The Power Entry board's functions (NTC, bypass relays, output contactor) are now incorporated into Zone P and Zone D of the AC-Entry board. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for the trade-off analysis.
+>
+> This document is retained for historical reference only. All new design work should reference the AC-Entry board documentation.
+
 ## 1. Overview
 
 The Power Entry board (PE-CONT-01) consolidates all **electromechanical power-path components** onto a single, independently replaceable PCB. It handles AC input protection (NTC inrush limiting, bypass relay), DC output isolation (main contactor, optional pre-charge), and provides the physical home for all external power connectors.

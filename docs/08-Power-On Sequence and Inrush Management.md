@@ -113,7 +113,7 @@ The 9.6 µF X-caps charge through the NTCs simultaneously with the DC bus. Each 
 Three NTC thermistors (one per phase, in series with each AC line) limit inrush current during startup. A bypass relay shorts out the NTCs once the DC bus is charged to eliminate ongoing conduction losses.
 
 > [!info] Physical Location
-> The NTC thermistors, bypass relays, and associated RC snubbers are located on the **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry board]]** (PE-CONT-01), not on the AC-DC board. This separates wear items and inrush heat dissipation from the EMI filter and power stage. See [[00-Board Partitioning]] for the 5-board architecture.
+> The NTC thermistors, bypass relays, and associated RC snubbers are located in **Zone P** of the **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]]** (AC-ENTRY-01). Zone P is physically separated from the EMI filter (Zone A) and PFC power stage (Zone B) by ≥30 mm, providing thermal isolation of inrush heat dissipation from temperature-sensitive components. See [[00-Board Partitioning]] for the 4-board architecture.
 
 ```
 L1 ──[NTC_A]──┬──────── To EMI filter ── To PFC
@@ -209,7 +209,7 @@ The output contactor isolates the DC output bus (150–1000 VDC, 0–100 A) from
 2. The charging session is authorized (via CAN command from charger controller)
 
 > [!info] Physical Location
-> The output contactor (and optional pre-charge circuit) is located on the **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry board]]** (PE-CONT-01), in the DC Output Zone. The contactor coil is driven by the Controller board via signal harness S4.
+> The output contactor (and optional pre-charge circuit) is located in **Zone D** of the **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]]** (AC-ENTRY-01). The contactor coil is driven by the Controller board via signal harness S4. Zone D is separated from the DC bus (Zone C) by PCB Slot 2, providing ≥20 mm creepage between these independent voltage domains.
 
 It also provides **safety disconnect** on fault conditions (OVP, OCP, ground fault) and prevents back-feed from the vehicle battery into the PDU.
 
@@ -452,8 +452,8 @@ At −30°C, inrush is ~41 A peak — **less** than the 63 A breaker continuous 
 - [[05-EMI Filter Design]] — NTC/relay specifications (§7), X-cap values (§4.3), EMI filter BOM (§9)
 - [[06-Firmware Architecture]] — Soft-start ramp (§4.3, §7.3), dsPIC PWM fault inputs (§7.1), CAN timeout (§6.3), PLL phase-loss detection (§7.2)
 - [[07-BOM and Cost Analysis]] — DC bus capacitor values (§5), NTC and relay costs (§4), auxiliary supply (§9)
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Board]] — Physical home for NTCs, bypass relays, output contactor (PE-CONT-01)
-- [[00-Board Partitioning]] — 5-board architecture, P1a/P1b/P3a/P3b interface definitions, S4 signal harness
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — Physical home for NTCs (Zone P), bypass relays (Zone P), output contactor (Zone D), EMI filter (Zone A), Vienna PFC (Zone B)
+- [[00-Board Partitioning]] — 4-board architecture, P1a/P2/P3a/P3b interface definitions, S1/S4 signal harnesses
 - [[Microchip DAB Reference Design]] — Microchip dual active bridge reference design for DC-DC stage
 - [[dsPIC33CH Controller Architecture]] — dsPIC33CH512MP506 dual-core architecture, HS-PWM, and fault input configuration
 

@@ -7,6 +7,11 @@ aliases: [Vienna PFC Board, AC-DC Board]
 
 # AC-DC Board — Vienna Rectifier PFC
 
+> [!warning] DEPRECATED
+> This board design has been **superseded** by the merged [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board (AC-ENTRY-01)]]. The AC-DC board's functions (EMI filter, Vienna PFC, DC bus caps) are now incorporated into Zones A, B, and C of the AC-Entry board. The detailed layout subdocs (01–06) have been migrated to the AC-Entry folder with updates. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for the trade-off analysis.
+>
+> This document is retained for historical reference only. All new design work should reference the AC-Entry board documentation.
+
 ## 1. Overview
 
 This subfolder documents the PCB layout design for the **Vienna Rectifier PFC stage** of the 30 kW Power Delivery Unit. The AC-DC board converts 3-phase AC mains input into a regulated DC bus voltage suitable for the downstream [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]] converter (LLC or PSFB).
