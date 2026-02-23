@@ -454,8 +454,8 @@ At −30°C, inrush is ~41 A peak — **less** than the 63 A breaker continuous 
 - [[07-BOM and Cost Analysis]] — DC bus capacitor values (§5), NTC and relay costs (§4), auxiliary supply (§9)
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — Physical home for NTCs (Zone P), bypass relays (Zone P), output contactor (Zone D), EMI filter (Zone A), Vienna PFC (Zone B)
 - [[00-Board Partitioning]] — 4-board architecture, P1a/P2/P3a/P3b interface definitions, S1/S4 signal harnesses
-- [[Microchip DAB Reference Design]] — Microchip dual active bridge reference design for DC-DC stage
-- [[dsPIC33CH Controller Architecture]] — dsPIC33CH512MP506 dual-core architecture, HS-PWM, and fault input configuration
+- [[08-Microchip DAB Reference Design]] — Microchip dual active bridge reference design for DC-DC stage
+- [[06-dsPIC33CH Controller Architecture]] — dsPIC33CH512MP506 dual-core architecture, HS-PWM, and fault input configuration
 
 ### External Standards and References
 

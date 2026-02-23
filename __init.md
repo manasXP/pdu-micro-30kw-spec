@@ -75,13 +75,13 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 
 ## Research
 
-- [[3-Phase PFC Topology Selection]] -- Vienna rectifier vs B6, Swiss rectifier, two-level VSI
-- [[DC-DC Topology Trade Study]] -- LLC vs DAB vs PSFB vs CLLC vs SRC
-- [[Commercial Reference Designs Survey]] -- Wolfspeed, ST, Infineon, onsemi, TI, ADI platforms
-- [[Microchip Vienna PFC Reference Design]] -- Microchip Vienna PFC reference design evaluation
-- [[Microchip DAB Reference Design]] -- Microchip DAB reference design evaluation
-- [[Microchip SiC Device Selection]] -- Microchip SiC MOSFET selection and characterization
-- [[dsPIC33CH Controller Architecture]] -- dsPIC33CH512MP506 dual-core architecture, HS-PWM, ADC resources
+- [[01-3-Phase PFC Topology Selection]] -- Vienna rectifier vs B6, Swiss rectifier, two-level VSI
+- [[02-DC-DC Topology Trade Study]] -- LLC vs DAB vs PSFB vs CLLC vs SRC
+- [[05-Commercial Reference Designs Survey]] -- Wolfspeed, ST, Infineon, onsemi, TI, ADI platforms
+- [[10-Microchip Vienna PFC Reference Design]] -- Microchip Vienna PFC reference design evaluation
+- [[08-Microchip DAB Reference Design]] -- Microchip DAB reference design evaluation
+- [[03-Microchip SiC Device Selection]] -- Microchip SiC MOSFET selection and characterization
+- [[06-dsPIC33CH Controller Architecture]] -- dsPIC33CH512MP506 dual-core architecture, HS-PWM, ADC resources
 
 ---
 
@@ -92,4 +92,4 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 | 0.1 | 2025-06-02 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH / DAB / Microchip ecosystem |
 | 0.3 | 2026-02-23 | Manas Pradhan | Updated for 4-board architecture (AC-Entry merger), removed KiCad references |
-| 0.4 | 2026-02-23 | Manas Pradhan | Added Components folder with board-wise component selection, quantities, cost analysis |
+| 0.4 | 2026-02-24 | Manas Pradhan | Added Components folder with board-wise component selection, quantities, cost analysis |

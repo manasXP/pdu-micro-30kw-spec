@@ -1,14 +1,14 @@
 ---
 tags: [pdu, PFC, Vienna, Microchip, SiC, reference-design, MSCSICPFC]
 created: 2026-02-23
-aliases: [MSCSICPFC/REF5, Microchip 30kW Vienna PFC]
+aliases: [MSCSICPFC/REF5, Microchip 30kW Vienna PFC, Microchip Vienna PFC Reference Design]
 ---
 
 # Microchip Vienna PFC Reference Design
 
 This note documents the Microchip MSCSICPFC/REF5 30 kW Vienna PFC reference design and the MSCSM120VR1M16CTPAG triple Vienna rectifier module. These are the primary hardware references for the PDU-Micro PFC stage migration to a Microchip-based platform.
 
-See also: [[Commercial Reference Designs Survey]], [[3-Phase PFC Topology Selection]], [[01-Topology Selection]]
+See also: [[05-Commercial Reference Designs Survey]], [[01-3-Phase PFC Topology Selection]], [[01-Topology Selection]]
 
 ---
 
@@ -158,13 +158,13 @@ A key design decision for the PDU-Micro PFC stage is whether to use the integrat
 >
 > The single-source risk is accepted for the initial product generation, with a discrete fallback documented at schematic level for future cost-reduction or second-source efforts.
 
-See also: [[Microchip SiC Device Selection]]
+See also: [[03-Microchip SiC Device Selection]]
 
 ---
 
 ## 4. Control Strategy from Reference Design
 
-The MSCSICPFC/REF5 implements a digital control strategy on the **dsPIC33CH512MP506** dual-core DSC. The control architecture is directly applicable to the PDU-Micro with adaptation to the STM32G474RE target (or potential migration to dsPIC33CH -- see [[dsPIC33CH Controller Architecture]]).
+The MSCSICPFC/REF5 implements a digital control strategy on the **dsPIC33CH512MP506** dual-core DSC. The control architecture is directly applicable to the PDU-Micro with adaptation to the STM32G474RE target (or potential migration to dsPIC33CH -- see [[06-dsPIC33CH Controller Architecture]]).
 
 ### Control Architecture Overview
 
@@ -301,7 +301,7 @@ This yields approximately 98.3% efficiency at full load, consistent with the ref
 > [!tip] Key Takeaway
 > Both designs achieve similar peak efficiency (within 0.05%), but the Microchip design operates at **2x the switching frequency** (140 kHz vs 70 kHz), enabling smaller magnetics. The ST design uses discrete SiC devices, offering multi-source flexibility at the cost of higher BOM complexity. The Microchip approach with the integrated SiC module is preferred for the PDU-Micro to reduce design risk and prototype timeline.
 
-See also: [[Commercial Reference Designs Survey]] for the full comparison matrix across all evaluated reference designs.
+See also: [[05-Commercial Reference Designs Survey]] for the full comparison matrix across all evaluated reference designs.
 
 ---
 

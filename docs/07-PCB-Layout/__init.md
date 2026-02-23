@@ -135,7 +135,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | [[06-Firmware Architecture]] | HS-PWM dead-time settings, PWM frequencies, control signal mapping |
 | [[08-Power-On Sequence and Inrush Management]] | NTC, relay, contactor specs; startup sequence timing |
 | [[10-Mechanical Integration]] | Enclosure, 4-board mounting, bus bar routing, airflow path |
-| [[SiC Device Thermal Parameters]] | Package types, Rth, HiP247-4 pinout, gate driver thermal |
+| [[04-SiC Device Thermal Parameters]] | Package types, Rth, HiP247-4 pinout, gate driver thermal |
 
 ---
 

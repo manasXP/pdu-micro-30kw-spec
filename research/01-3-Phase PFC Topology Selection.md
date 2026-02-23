@@ -1,11 +1,12 @@
 ---
 tags: [PDU, PFC, power-electronics, EV-charging, topology, SiC]
 created: 2026-02-21
+aliases: [3-Phase PFC Topology Selection]
 ---
 
 # 3-Phase AC-DC PFC Topology Selection for 30 kW EV Fast Charger Module
 
-See also: [[DC-DC Topology Trade Study]], [[Commercial Reference Designs Survey]]
+See also: [[02-DC-DC Topology Trade Study]], [[05-Commercial Reference Designs Survey]]
 
 ## Design Requirements Recap
 

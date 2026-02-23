@@ -1,6 +1,7 @@
 ---
 tags: [PDU, thermal, SiC, MOSFETs, diodes, gate-driver, heatsink]
 created: 2026-02-22
+aliases: [SiC Device Thermal Parameters]
 ---
 
 # SiC Device Thermal Parameters — 30 kW PDU

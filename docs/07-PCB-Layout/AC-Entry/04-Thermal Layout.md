@@ -32,7 +32,7 @@ At 30 kW with >96% efficiency, the board dissipates up to **1200 W** of heat (at
 
 | Component | Max Junction/Case Temp | Target Operating Temp | Notes |
 |-----------|----------------------|---------------------|-------|
-| SiC MOSFET | 175°C (Tj_max) | ≤125°C | Derating per [[SiC Device Thermal Parameters]] |
+| SiC MOSFET | 175°C (Tj_max) | ≤125°C | Derating per [[04-SiC Device Thermal Parameters]] |
 | SiC Schottky diode | 175°C | ≤125°C | Same heatsink as MOSFETs |
 | Isolated gate driver | 150°C (Tj_max) | ≤105°C | Board-cooled, no heatsink |
 | Electrolytic capacitors | 105°C (case) | ≤85°C | Lifetime doubles per 10°C reduction |
@@ -367,7 +367,7 @@ After layout completion:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout]] — Driver power dissipation and thermal pour spec
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] — Airflow and zone separation considerations
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Mounting hole creepage requirements
-- [[SiC Device Thermal Parameters]] — MOSFET and diode thermal data
+- [[04-SiC Device Thermal Parameters]] — MOSFET and diode thermal data
 
 ## Revision History
 

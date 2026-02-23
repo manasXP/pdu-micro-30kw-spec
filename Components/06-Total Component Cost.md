@@ -131,4 +131,4 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 - [[Components/__init|Components]] — Components folder index
 - [[07-BOM and Cost Analysis]] — Master BOM document
 - [[01-Budget Estimate]] — Development programme budget
-- [[Microchip SiC Device Selection]] — SiC device trade study
+- [[03-Microchip SiC Device Selection]] — SiC device trade study

@@ -313,7 +313,7 @@ After completing the layout, extract loop inductance using:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] — Loop area minimization for EMI
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Spacing constraints that may increase loop path
 - [[01-Topology Selection]] — Vienna PFC topology and device selection
-- [[SiC Device Thermal Parameters]] — MOSFET package parasitic data
+- [[04-SiC Device Thermal Parameters]] — MOSFET package parasitic data
 
 ## Revision History
 

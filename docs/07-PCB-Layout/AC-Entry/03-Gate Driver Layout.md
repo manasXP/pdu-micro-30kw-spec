@@ -382,7 +382,7 @@ See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout]] for th
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] -- CM current contribution from driver Cdh
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] -- Isolation gap and slot dimensions
 - [[01-Topology Selection]] -- Gate driver and module selection rationale
-- [[SiC Device Thermal Parameters]] -- MOSFET gate charge data
+- [[04-SiC Device Thermal Parameters]] -- MOSFET gate charge data
 
 ## Revision History
 

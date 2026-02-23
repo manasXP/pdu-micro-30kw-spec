@@ -389,7 +389,7 @@ No external anti-parallel diodes are typically needed for DAB topology with MSC0
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Power loop interaction with gate loop
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier and driver creepage
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout|AC-Entry Gate Driver Layout]] — Similar isolated gate driver layout approach
-- [[SiC Device Thermal Parameters]] — MOSFET gate charge and switching characteristics
+- [[04-SiC Device Thermal Parameters]] — MOSFET gate charge and switching characteristics
 
 ---
 

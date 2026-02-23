@@ -37,7 +37,7 @@ This sub-folder extends [[06-Firmware Architecture]] with implementation-level d
 | [[04-Thermal Budget]] | Junction temperature limits and derating curves — input to 03 (thermal derate) |
 | [[01-Topology Selection]] | DAB operating frequency, ZVS boundaries — input to 04 (light-load thresholds) |
 | [[02-Magnetics Design]] | DAB transformer and series inductance — input to 04 and 07 |
-| [[dsPIC33CH Controller Architecture]] | Dual-core architecture, PWM generators, inter-core mailbox |
+| [[06-dsPIC33CH Controller Architecture]] | Dual-core architecture, PWM generators, inter-core mailbox |
 
 ---
 

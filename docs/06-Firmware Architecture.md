@@ -362,10 +362,10 @@ Same architecture — PDU module does not run OCPP/ISO 15118 directly. Internal 
 - [[02-Magnetics Design]] — DAB transformer and series inductance
 - [[03-DAB Power Transfer Analysis]] — Power transfer equation and ZVS boundary
 - [[04-Thermal Budget]] — Junction temperatures and derating
-- [[Commercial Reference Designs Survey]] — Microchip MSCSICPFC/REF5, 11kW DAB Demo
-- [[Microchip Vienna PFC Reference Design]] — MSCSICPFC/REF5 detailed analysis
-- [[Microchip DAB Reference Design]] — DS70005603 detailed analysis
-- [[dsPIC33CH Controller Architecture]] — Dual-core architecture, PWM resource map
+- [[05-Commercial Reference Designs Survey]] — Microchip MSCSICPFC/REF5, 11kW DAB Demo
+- [[10-Microchip Vienna PFC Reference Design]] — MSCSICPFC/REF5 detailed analysis
+- [[08-Microchip DAB Reference Design]] — DS70005603 detailed analysis
+- [[06-dsPIC33CH Controller Architecture]] — Dual-core architecture, PWM resource map
 
 **Implementation detail sub-documents** (see [[06-Firmware-Design/__init|06-Firmware Design]]):
 - [[01-Application State Machine]] — 10-state FSM

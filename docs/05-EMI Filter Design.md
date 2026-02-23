@@ -61,7 +61,7 @@ The input EMI filter also provides surge attenuation. A dedicated metal-oxide va
 
 ### 2.1 Vienna Rectifier Switching Noise
 
-From [[01-Topology Selection]] Section 3.3 and the [[Microchip Vienna PFC Reference Design]] (MSCSICPFC/REF5):
+From [[01-Topology Selection]] Section 3.3 and the [[10-Microchip Vienna PFC Reference Design]] (MSCSICPFC/REF5):
 - Switching frequency: **140 kHz** per switch cell
 - 3-level topology -> effective ripple frequency **280 kHz** (double the switching frequency)
 - SiC MOSFETs (Microchip MSCSM120VR1M16CTPAG module): dV/dt ~ 20--35 kV/us
@@ -448,11 +448,11 @@ Alternative: active pre-charge using the PFC MOSFETs in linear mode during start
 ## 12. References
 
 - [[01-Topology Selection]] -- Vienna PFC switching frequency, DAB DC-DC topology, semiconductor BOM
-- [[Microchip Vienna PFC Reference Design]] -- MSCSICPFC/REF5 30 kW SiC Vienna PFC (140 kHz fsw, measured noise data)
+- [[10-Microchip Vienna PFC Reference Design]] -- MSCSICPFC/REF5 30 kW SiC Vienna PFC (140 kHz fsw, measured noise data)
 - [[04-Thermal Budget]] -- EMI filter loss allocation (15 W)
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] -- PCB layout for the merged AC-Entry board; EMI filter in Zone A, NTC/relay in Zone P
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI-Aware Layout]] -- EMI zone separation, stitching via fences, switching node containment
-- [[EMC-EMI Limits and Filter Design]] -- Detailed limits tables and design references
+- [[07-EMC-EMI Limits and Filter Design]] -- Detailed limits tables and design references
 - EN 55032:2015+A11:2020 -- Conducted emission limits for multimedia equipment
 - IEC 61851-21-2 -- EMC requirements for EV charging equipment
 - EN 61000-3-12 -- Harmonic current limits for >16 A equipment

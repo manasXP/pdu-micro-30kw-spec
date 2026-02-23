@@ -1,12 +1,12 @@
 ---
 tags: [pdu, DAB, dc-dc, Microchip, SiC, reference-design, phase-shift]
 created: 2026-02-23
-aliases: [Microchip 11kW DAB, DS70005603, dsPIC33CK DAB Demo]
+aliases: [Microchip 11kW DAB, DS70005603, dsPIC33CK DAB Demo, Microchip DAB Reference Design]
 ---
 
 # Microchip 11 kW Dual Active Bridge Reference Design (DS70005603)
 
-See also: [[DC-DC Topology Trade Study]], [[Commercial Reference Designs Survey]], [[01-Topology Selection]], [[03-DAB Power Transfer Analysis]], [[Microchip SiC Device Selection]], [[dsPIC33CH Controller Architecture]]
+See also: [[02-DC-DC Topology Trade Study]], [[05-Commercial Reference Designs Survey]], [[01-Topology Selection]], [[03-DAB Power Transfer Analysis]], [[03-Microchip SiC Device Selection]], [[06-dsPIC33CH Controller Architecture]], [[09-Microchip DAB Firmware Reference]]
 
 > [!info] Context
 > Microchip Technology's 11 kW DAB demonstration board (DS70005603) is a reference platform for an isolated, bidirectional DC-DC converter based on the Dual Active Bridge topology. This note evaluates the design and analyzes its applicability to the PDU project's 30 kW DC-DC stage using a 3-phase interleaved DAB architecture (3 x 10 kW).
@@ -389,7 +389,7 @@ SiC MOSFETs have a significant advantage for DAB ZVS transitions: their body dio
 | **SiC MOSFETs (Primary)** | Primary H-bridge switches (4x) | Microchip MSC-series, 1200 V, low Rds(on) (25-40 mohm class) |
 | **SiC MOSFETs (Secondary)** | Secondary H-bridge switches (4x) | Same device family; bidirectional operation requires matched switches |
 | **Total per 10 kW phase** | 8 SiC MOSFETs | |
-| **Total for 3-phase 30 kW** | 24 SiC MOSFETs | Significant BOM item; see [[Microchip SiC Device Selection]] |
+| **Total for 3-phase 30 kW** | 24 SiC MOSFETs | Significant BOM item; see [[03-Microchip SiC Device Selection]] |
 
 Microchip's SiC portfolio (acquired via Microsemi) includes the MSC-series 1200 V devices. These are available in TO-247-4 (Kelvin source) packages, which are preferred for high-frequency gate drive to minimize the common-source inductance effect on switching speed.
 
@@ -418,7 +418,7 @@ The reference design uses isolated gate drivers compatible with SiC requirements
 | **Inter-phase coordination** | N/A (single phase) | Master core manages 3-phase interleaving |
 
 > [!note] Why dsPIC33CH for the PDU
-> The single-core dsPIC33CK in the reference design is adequate for one 11 kW phase with SPS modulation. Scaling to 3-phase interleaved DAB with advanced modulation (DPS/TPS) and CAN-based stacking requires the **dual-core dsPIC33CH**: the slave core can run the real-time control loops (PWM generation, ADC sampling, current regulation) while the master core handles supervisory functions (state machine, CAN protocol, fault management, modulation optimization). See [[dsPIC33CH Controller Architecture]] for detailed resource allocation.
+> The single-core dsPIC33CK in the reference design is adequate for one 11 kW phase with SPS modulation. Scaling to 3-phase interleaved DAB with advanced modulation (DPS/TPS) and CAN-based stacking requires the **dual-core dsPIC33CH**: the slave core can run the real-time control loops (PWM generation, ADC sampling, current regulation) while the master core handles supervisory functions (state machine, CAN protocol, fault management, modulation optimization). See [[06-dsPIC33CH Controller Architecture]] for detailed resource allocation.
 
 ### 7.4 Current and Voltage Sensing
 

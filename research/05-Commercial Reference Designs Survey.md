@@ -1,13 +1,14 @@
 ---
 tags: [PDU, reference-design, SiC, EV-charging, Microchip, DAB]
 created: 2026-02-21
+aliases: [Commercial Reference Designs Survey]
 ---
 
 # Commercial Reference Designs Survey
 
 > Survey of production-grade and evaluation-grade reference designs for 30 kW EV charger power modules from major semiconductor vendors. Data drawn from vendor publications, APEC 2024 presentations, and product pages current through early 2025.
 
-See also: [[3-Phase PFC Topology Selection]], [[DC-DC Topology Trade Study]]
+See also: [[01-3-Phase PFC Topology Selection]], [[02-DC-DC Topology Trade Study]]
 
 ---
 
@@ -226,7 +227,7 @@ TI offers modular 10-11 kW blocks (3x = 30 kW):
 
 **Key Advantage for PDU:** Proven Vienna PFC reference with complete firmware and dsPIC33CH support. The same controller runs both PFC (slave core) and DC-DC (master core), eliminating the need for separate controllers.
 
-See [[Microchip Vienna PFC Reference Design]] for detailed analysis.
+See [[10-Microchip Vienna PFC Reference Design]] for detailed analysis.
 
 ---
 
@@ -250,7 +251,7 @@ See [[Microchip Vienna PFC Reference Design]] for detailed analysis.
 
 **Key Advantage for PDU:** Fixed-frequency phase-shift modulation simplifies EMI filter design. No resonant capacitor bank needed (eliminates 216× C0G MLCCs from LLC design). Hardware is bidirectional; firmware initially unidirectional with V2G upgrade path.
 
-See [[Microchip DAB Reference Design]] for detailed analysis.
+See [[08-Microchip DAB Reference Design]] for detailed analysis.
 
 ---
 

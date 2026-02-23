@@ -690,7 +690,7 @@ Estimated field replacement time: < 15 minutes per board.
 - [[07-PCB-Layout/DC-DC/04-Thermal Layout|DC-DC Thermal Layout]] — DAB MOSFET thermal interface, primary/secondary heatsink mounting
 - [[09-Protection and Safety]] — Fan failure detection logic, OTP thresholds, fault response matrix
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, pre-charge contactor mechanical placement
-- [[SiC Device Thermal Parameters]] — Package thermal resistance data (Rth_jc, Rth_jb) for MSC080SMA120B and MSCSM120VR1M16CTPAG
+- [[04-SiC Device Thermal Parameters]] — Package thermal resistance data (Rth_jc, Rth_jb) for MSC080SMA120B and MSCSM120VR1M16CTPAG
 
 ---
 

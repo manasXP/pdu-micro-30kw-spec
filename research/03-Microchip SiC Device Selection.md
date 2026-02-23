@@ -1,14 +1,14 @@
 ---
 tags: [pdu, SiC, Microchip, MOSFET, device-selection, thermal]
 created: 2026-02-23
-aliases: [Microchip SiC Selection, SiC Device Comparison]
+aliases: [Microchip SiC Selection, SiC Device Comparison, Microchip SiC Device Selection]
 ---
 
 # Microchip SiC Device Selection
 
 This note documents the SiC semiconductor device selection for the 30 kW PDU, migrating from the previous ST Microelectronics-based design to an all-Microchip SiC component set. The migration consolidates the supply chain under a single SiC vendor and takes advantage of Microchip's integrated power module offerings.
 
-Related: [[01-Topology Selection]] · [[04-Thermal Budget]] · [[07-BOM and Cost Analysis]] · [[SiC Device Thermal Parameters]]
+Related: [[01-Topology Selection]] · [[04-Thermal Budget]] · [[07-BOM and Cost Analysis]] · [[04-SiC Device Thermal Parameters]]
 
 ---
 
@@ -78,7 +78,7 @@ Each phase leg has two gate drive inputs (one per MOSFET in the bidirectional pa
 
 1. **Component consolidation:** A single module replaces 18 discrete devices (6 MOSFETs + 12 diodes), dramatically reducing assembly complexity and PCB area.
 2. **Matched characteristics:** All SiC die within the module are from the same wafer lot, ensuring matched Rdson, Vth, and thermal properties — critical for current sharing in the Vienna topology.
-3. **Proven reference design:** Microchip provides the MSCSICPFC/REF5 reference design based on this exact module. See [[Microchip Vienna PFC Reference Design]].
+3. **Proven reference design:** Microchip provides the MSCSICPFC/REF5 reference design based on this exact module. See [[10-Microchip Vienna PFC Reference Design]].
 4. **Thermal performance:** The 62mm baseplate provides excellent thermal spreading and a well-characterized interface to standard heatsink profiles.
 5. **1200V headroom:** Moving from 650V (ST design) to 1200V devices provides substantial voltage margin for the 530 VAC input (peak ~750V) plus transients.
 
@@ -287,7 +287,7 @@ The TO-263-7 package requires careful PCB thermal design:
 | **Total semiconductor losses** | **~520–950W** | At 30 kW full load |
 
 > [!warning] Thermal Design Priority
-> The total semiconductor loss of 600–900W at full load requires a robust cooling solution. Forced-air cooling with a properly sized heatsink assembly is mandatory. The thermal design must ensure all junctions remain below 150°C (25°C margin from Tj_max = 175°C) at maximum ambient temperature of 55°C. See [[SiC Device Thermal Parameters]] for device-level thermal modeling data.
+> The total semiconductor loss of 600–900W at full load requires a robust cooling solution. Forced-air cooling with a properly sized heatsink assembly is mandatory. The thermal design must ensure all junctions remain below 150°C (25°C margin from Tj_max = 175°C) at maximum ambient temperature of 55°C. See [[04-SiC Device Thermal Parameters]] for device-level thermal modeling data.
 
 ### Derating Strategy
 
@@ -299,12 +299,12 @@ The TO-263-7 package requires careful PCB thermal design:
 
 ## References
 
-- [[Microchip Vienna PFC Reference Design]] — MSCSICPFC/REF5 application note and schematic
-- [[Microchip DAB Reference Design]] — DAB converter reference with Microchip SiC
+- [[10-Microchip Vienna PFC Reference Design]] — MSCSICPFC/REF5 application note and schematic
+- [[08-Microchip DAB Reference Design]] — DAB converter reference with Microchip SiC
 - [[01-Topology Selection]] — Topology trade study and selection rationale
 - [[04-Thermal Budget]] — System-level thermal analysis
 - [[07-BOM and Cost Analysis]] — Cost roll-up and sourcing strategy
-- [[SiC Device Thermal Parameters]] — Detailed Rth characterization data
+- [[04-SiC Device Thermal Parameters]] — Detailed Rth characterization data
 
 ---
 

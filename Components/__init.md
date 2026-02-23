@@ -35,4 +35,4 @@ See [[06-Total Component Cost]] for full cost breakdown, volume pricing, and opt
 
 - [[07-BOM and Cost Analysis]] — Master BOM document
 - [[01-Budget Estimate]] — Development programme budget
-- [[Microchip SiC Device Selection]] — SiC device trade study
+- [[03-Microchip SiC Device Selection]] — SiC device trade study

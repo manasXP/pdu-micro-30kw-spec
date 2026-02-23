@@ -1,14 +1,14 @@
 ---
 tags: [PDU, EMC, EMI, CE-marking, filter-design, conducted-emissions]
 created: 2026-02-22
-aliases: [EMC Limits, EMI Filter Research]
+aliases: [EMC Limits, EMI Filter Research, EMC-EMI Limits and Filter Design]
 ---
 
 # EMC / EMI Limits and Filter Design — 30 kW EV Charger PDU
 
 This note consolidates the regulatory emission limits, immunity test requirements, and EMI filter design data relevant to CE marking of the 30 kW DC fast charger power module. The module draws up to 60 A per phase at low mains (260 VAC) and uses a 3-level Vienna rectifier front end followed by an LLC DC-DC stage.
 
-Related notes: [[01-Topology Selection]] | [[3-Phase PFC Topology Selection]] | [[SiC Device Thermal Parameters]]
+Related notes: [[01-Topology Selection]] | [[01-3-Phase PFC Topology Selection]] | [[04-SiC Device Thermal Parameters]]
 
 ---
 

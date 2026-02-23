@@ -392,7 +392,7 @@ All SiC devices operate well within their Tj_max limits. The worst-case junction
 - [[01-Topology Selection]] — Architecture, semiconductor BOM, efficiency targets
 - [[02-Magnetics Design]] — Transformer and inductor loss budgets
 - [[03-DAB Power Transfer Analysis]] — DAB operating points, phase-shift modulation, and ZVS boundaries
-- [[Microchip SiC Device Selection]] — Device selection rationale and thermal parameters
+- [[03-Microchip SiC Device Selection]] — Device selection rationale and thermal parameters
 - Microchip MSCSM120VR1M16CTPAG datasheet — PFC module thermal data
 - Microchip MSC080SMA120B datasheet — DAB MOSFET thermal data (TO-263-7)
 - JEDEC JESD51 — Thermal resistance measurement standards

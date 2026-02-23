@@ -1,7 +1,7 @@
 ---
 tags: [pdu, dsPIC33CH, controller, Microchip, firmware, dual-core]
 created: 2026-02-23
-aliases: [dsPIC33CH Architecture, dsPIC33CH512MP506]
+aliases: [dsPIC33CH Architecture, dsPIC33CH512MP506, dsPIC33CH Controller Architecture]
 ---
 
 # dsPIC33CH Controller Architecture
@@ -113,7 +113,7 @@ For the DAB converter operating at 100–200 kHz:
 | 150 kHz | 6.67 µs | 26,667 | 0.00375% |
 | 200 kHz | 5 µs | 20,000 | 0.005% |
 
-This resolution is more than adequate for precise power delivery control in the DAB stage. See [[Microchip DAB Reference Design]] for reference implementation details.
+This resolution is more than adequate for precise power delivery control in the DAB stage. See [[08-Microchip DAB Reference Design]] for reference implementation details.
 
 ## ADC Subsystem
 
@@ -284,8 +284,8 @@ Microchip provides `libq` and `libdsp` for dsPIC:
 - Microchip dsPIC33CH512MP506 Datasheet (DS70005371)
 - Microchip AN1517: 3-Phase Vienna PFC Reference Design
 - Microchip AN-DS50002952: 30 kW Vienna PFC Reference Design
-- [[Microchip Vienna PFC Reference Design]]
-- [[Microchip DAB Reference Design]]
+- [[10-Microchip Vienna PFC Reference Design]]
+- [[08-Microchip DAB Reference Design]]
 - [[06-Firmware Architecture]]
 - [[01-Topology Selection]]
 

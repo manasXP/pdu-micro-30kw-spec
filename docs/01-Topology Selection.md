@@ -39,6 +39,10 @@ From [[__init]]:
 
 ## 2. Architecture Overview
 
+See also: [[00-Topology Diagrams]] for ASCII schematics.
+
+![[PDU Topology Overview]]
+
 ```
 3φ AC ──► EMI Filter ──► Vienna Rectifier (PFC) ──► DC Bus (700-920V) ──► 3×10kW Interleaved DAB ──► DC Output
   260-530V              PF≥0.99, THD≤5%              ±1% regulated         Phase-shift modulation      150-1000V
@@ -57,7 +61,7 @@ From [[__init]]:
 
 ### 3.1 Why Vienna
 
-See [[3-Phase PFC Topology Selection]] for the full trade study. Summary:
+See [[01-3-Phase PFC Topology Selection]] for the full trade study. Summary:
 
 | Topology | Efficiency | Switches | Bidirectional | EMI | Risk |
 |----------|-----------|----------|---------------|-----|------|
@@ -92,13 +96,13 @@ The Vienna rectifier is a 3-phase, 3-level boost-type PFC. Each phase uses a bid
 - **Input EMI filter:** 140 kHz switching frequency places first harmonics at 280 kHz (3-level doubling), compared to 96–130 kHz in the previous 48–65 kHz discrete design. The higher frequency moves harmonics further above the critical EN 55032 measurement band starting at 150 kHz, but filter design must account for the new frequency point. See [[05-EMI Filter Design]].
 - **DC bus capacitors:** Split bus requires midpoint balancing. Electrolytic + film hybrid recommended for ripple current handling and life. Pre-charge relay or NTC required for inrush limiting.
 - **Bus voltage setpoint:** Nominally 800 VDC for maximum headroom. Actively adjusted (700–920 V) by the controller to optimize DAB phase-shift angle at different output voltages — keeping the V1/V2 ratio near the transformer turns ratio minimizes circulating current and maintains ZVS.
-- Link to [[Microchip Vienna PFC Reference Design]] for detailed reference design analysis.
+- Link to [[10-Microchip Vienna PFC Reference Design]] for detailed reference design analysis.
 
 ## 4. DC-DC Stage — 3-Phase Interleaved Dual Active Bridge
 
 ### 4.1 Why DAB
 
-See [[DC-DC Topology Trade Study]] §7 for the full updated trade study. Summary:
+See [[02-DC-DC Topology Trade Study]] §7 for the full updated trade study. Summary:
 
 | Topology | Peak Eff. | Wide Vout | Soft Switching | Bidirectional | Complexity |
 |----------|-----------|-----------|----------------|---------------|------------|
@@ -163,7 +167,7 @@ The series inductance L (external inductor + leakage) is the sole energy transfe
 | Peak efficiency | ~98% |
 | Modulation | SPS (single-phase-shift) initial; DPS/TPS in firmware maturation |
 
-Links: [[Microchip DAB Reference Design]], [[Microchip SiC Device Selection]]
+Links: [[08-Microchip DAB Reference Design]], [[03-Microchip SiC Device Selection]]
 
 ### 4.4 Wide Output Voltage Strategy
 
@@ -214,7 +218,7 @@ The 150–1000 VDC output range (6.7:1 ratio) is the primary design challenge. T
 - **Master core:** DAB control — PG4–PG8 drive three DAB full-bridges (6 half-bridges = 6 PWM pairs), master ADC samples phase currents and output voltage. Runs phase-shift modulation at 100 kHz ISR rate. Also handles CAN-FD communication, supervisory state machine, and diagnostics.
 - **Inter-core communication:** Mailbox registers (16× 16-bit) pass Vbus setpoint, power commands, fault status, and telemetry between cores with deterministic latency.
 
-Link to [[dsPIC33CH Controller Architecture]] for detailed register allocation and ISR timing analysis.
+Link to [[06-dsPIC33CH Controller Architecture]] for detailed register allocation and ISR timing analysis.
 
 ### 5.2 Control Loops
 
@@ -284,13 +288,13 @@ Link to [[dsPIC33CH Controller Architecture]] for detailed register allocation a
 
 | Resource | Source |
 |----------|--------|
-| [[3-Phase PFC Topology Selection]] | PFC trade study |
-| [[DC-DC Topology Trade Study]] | DC-DC trade study (updated §7 for DAB selection) |
-| [[Commercial Reference Designs Survey]] | Vendor reference design survey |
-| [[Microchip Vienna PFC Reference Design]] | MSCSICPFC/REF5 analysis |
-| [[Microchip DAB Reference Design]] | DS70005603 11 kW DAB demo analysis |
-| [[Microchip SiC Device Selection]] | SiC MOSFET and module selection rationale |
-| [[dsPIC33CH Controller Architecture]] | Dual-core controller design |
+| [[01-3-Phase PFC Topology Selection]] | PFC trade study |
+| [[02-DC-DC Topology Trade Study]] | DC-DC trade study (updated §7 for DAB selection) |
+| [[05-Commercial Reference Designs Survey]] | Vendor reference design survey |
+| [[10-Microchip Vienna PFC Reference Design]] | MSCSICPFC/REF5 analysis |
+| [[08-Microchip DAB Reference Design]] | DS70005603 11 kW DAB demo analysis |
+| [[03-Microchip SiC Device Selection]] | SiC MOSFET and module selection rationale |
+| [[06-dsPIC33CH Controller Architecture]] | Dual-core controller design |
 | [MSCSICPFC/REF5 — Microchip Vienna PFC](https://www.microchip.com/en-us/development-tool/MSCSICPFC-REF5) | Microchip Vienna PFC reference design |
 | [DS70005603 — 11 kW DAB Demo](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ApplicationNotes/ApplicationNotes/DS70005603.pdf) | Microchip DAB reference design application note |
 | [MSCSM120VR1M16CTPAG Datasheet](https://www.microchip.com/en-us/product/MSCSM120VR1M16CTPAG) | Triple Vienna SiC module |

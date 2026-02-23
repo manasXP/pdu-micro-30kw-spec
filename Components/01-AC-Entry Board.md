@@ -109,6 +109,6 @@ created: 2026-02-23
 
 ## 8. Related Notes
 
-- [[Microchip SiC Device Selection]] — PFC module trade study
+- [[03-Microchip SiC Device Selection]] — PFC module trade study
 - [[05-EMI Filter Design]] — Filter design calculations
 - [[02-DC-DC Board]] — Downstream DAB converter

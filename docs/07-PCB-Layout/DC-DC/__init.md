@@ -124,7 +124,7 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 ### 7.1 Topology and Component Selection
 - [[01-Topology Selection]] — DAB converter topology rationale and trade-offs
 - [[02-Magnetics Design]] — Transformer and series inductor (Lr) design parameters
-- [[SiC Device Thermal Parameters]] — MOSFET Rth_jc, power loss budgets
+- [[04-SiC Device Thermal Parameters]] — MOSFET Rth_jc, power loss budgets
 
 ### 7.2 Companion Board Layout
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach

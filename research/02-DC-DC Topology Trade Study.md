@@ -1,12 +1,12 @@
 ---
 tags: [pdu, dc-dc, topology, trade-study, SiC, DAB, Microchip]
 created: 2026-02-21
-aliases: [DC-DC Converter Topology Comparison]
+aliases: [DC-DC Converter Topology Comparison, DC-DC Topology Trade Study]
 ---
 
 # Isolated DC-DC Converter Topology Trade Study
 
-See also: [[3-Phase PFC Topology Selection]], [[Commercial Reference Designs Survey]]
+See also: [[01-3-Phase PFC Topology Selection]], [[05-Commercial Reference Designs Survey]]
 
 > [!info] Context
 > Second-stage DC-DC converter for a **30 kW EV DC fast charger power module**.
@@ -466,7 +466,7 @@ The market is bifurcating into two camps:
 
 The DAB topology has been selected for this PDU based on the following rationale:
 
-1. **Microchip ecosystem alignment:** Microchip's 11 kW DAB demonstration board (DS70005603) provides a proven reference design with dsPIC33CK control. Scaling to 3×10 kW interleaved phases achieves 30 kW using the same control architecture. See [[Microchip DAB Reference Design]].
+1. **Microchip ecosystem alignment:** Microchip's 11 kW DAB demonstration board (DS70005603) provides a proven reference design with dsPIC33CK control. Scaling to 3×10 kW interleaved phases achieves 30 kW using the same control architecture. See [[08-Microchip DAB Reference Design]].
 
 2. **Wide output voltage range:** The 150–1000 VDC range (6.67:1 ratio) is more naturally handled by DAB phase-shift control than by LLC frequency modulation. At extreme voltage ratios, LLC efficiency degrades sharply due to wide frequency excursions (135–250+ kHz), while DAB maintains regulation via phase angle adjustment.
 
@@ -476,7 +476,7 @@ The DAB topology has been selected for this PDU based on the following rationale
 
 5. **Future bidirectional capability:** While this design is unidirectional (firmware/protection forward-only), the DAB hardware is inherently bidirectional. V2G capability can be unlocked via firmware update without hardware changes.
 
-6. **Controller synergy:** The dsPIC33CH512MP506 dual-core controller (selected for compatibility with Microchip's MSCSICPFC/REF5 PFC reference) has 8 HS-PWM generators with 250 ps resolution — well-suited for DAB phase-shift control. See [[dsPIC33CH Controller Architecture]].
+6. **Controller synergy:** The dsPIC33CH512MP506 dual-core controller (selected for compatibility with Microchip's MSCSICPFC/REF5 PFC reference) has 8 HS-PWM generators with 250 ps resolution — well-suited for DAB phase-shift control. See [[06-dsPIC33CH Controller Architecture]].
 
 ### 7.2 Trade-Offs Accepted
 

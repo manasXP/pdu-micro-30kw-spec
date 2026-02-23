@@ -211,7 +211,7 @@ See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout|04-Therm
 - [[08-Power-On Sequence and Inrush Management]] — NTC, relay, and contactor specifications
 - [[05-EMI Filter Design]] — EMI filter component selection
 - [[01-Topology Selection]] — Vienna PFC topology rationale
-- [[SiC Device Thermal Parameters]] — MOSFET and module thermal data
+- [[04-SiC Device Thermal Parameters]] — MOSFET and module thermal data
 - [[10-Mechanical Integration]] — Enclosure layout, board mounting, airflow
 
 ## Revision History

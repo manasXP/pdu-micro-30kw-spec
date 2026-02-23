@@ -94,7 +94,7 @@ created: 2026-02-23
 
 ## 7. Related Notes
 
-- [[Microchip SiC Device Selection]] — MSC080SMA120B vs MSC040SMA120B trade study
+- [[03-Microchip SiC Device Selection]] — MSC080SMA120B vs MSC040SMA120B trade study
 - [[02-Magnetics Design]] — Transformer and inductor design calculations
 - [[03-DAB Power Transfer]] — Phase-shift modulation analysis
 - [[01-AC-Entry Board]] — Upstream PFC stage

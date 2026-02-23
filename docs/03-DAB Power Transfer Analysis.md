@@ -26,7 +26,9 @@ The Dual Active Bridge (DAB) converter consists of:
 - Power flows from the leading bridge to the lagging bridge
 - Each of the 3 phases handles 10 kW for a total of 30 kW
 
-See [[01-Topology Selection]] for the rationale behind choosing DAB over LLC for this application and [[Microchip DAB Reference Design]] for the reference platform.
+See [[01-Topology Selection]] for the rationale behind choosing DAB over LLC for this application and [[08-Microchip DAB Reference Design]] for the reference platform.
+
+![[DAB Single Phase Detail]]
 
 ### 1.2 SPS (Single-Phase-Shift) Power Equation
 
@@ -301,8 +303,8 @@ Based on this analysis, the following design parameters are confirmed or identif
 - [[02-Magnetics Design]] — Transformer and inductor design for the DAB stage
 - [[04-Thermal Budget]] — Thermal analysis incorporating DAB loss figures
 - [[09-Protection and Safety]] — OTP and fault thresholds
-- [[Microchip DAB Reference Design]] — Microchip 10 kW DAB reference (dsPIC33C)
-- [[DC-DC Topology Trade Study]] — LLC vs DAB vs PSFB comparison
+- [[08-Microchip DAB Reference Design]] — Microchip 10 kW DAB reference (dsPIC33C)
+- [[02-DC-DC Topology Trade Study]] — LLC vs DAB vs PSFB comparison
 - Krismer, F. & Kolar, J.W., "Accurate Power Loss Model Derivation of a High-Current Dual Active Bridge Converter for an Automotive Application," IEEE Trans. Ind. Electron., 2010
 - Zhao, B. et al., "Overview of Dual-Active-Bridge Isolated Bidirectional DC-DC Converter for High-Frequency-Link Power-Conversion System," IEEE Trans. Power Electron., 2014
 - De Doncker, R.W. et al., "A Three-Phase Soft-Switched High-Power-Density DC/DC Converter for High-Power Applications," IEEE Trans. Ind. Appl., 1991

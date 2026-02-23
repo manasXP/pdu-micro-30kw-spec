@@ -563,9 +563,9 @@ This table maps each protection function to the applicable clause in each releva
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init\|07-PCB Layout]] | Creepage/clearance implementation, isolation barriers, slot placement, copper pours |
 | [[08-Power-On Sequence and Inrush Management]] | Pre-charge sequence, contactor control timing, insulation test before startup |
 | [[00-Board Partitioning]] | Inter-board fault signal routing, isolated interface definitions |
-| [[Microchip SiC Device Selection]] | Microchip SiC MOSFET selection, device ratings, package options |
-| [[dsPIC33CH Controller Architecture]] | dsPIC33CH dual-core architecture, PWM generator configuration, fault input mapping |
-| [[SiC Device Thermal Parameters]] | Microchip SiC device SOA curves, DESAT voltage characteristics, short-circuit withstand time |
+| [[03-Microchip SiC Device Selection]] | Microchip SiC MOSFET selection, device ratings, package options |
+| [[06-dsPIC33CH Controller Architecture]] | dsPIC33CH dual-core architecture, PWM generator configuration, fault input mapping |
+| [[04-SiC Device Thermal Parameters]] | Microchip SiC device SOA curves, DESAT voltage characteristics, short-circuit withstand time |
 | [[07-BOM and Cost Analysis]] | Protection component selection, MOV/TVS/NTC part numbers, cost impact |
 
 ---

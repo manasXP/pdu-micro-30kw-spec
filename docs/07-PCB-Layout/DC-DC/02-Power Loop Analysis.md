@@ -407,7 +407,7 @@ The secondary uses 1200V-rated devices (same as primary), so decoupling capacito
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Gate loop interaction with power loop
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/05-EMI-Aware Layout|EMI-Aware Layout]] — Switching node area limits derived from this analysis
 - [[01-Topology Selection]] — DAB topology choice and operating conditions
-- [[SiC Device Thermal Parameters]] — MOSFET switching characteristics (dI/dt, C_oss)
+- [[04-SiC Device Thermal Parameters]] — MOSFET switching characteristics (dI/dt, C_oss)
 
 ---
 
