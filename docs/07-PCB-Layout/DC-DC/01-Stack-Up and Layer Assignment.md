@@ -8,7 +8,7 @@ status: draft
 
 ## 1. Purpose
 
-This document defines the 6-layer PCB stack-up for the DC-DC DAB (Dual Active Bridge) converter board. The stack-up is **standardized with the AC-DC board** (see [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/01-Stack-Up and Layer Assignment|AC-DC Stack-Up]]) to unify fabrication specifications across both power boards in the PDU.
+This document defines the 6-layer PCB stack-up for the DC-DC DAB (Dual Active Bridge) converter board. The stack-up is **standardized with the AC-Entry board** (see [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment|AC-Entry Stack-Up]]) to unify fabrication specifications across both power boards in the PDU.
 
 ## 2. 6-Layer Stack-Up Definition
 
@@ -336,7 +336,7 @@ Resistive loss check:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Why switching node pour area is minimized
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/04-Thermal Layout|Thermal Layout]] — Thermal via specifications and heatsink interface
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier dimensions
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/01-Stack-Up and Layer Assignment|AC-DC Stack-Up]] — Identical stack-up for fabrication standardization
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment|AC-Entry Stack-Up]] — Identical stack-up for fabrication standardization
 
 ---
 

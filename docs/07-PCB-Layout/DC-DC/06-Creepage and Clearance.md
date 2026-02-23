@@ -407,7 +407,7 @@ For reference, IPC-2221B Table 6-1 (Internal Conductors, B1 class):
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — Internal layer clearances
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Isolated gate driver slots, barrier signal crossing
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/05-EMI-Aware Layout|EMI-Aware Layout]] — Y-capacitors at barrier, CM current path
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|AC-DC Creepage and Clearance]] — Companion board creepage (simpler — no isolation barrier)
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance|AC-Entry Creepage and Clearance]] — Companion board creepage (simpler — no isolation barrier)
 - [[09-Protection and Safety]] — System-level safety requirements, hipot test specifications
 
 ---

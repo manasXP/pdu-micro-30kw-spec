@@ -43,7 +43,7 @@ The P1b interface introduced several costs with limited benefit:
 
 ### 2.3 What Made This Possible
 
-The original 5-board split was motivated by three concerns (see [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Board]]). The merger addresses each:
+The original 5-board split was motivated by three concerns. The merger addresses each:
 
 | Original Concern | Resolution |
 |-----------------|------------|
@@ -88,8 +88,7 @@ This moves the PDU from a 5-board to a **4-board architecture**:
 
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board Overview]] — Merged board design
 - [[00-Board Partitioning]] — Updated 4-board architecture
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Board (deprecated)]] — Original standalone Power Entry board
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board (deprecated)]] — Original standalone AC-DC board
+- [[10-Mechanical Integration]] — Enclosure layout with merged AC-Entry board
 
 ## Revision History
 

@@ -9,7 +9,7 @@ aliases: [AC-Entry Board, AC-ENTRY-01, Merged PFC Board]
 
 ## 1. Overview
 
-The AC-Entry board (AC-ENTRY-01) consolidates the former [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry board]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC board]] into a single PCB. It handles the complete AC-side power path: mains entry, inrush protection, EMI filtering, Vienna Rectifier PFC, DC bus capacitors, and DC output contactor.
+The AC-Entry board (AC-ENTRY-01) consolidates the former Power Entry board and AC-DC board into a single PCB. It handles the complete AC-side power path: mains entry, inrush protection, EMI filtering, Vienna Rectifier PFC, DC bus capacitors, and DC output contactor.
 
 This merger eliminates the P1b internal harness (3-phase, 60 A), reduces assembly complexity, shortens the AC current path, and moves the PDU from a 5-board to a **[[00-Board Partitioning|4-board architecture]]**. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|00-Merger Rationale]] for the full trade-off analysis.
 

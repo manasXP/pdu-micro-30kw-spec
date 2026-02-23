@@ -7,7 +7,7 @@ aliases: [Controller Board, Control PCB]
 
 # Controller Board — Overview
 
-This document describes the **Controller Board** for the 30 kW EV Charger PDU. The board hosts the central MCU and all supervisory, sensing, and communication electronics. It is physically separated from the power stages by a minimum of 50 mm and connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC (Vienna PFC)]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC (LLC)]] boards via signal harness cables.
+This document describes the **Controller Board** for the 30 kW EV Charger PDU. The board hosts the central MCU and all supervisory, sensing, and communication electronics. It is physically separated from the power stages by a minimum of 50 mm and connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry (Vienna PFC)]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC (DAB)]] boards via signal harness cables.
 
 ## 1. Board Summary
 
@@ -127,7 +127,7 @@ The 120 x 100 mm board area is divided into functional zones:
 
 - [[06-Firmware Architecture]] — software that runs on this board
 - [[00-Board Partitioning]] — how this board fits in the overall PDU assembly
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board]] — PFC power stage driven by this controller
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — PFC power stage driven by this controller
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]] — LLC power stage driven by this controller
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]] — provides 3.3 V / 5 V / 12 V to this board
 

@@ -401,7 +401,7 @@ Before fabrication, perform a thermal simulation to validate the layout:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — IPC-2152 trace widths
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Power loop optimization
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Driver thermal vias
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/04-Thermal Layout|AC-DC Thermal Layout]] — Shared heatsink and airflow architecture
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal Layout]] — Shared heatsink and airflow architecture
 - [[10-Mechanical Integration]] — Enclosure, heatsink, fan specifications
 - [[SiC Device Thermal Parameters]] — MOSFET Rth_jc values and Tj_max
 - [[02-Magnetics Design]] — Transformer and inductor loss budgets

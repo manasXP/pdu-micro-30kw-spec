@@ -10,7 +10,7 @@ status: draft
 
 This document defines the creepage and clearance requirements for the AC-ENTRY-01 merged board. The merger of the Power Entry and AC-DC boards introduces a **fourth voltage domain** (DC output, 1000 VDC) onto the same PCB as the AC input (530 VAC), DC bus (920 VDC), and PE-referenced control circuits. This requires an expanded creepage analysis with two PCB slots for voltage domain separation.
 
-The applicable standards, environmental parameters, and material classifications are identical to the original AC-DC board analysis. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|AC-DC Creepage (deprecated)]] for the foundational derivations.
+The applicable standards, environmental parameters, and material classifications are identical to the original AC-DC board analysis. The foundational derivations from the original AC-DC creepage analysis are incorporated below.
 
 ## 2. Voltage Domains on AC-ENTRY-01
 
@@ -108,7 +108,7 @@ Zone P (AC input) and Zone D (DC output) are at opposite ends of the board, sepa
 
 ## 6. Heatsink Mounting — Creepage to PE
 
-Identical to the original AC-DC board analysis. The MSCSM120VR1M16CTPAG module mounting hardware in Zone B must maintain 14 mm creepage from DC bus copper to PE-connected heatsink hardware. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|original AC-DC creepage analysis]] §6 for the detailed mounting solution.
+Identical to the original AC-DC board analysis. The MSCSM120VR1M16CTPAG module mounting hardware in Zone B must maintain 14 mm creepage from DC bus copper to PE-connected heatsink hardware. The detailed mounting solution follows the same approach as the original AC-DC creepage analysis §6.
 
 ## 7. DRC Net Class Table (Expanded)
 
@@ -127,11 +127,11 @@ The DRC net classes are expanded to include the DC output domain:
 
 ## 8. Internal Layer Clearances
 
-Identical to the original AC-DC board. L1-to-L2 minimum internal clearance: 0.5 mm for 920 VDC across prepreg. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|original analysis]] §7 for derivation.
+Identical to the original AC-DC board. L1-to-L2 minimum internal clearance: 0.5 mm for 920 VDC across prepreg. Derivation per IPC-2221B Table 6-1 (internal conductors, Type B laminate).
 
 ## 9. Conformal Coating and Assembly Inspection
 
-Identical to the original AC-DC board. All creepage distances designed for **uncoated** requirements. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|original analysis]] §§9–10.
+Identical to the original AC-DC board. All creepage distances designed for **uncoated** requirements. Design follows the same methodology as the original AC-DC creepage analysis §§9–10.
 
 Additional inspection points for the merged board:
 
@@ -163,8 +163,7 @@ Additional inspection points for the merged board:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout]] — Gate driver isolation gap and slot
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout]] — Heatsink mounting creepage
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] — Y-cap placement and leakage
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry (deprecated)]] — Original standalone creepage analysis
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance|AC-DC Creepage (deprecated)]] — Original AC-DC creepage analysis
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] — Why Power Entry and AC-DC boards were merged
 
 ## Revision History
 

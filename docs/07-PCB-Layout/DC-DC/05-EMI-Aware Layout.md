@@ -397,7 +397,7 @@ Include the following test provisions on the PCB:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Commutation loop inductance (drives dV/dt)
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Isolation barrier, signal routing
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier physical dimensions
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/05-EMI-Aware Layout|AC-DC EMI-Aware Layout]] — Input-side EMI strategies
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI-Aware Layout]] — Input-side EMI strategies
 - [[09-Protection and Safety]] — EMC compliance requirements, earth leakage limits
 
 ---

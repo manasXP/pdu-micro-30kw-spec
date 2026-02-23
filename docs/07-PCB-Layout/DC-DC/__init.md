@@ -9,7 +9,7 @@ aliases: [DC-DC Board Layout, DAB Board]
 
 ## 1. Overview
 
-This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC board]]) down to the 150–1000 VDC output required for EV battery charging.
+This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]]) down to the 150–1000 VDC output required for EV battery charging.
 
 The DC-DC board is the most layout-critical board in the PDU due to:
 - **24 active SiC MOSFETs** across 6 H-bridges (4 per H-bridge × 2 bridges × 3 phases)
@@ -56,7 +56,7 @@ The DC-DC board is the most layout-critical board in the PDU due to:
 
 ## 4. 6-Layer Stack-Up
 
-The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC board]] to simplify fabrication and reduce cost:
+The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] to simplify fabrication and reduce cost:
 
 | Layer | Function | Weight | Notes |
 |-------|----------|--------|-------|
@@ -68,7 +68,7 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 | L6 | Bottom Power | 2 oz | Return current paths, additional power |
 
 > [!tip] Stack-Up Standardization
-> Using the identical 6-layer stack-up across both AC-DC and DC-DC boards enables a single PCB fabrication order with shared layer specifications, reducing lead time and cost.
+> Using the identical 6-layer stack-up across both AC-Entry and DC-DC boards enables a single PCB fabrication order with shared layer specifications, reducing lead time and cost.
 
 ## 5. Board Zone Map (Top View)
 
@@ -101,12 +101,12 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 ├───────────────────────────────────────────────────────────┤
 │  Output Zone (~30mm)                                       │
 │  [C_out combined] [Output Bus Bar / P3a] [Sense/Ctrl]     │
-│  DC output → P3a → Power Entry board (contactor) → P3b    │
+│  DC output → P3a → AC-Entry board Zone D (contactor) → P3b│
 └───────────────────────────────────────────────────────────┘
 ```
 
 > [!note] DC Output Routing
-> The DC-DC board output connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry board]] via P3a (internal bus bar / cable). The output contactor (TE EV200) resides on the Power Entry board and isolates the vehicle-facing DC output connector (P3b). See [[00-Board Partitioning]] for the complete power interface chain.
+> The DC-DC board output connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] via P3a (internal bus bar / cable). The output contactor (TE EV200) resides on the AC-Entry board and isolates the vehicle-facing DC output connector (P3b). See [[00-Board Partitioning]] for the complete power interface chain.
 
 ## 6. Design Document Index
 
@@ -127,7 +127,7 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 - [[SiC Device Thermal Parameters]] — MOSFET Rth_jc, power loss budgets
 
 ### 7.2 Companion Board Layout
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach
 
 ### 7.3 System-Level
 - [[10-Mechanical Integration]] — Enclosure, heatsink mounting, bus bar routing between boards

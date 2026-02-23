@@ -35,8 +35,8 @@ The Aux PSU must start up autonomously from the DC bus or AC input before the ma
 
 | Rail | Voltage | Current | Ripple (max) | Load | Isolation | Connector |
 |------|---------|---------|-------------|------|-----------|-----------|
-| VDRV_AC | +18 V | 0.5 A | <100 mV pp | AC-DC board gate drivers | Reinforced from DC bus; functional from other secondaries | P4 pin 1 |
-| VNEG_AC | −5 V | 0.2 A | <50 mV pp | AC-DC board negative gate bias | Same domain as VDRV_AC | P4 pin 2 |
+| VDRV_AC | +18 V | 0.5 A | <100 mV pp | AC-Entry board gate drivers | Reinforced from DC bus; functional from other secondaries | P4 pin 1 |
+| VNEG_AC | −5 V | 0.2 A | <50 mV pp | AC-Entry board negative gate bias | Same domain as VDRV_AC | P4 pin 2 |
 | VDRV_DC | +18 V | 0.5 A | <100 mV pp | DC-DC board gate drivers | Reinforced from DC bus; functional from other secondaries | P4 pin 5 |
 | VNEG_DC | −5 V | 0.2 A | <50 mV pp | DC-DC board negative gate bias | Same domain as VDRV_DC | P4 pin 6 |
 | +5 V | 5 V | 1.0 A | <50 mV pp | CAN transceiver, digital I/O | Reinforced from DC bus | P5 pin 1 |
@@ -160,7 +160,7 @@ This subfolder contains the following detailed layout design notes:
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init]] — PDU top-level specifications
 - [[00-Board Partitioning]] — Multi-board architecture, P4/P5 connector definitions
 - [[04-Thermal Budget]] — System-level loss allocation and cooling
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init]] — AC-DC board (consumer of +18 V/−5 V gate drive supply)
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init]] — AC-Entry board (consumer of +18 V/−5 V gate drive supply)
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init]] — DC-DC board (consumer of +18 V/−5 V gate drive supply)
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init]] — Controller board (consumer of +5 V/+3.3 V/+12 V)
 

@@ -366,7 +366,7 @@ Fan tachometer feedback is monitored continuously. If either fan reports < 500 R
 
 ### 6.1 P2 DC Bus Bar (AC-DC -> DC-DC)
 
-The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between the AC-DC board output capacitors and the DC-DC board primary input.
+The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between the AC-Entry board output capacitors (Zone C) and the DC-DC board primary input.
 
 | Parameter | Specification |
 |-----------|---------------|
@@ -388,11 +388,11 @@ The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between
 CROSS-SECTION (P2 BUS BAR):
 
     +------------------------+
-    |  DC_BUS+ (Cu, 2 mm)   |  <- bolts to AC-DC board pad
+    |  DC_BUS+ (Cu, 2 mm)   |  <- bolts to AC-Entry board pad
     +========================+
     |  Kapton (0.2 mm)       |  <- dielectric insulation
     +========================+
-    |  DC_BUS- (Cu, 2 mm)   |  <- bolts to AC-DC board pad
+    |  DC_BUS- (Cu, 2 mm)   |  <- bolts to AC-Entry board pad
     +------------------------+
     <-------- 25 mm -------->
 ```
@@ -424,7 +424,7 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 | Type | Individual wires or flat bus bars, 3 phases + neutral + PE |
 | Wire gauge (if wired) | 10 AWG (5.26 mm2) minimum per phase, silicone insulated, rated 600 V |
 | Bus bar option | 1.5 mm copper, 15 mm wide per phase, insulated |
-| Length | ~200 mm (front panel connector to AC-DC board edge) |
+| Length | ~200 mm (front panel connector to AC-Entry board edge) |
 | Termination (panel side) | Ring terminals or direct bolted to input connector studs |
 | Termination (board side) | Soldered or bolted to PCB input pads |
 

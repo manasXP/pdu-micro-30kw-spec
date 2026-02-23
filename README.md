@@ -17,12 +17,11 @@ Design documentation for a **30 kW DC fast-charging power module** intended for 
 
 ## Multi-Board Architecture
 
-The PDU is split into 5 separate PCBs interconnected by power bus bars and signal harnesses:
+The PDU is split into 4 separate PCBs interconnected by power bus bars and signal harnesses:
 
 | Board | Function | Layers | Size |
 |-------|----------|--------|------|
-| **Power Entry** | AC input protection (NTC inrush, bypass relays), DC output contactor | 2 | 150 × 120 mm |
-| **AC-DC** | Vienna Rectifier PFC — EMI filter, 3-phase rectification, DC bus caps | 6 | 250 × 180 mm |
+| **AC-Entry** | AC input protection, EMI filter, Vienna PFC, DC bus caps, DC output contactor | 6 | 300 × 180 mm |
 | **DC-DC** | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm |
 | **Controller** | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm |
 | **Aux PSU** | Isolated supplies — gate drive (+18 V/−5 V), logic (3.3/5 V), fan (12 V) | 4 | 100 × 80 mm |
@@ -56,10 +55,11 @@ pdu-docs/
 │   ├── 10-Mechanical Integration.md  # Enclosure,heatsink,fans,bus bars,assembly
 │   │
 │   └── 07-PCB-Layout/                # Multi-board PCB layout documentation
-│       ├── __init.md                  # 5-board overview and design targets
+│       ├── __init.md                  # 4-board overview and design targets
 │       ├── 00-Board Partitioning.md   # Inter-board interfaces, connectors, grounding
-│       ├── AC-DC/                     # Vienna PFC board (7 docs)
+│       ├── AC-Entry/                  # Merged AC-Entry board (8 docs)
 │       │   ├── __init.md
+│       │   ├── 00-Merger Rationale.md
 │       │   ├── 01-Stack-Up and Layer Assignment.md
 │       │   ├── 02-Power Loop Analysis.md
 │       │   ├── 03-Gate Driver Layout.md
@@ -88,8 +88,7 @@ pdu-docs/
 │       │   ├── 03-Thermal Layout.md
 │       │   ├── 04-Output Filtering and Regulation.md
 │       │   └── 05-Safety and Isolation.md
-│       └── Power-Entry/               # Contactor and relay board (1 doc)
-│           └── __init.md
+│       └── (Power-Entry/ and AC-DC/ removed — merged into AC-Entry)
 │
 │   └── 12-Project-Management/            # Consolidated project management
 │       ├── __init.md                     # Epic overview, Gantt, milestones, gate reviews
@@ -140,7 +139,7 @@ pdu-docs/
 | 06 | **Firmware Architecture** — dsPIC33CH512MP506 HS-PWM, control loops, CAN | Draft |
 | 06 | **Firmware Design** — Implementation details: state machine, ramps, faults, light-load mode, CAN master, ADC/DMA, NP balance (8 sub-documents) | Draft |
 | 07 | **BOM and Cost Analysis** — Component selection, cost at volume | Draft |
-| 07 | **PCB Layout** — Multi-board layout across 5 PCBs (29 sub-documents) | Draft |
+| 07 | **PCB Layout** — Multi-board layout across 4 PCBs (30 sub-documents) | Draft |
 | 08 | **Power-On Sequence** — Startup/shutdown, inrush, pre-charge | Draft |
 | 09 | **Protection and Safety** — OVP/OCP/OTP, insulation, hipot, compliance | Draft |
 | 10 | **Mechanical Integration** — Enclosure, heatsink, fans, bus bars | Draft |
@@ -148,10 +147,9 @@ pdu-docs/
 
 ### PCB Layout (`docs/07-PCB-Layout/`)
 
-The PCB layout section contains **29 documents** organized by board:
+The PCB layout section contains **30 documents** organized by board:
 
-- **Power Entry Board** (1 doc) — 2-layer, NTC inrush limiting, bypass relays, DC output contactor, AC/DC zone separation
-- **AC-DC Board** (7 docs) — 6-layer, Vienna PFC power loops (≤10 nH), SiC gate drivers, 530 VAC creepage
+- **AC-Entry Board** (8 docs) — 6-layer 3oz outer, EMI filter, Vienna PFC, NTC/relay, DC output contactor, 4 voltage domains, 2 PCB slots
 - **DC-DC Board** (7 docs) — 6-layer, DAB primary loop (≤8 nH, critical margin), 4 kV primary-secondary isolation
 - **Controller Board** (6 docs) — 4-layer digital, signal integrity, CAN/OCPP/ISO 15118 interfaces
 - **Aux PSU Board** (6 docs) — 4-layer, flyback converter, reinforced isolation from 920 VDC bus

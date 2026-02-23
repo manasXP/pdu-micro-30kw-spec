@@ -342,7 +342,7 @@ The two gate drive supply channels (AC-DC and DC-DC) must be isolated from each 
 - [[03-Thermal Layout]] — Conformal coating interaction with thermal dissipation
 - [[04-Output Filtering and Regulation]] — Y-capacitor role in CM filtering
 - [[00-Board Partitioning]] — System-level grounding strategy
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/06-Creepage and Clearance]] — AC-DC board creepage analysis (reference methodology)
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — AC-Entry board creepage analysis (reference methodology)
 
 ## Revision History
 

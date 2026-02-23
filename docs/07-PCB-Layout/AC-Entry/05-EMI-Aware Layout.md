@@ -22,7 +22,7 @@ The three primary EMI mechanisms in the Vienna PFC are:
 
 ### 2.1 CM Current Sources
 
-The primary CM current sources on the AC-DC board are:
+The primary CM current sources on the AC-Entry board are:
 
 #### 1. MOSFET Drain-to-Heatsink Capacitance (Cdh)
 

@@ -49,7 +49,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 
 | Doc | Title | Key Focus |
 |-----|-------|-----------|
-| [[00-Board Partitioning]] | Board partitioning | 5-board rationale, connector/harness definitions, grounding strategy |
+| [[00-Board Partitioning]] | Board partitioning | 4-board rationale, connector/harness definitions, grounding strategy |
 
 ### 3.2 AC-Entry Board (Power Entry + Vienna Rectifier PFC)
 
@@ -65,7 +65,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance|AC-Entry Creepage]] | Creepage and clearance | 4 voltage domains, 2 PCB slots, expanded DRC net classes |
 
 > [!note] Deprecated Boards
-> The standalone [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC]] board docs are retained for reference but superseded by the AC-Entry board docs above.
+> The standalone Power Entry and AC-DC board docs have been removed. Their content is fully incorporated into the AC-Entry board docs above. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for the historical trade-off analysis.
 
 ### 3.4 DC-DC Board (DAB Converter)
 

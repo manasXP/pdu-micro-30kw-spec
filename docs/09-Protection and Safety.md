@@ -216,7 +216,7 @@ The isolated gate drivers include integrated desaturation detection. Because the
 | NTC2 | DAB primary heatsink | 10 kOhm NTC B=3950 | dsPIC ADC CH6 | DAB primary MOSFET Tj estimation |
 | NTC3 | DAB secondary heatsink | 10 kOhm NTC B=3950 | dsPIC ADC CH7 | DAB secondary MOSFET Tj estimation |
 | NTC4 | DAB transformer (on core or winding) | 10 kOhm NTC B=3950 | dsPIC ADC CH8 | Transformer hot-spot |
-| NTC5 | AC-DC board (near boost inductors) | 10 kOhm NTC B=3950 | dsPIC ADC CH9 | Inductor temperature |
+| NTC5 | AC-Entry board Zone B (near boost inductors) | 10 kOhm NTC B=3950 | dsPIC ADC CH9 | Inductor temperature |
 | NTC6 | Ambient / fan inlet | 10 kOhm NTC B=3950 | dsPIC ADC CH10 | Inlet air for derating calculation |
 
 ### 4.2 MOSFET Junction Temperature Protection

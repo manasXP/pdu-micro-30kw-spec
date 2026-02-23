@@ -334,6 +334,9 @@ connector    stage   3.3mH   2.2uF  10nF   1.0mH   1.0uF  10nF    stage
                toroid core           stacked toroids
 ```
 
+> [!note] PCB Location
+> The EMI filter components are located in **Zone A** of the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] (AC-ENTRY-01). Zone A occupies ~45 mm of board length between the Power Entry zone (Zone P) and the Vienna PFC power stage (Zone B). A ≥20 mm gap plus double-row stitching via fence separates Zone A from Zone B. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI-Aware Layout]] for detailed placement rules.
+
 ### 6.2 Volume and Weight Estimate
 
 | Component | Volume (cm3) | Weight (g) | Qty |
@@ -375,6 +378,8 @@ The EMI filter X-capacitors (total ~9.6 uF across 3 phase pairs) and DC bus capa
 | Soft-start time | ~3 s (NTC phase) + ~3 s (PFC ramp) = <=6 s total |
 
 Alternative: active pre-charge using the PFC MOSFETs in linear mode during startup. This eliminates the NTC but requires firmware support -- available in the Microchip MSCSICPFC/REF5 reference firmware for the dsPIC33CH controller.
+
+> [!note] NTC and bypass relay are in Zone P of the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]], upstream of the EMI filter zone (Zone A). See [[08-Power-On Sequence and Inrush Management]] for the complete startup sequence.
 
 > [!info] For detailed inrush current calculations, NTC sizing, bypass relay selection, output contactor specification, and complete startup/shutdown timing, see [[08-Power-On Sequence and Inrush Management]].
 
@@ -445,6 +450,8 @@ Alternative: active pre-charge using the PFC MOSFETs in linear mode during start
 - [[01-Topology Selection]] -- Vienna PFC switching frequency, DAB DC-DC topology, semiconductor BOM
 - [[Microchip Vienna PFC Reference Design]] -- MSCSICPFC/REF5 30 kW SiC Vienna PFC (140 kHz fsw, measured noise data)
 - [[04-Thermal Budget]] -- EMI filter loss allocation (15 W)
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] -- PCB layout for the merged AC-Entry board; EMI filter in Zone A, NTC/relay in Zone P
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI-Aware Layout]] -- EMI zone separation, stitching via fences, switching node containment
 - [[EMC-EMI Limits and Filter Design]] -- Detailed limits tables and design references
 - EN 55032:2015+A11:2020 -- Conducted emission limits for multimedia equipment
 - IEC 61851-21-2 -- EMC requirements for EV charging equipment

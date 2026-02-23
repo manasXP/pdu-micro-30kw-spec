@@ -14,8 +14,8 @@ This document specifies the output filtering and post-regulation design for each
 
 | Rail | Voltage | Current | Max Ripple (pk-pk) | Max Noise (20 MHz BW) | Load Type | Criticality |
 |------|---------|---------|-------------------|----------------------|-----------|-------------|
-| VDRV_AC (+18 V) | 18 V | 0.5 A | 100 mV | 200 mV | Gate drivers (AC-DC board) | High |
-| VNEG_AC (−5 V) | −5 V | 0.2 A | 50 mV | 100 mV | Negative gate bias (AC-DC) | High |
+| VDRV_AC (+18 V) | 18 V | 0.5 A | 100 mV | 200 mV | Gate drivers (AC-Entry board) | High |
+| VNEG_AC (−5 V) | −5 V | 0.2 A | 50 mV | 100 mV | Negative gate bias (AC-Entry) | High |
 | VDRV_DC (+18 V) | 18 V | 0.5 A | 100 mV | 200 mV | Gate drivers (DC-DC board) | High |
 | VNEG_DC (−5 V) | −5 V | 0.2 A | 50 mV | 100 mV | Negative gate bias (DC-DC) | High |
 | +5 V | 5 V | 1.0 A | 50 mV | 100 mV | CAN transceiver, digital I/O | Medium |

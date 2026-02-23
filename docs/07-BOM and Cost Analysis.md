@@ -179,8 +179,8 @@ From [[04-Thermal Budget]] §3.
 | Item | Specification | @100 | @500 | Notes |
 |------|--------------|------|------|-------|
 | Main power PCB (AC-DC + DC-DC) | 6-layer, 2 oz/4 oz mixed copper, ~300 x 450 mm, FR4 TG170 | $120.00 | $85.00 | DAB full-bridge layout differs from LLC half-bridge; 24x TO-263-7 footprints |
-| Power Entry PCB (PE-CONT-01) | 2-layer, 4 oz copper, 150 x 120 mm, FR4 TG170 | $18.00 | $14.00 | NTC, relay, contactor mounting; see [[07-PCB-Layout/Power-Entry/__init]] |
-| S4 signal harness | 8-pin Micro-Fit 3.0, ~150 mm, Controller to Power Entry | $3.00 | $2.50 | Relay/contactor coil drive + feedback |
+| AC-Entry PCB (AC-ENTRY-01) | 6-layer, 3 oz outer copper, 300 x 180 mm, FR4 TG170 | $135.00 | $95.00 | Merged power entry + Vienna PFC; see [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] |
+| S4 signal harness | 8-pin Micro-Fit 3.0, ~150 mm, Controller to AC-Entry | $3.00 | $2.50 | Relay/contactor coil drive + feedback |
 | Controller board | 4-layer, 1 oz copper, ~80 x 100 mm, FR4 | $12.00 | $9.00 | dsPIC33CH pinout (ICSP debug, different crystal/decoupling vs. STM32 SWD) |
 | SMD assembly | Reflow + selective wave for through-hole | $48.00 | $37.00 | ~430 placements (more gate drivers, fewer resonant caps) |
 | Stencil (amortized) | Laser-cut stainless steel | $5.00 | $2.00 | NRE ~$500 amortized |

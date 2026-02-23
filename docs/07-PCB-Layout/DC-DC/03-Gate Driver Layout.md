@@ -8,7 +8,7 @@ status: draft
 
 ## 1. Purpose
 
-This document specifies the PCB layout requirements for the gate drivers on the DC-DC DAB converter board. The board uses **Microchip-compatible isolated gate drivers** for all 24 MSC080SMA120B SiC MOSFETs (12 primary-side MOSFETs across 3 H-bridges, 12 secondary-side MOSFETs across 3 H-bridges). The DAB board has additional layout complexity compared to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/03-Gate Driver Layout|AC-DC board]] due to the **primary-secondary isolation barrier** that must not be breached by any copper on any layer.
+This document specifies the PCB layout requirements for the gate drivers on the DC-DC DAB converter board. The board uses **Microchip-compatible isolated gate drivers** for all 24 MSC080SMA120B SiC MOSFETs (12 primary-side MOSFETs across 3 H-bridges, 12 secondary-side MOSFETs across 3 H-bridges). The DAB board has additional layout complexity compared to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout|AC-Entry board]] due to the **primary-secondary isolation barrier** that must not be breached by any copper on any layer.
 
 ## 2. Gate Driver IC Summary
 
@@ -205,7 +205,7 @@ The secondary H-bridge gate drivers use the same MSC080SMA120B MOSFETs as the pr
 
 ### 6.1 The Barrier Concept
 
-The DC-DC board has a unique layout challenge not present on the AC-DC board: the **primary-secondary isolation barrier**. This barrier provides:
+The DC-DC board has a unique layout challenge not present on the AC-Entry board: the **primary-secondary isolation barrier**. This barrier provides:
 
 - **4 kV hipot test** withstand (per IEC 61851-23)
 - **Reinforced insulation** classification
@@ -388,7 +388,7 @@ No external anti-parallel diodes are typically needed for DAB topology with MSC0
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board-level context
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Power loop interaction with gate loop
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier and driver creepage
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/03-Gate Driver Layout|AC-DC Gate Driver Layout]] — Similar isolated gate driver layout approach
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout|AC-Entry Gate Driver Layout]] — Similar isolated gate driver layout approach
 - [[SiC Device Thermal Parameters]] — MOSFET gate charge and switching characteristics
 
 ---

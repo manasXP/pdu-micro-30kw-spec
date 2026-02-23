@@ -7,7 +7,7 @@ status: draft
 # Board-Level Test Procedure — 30 kW PDU
 
 > [!summary] Purpose
-> This document defines the **lab-level board test procedures** for prototype bring-up and design verification of the 30 kW PDU's five independently fabricated PCBs. It covers equipment lists, standalone board test setups, step-by-step test sequences with pass/fail criteria, and test report templates. For field-level commissioning of an assembled system, see [[__Workspaces/PDU-ST/docs/12-Project-Management/__init|12-Project Management]] → [[Commissioning Procedure]].
+> This document defines the **lab-level board test procedures** for prototype bring-up and design verification of the 30 kW PDU's four independently fabricated PCBs. It covers equipment lists, standalone board test setups, step-by-step test sequences with pass/fail criteria, and test report templates. For field-level commissioning of an assembled system, see [[__Workspaces/PDU-ST/docs/12-Project-Management/__init|12-Project Management]] → [[Commissioning Procedure]].
 
 ---
 
@@ -82,14 +82,14 @@ status: draft
 
 | # | Item | Notes | Qty |
 |:-:|------|-------|:---:|
-| 31 | DUT mounting plate | Aluminum plate with standoff holes matching all 5 boards | 1 |
+| 31 | DUT mounting plate | Aluminum plate with standoff holes matching all 4 boards | 1 |
 | 32 | Bus bar set (P2) | Laminated Cu, 2 mm, tin-plated, matching [[00-Board Partitioning]] §4.3 | 1 |
-| 33 | Signal harness S1 | 12-pin Molex Pico-Lock, Controller → AC-DC, shielded | 1 |
+| 33 | Signal harness S1 | 12-pin Molex Pico-Lock, Controller → AC-Entry, shielded | 1 |
 | 34 | Signal harness S2 | 16-pin Molex Pico-Lock, Controller → DC-DC, shielded (12 DAB PWM + V_OUT_SENSE + I_OUT_SENSE + FAULT_DAB + GND) | 1 |
 | 35 | Signal harness S3 | DB-9 or M12, CAN bus + termination | 1 |
-| 36 | Signal harness S4 | 8-pin Molex Micro-Fit 3.0, Controller → Power Entry | 1 |
-| 37 | Power harness P1b | 3 × 10 AWG, Power Entry → AC-DC | 1 |
-| 38 | Power harness P3a | 2 × 8 AWG, DC-DC → Power Entry | 1 |
+| 36 | Signal harness S4 | 8-pin Molex Micro-Fit 3.0, Controller → AC-Entry (Zone P) | 1 |
+| 37 | ~~Power harness P1b~~ | *(Eliminated — Zone P → Zone A is now on-board copper pour on AC-Entry board)* | — |
+| 38 | Power harness P3a | 2 × 8 AWG, DC-DC → AC-Entry (Zone P) | 1 |
 | 39 | Power harness P4 | Molex Micro-Fit 3.0, 8-pin, Aux PSU → power boards | 1 |
 | 40 | Power harness P5 | Molex Micro-Fit 3.0, 4-pin, Aux PSU → Controller | 1 |
 | 41 | Fuses (AC input) | 80 A, 600 VAC, fast-blow (one per phase) | 3 |
@@ -102,11 +102,11 @@ status: draft
 
 ## 2. Test Setup Diagrams
 
-### 2.1 Power Entry Board — Standalone
+### 2.1 AC-Entry Board — Zone P Standalone
 
 ```
                      ┌──────────────────────────────────────┐
-                     │        POWER ENTRY BOARD (DUT)       │
+                     │    AC-ENTRY BOARD — ZONE P (DUT)     │
                      │                                      │
   24 VDC Bench  ────▶│ S4 pin 6 (+24V_COIL)                 │
   Supply (3A)        │ S4 pin 8 (GND)                       │
@@ -118,7 +118,8 @@ status: draft
                      │                                      │
   Reduced AC   ─────▶│ P1a (L1, L2, L3, PE)                 │
   Source (50 VAC)    │                                      │
-                     │ P1b (L1_FILT, L2_FILT, L3_FILT) ───▶ Resistive Load
+                     │ → Zone A (on-board copper pour)      │
+                     │ (L1_FILT, L2_FILT, L3_FILT) ────────▶ Resistive Load
                      │                                      │  (10 Ω / phase)
                      │ P3a ◀─── DC Supply 50V ────────────  │
                      │ P3b ──── to DMM (contact R meas) ──  │
@@ -130,7 +131,7 @@ status: draft
 ```
 
 > [!note] Reduced Voltage
-> Test the Power Entry board at **reduced AC voltage** (50 VAC) initially. Full voltage testing occurs only during system integration.
+> Test the AC-Entry board Zone P at **reduced AC voltage** (50 VAC) initially. Full voltage testing occurs only during system integration.
 
 ### 2.2 Aux PSU Board — Standalone
 
@@ -185,13 +186,14 @@ status: draft
                      └──────────────────────────────────────┘
 ```
 
-### 2.4 AC-DC Board — Standalone
+### 2.4 AC-Entry Board — Full Board Test
 
 ```
                      ┌──────────────────────────────────────┐
-                     │        AC-DC BOARD (DUT)             │
+                     │       AC-ENTRY BOARD (DUT)           │
                      │                                      │
-  3-Phase AC   ─────▶│ P1b (L1_FILT, L2_FILT, L3_FILT)      │
+  3-Phase AC   ─────▶│ Zone A input from Zone P               │
+                     │ (L1_FILT, L2_FILT, L3_FILT)           │
   Source             │  via 80A fuses (per phase)           │
   (260–530 VAC)      │                                      │
                      │ Gate Drive Supply (+18V/−5V) ◀────── Aux PSU or
@@ -223,7 +225,7 @@ status: draft
   HV DC Supply  ────▶│ P2 (DC_BUS+, DC_BUS−)                │
   (0–920 VDC)        │  via bus bar + fuse                  │
   or DC load on      │                                      │
-  AC-DC output       │ Gate Drive Supply (+18V/−5V) ◀────── Aux PSU or
+  AC-Entry output    │ Gate Drive Supply (+18V/−5V) ◀────── Aux PSU or
                      │  P4 pins 5–8                         │  bench supply
                      │                                      │
                      │ Control Harness S2 ◀──────────────── Controller or
@@ -250,20 +252,20 @@ status: draft
        │
        │ 80A fuses (×3)
        ▼
- ┌──────────┐   P1b    ┌──────────┐   P2 bus   ┌──────────┐
- │  Power   │ ────────▶│  AC-DC   │ ═════════▶ │  DC-DC   │
- │  Entry   │          │  Board   │  bar       │  Board   │
- │  Board   │◀─────────│          │            │          │──▶ P3a
- │          │  P3a     └────┬─────┘            └────┬─────┘
- └──┬───┬───┘               │                       │
-    │   │              ┌────┴─────┐            ┌────┴─────┐
-    │   │              │ Aux PSU  │◀───────────│Controller│
-    │   │              │  Board   │  P5        │  Board   │
-    │   │              └──────────┘            └────┬─────┘
-    │   │                                           │ S3
-    │   └──── P3b ──▶ DC Electronic Load (30kW)     │
-    │         (via contactor)   1200V / 100A         ▼
-    │                                          PCAN-USB (PC)
+ ┌─────────────────────────────┐   P2 bus   ┌──────────┐
+ │        AC-Entry Board      │ ═════════▶ │  DC-DC   │
+ │  Zone P       │   Zone A   │  bar       │  Board   │
+ │ (Power Entry) │(Vienna PFC)│            │          │──▶ P3a
+ │  P1a ◀── AC   │  on-board  │            └────┬─────┘
+ └──┬───┬────────┴────┬───────┘                 │
+    │   │              │                    ┌────┴─────┐
+    │   │         ┌────┴─────┐              │Controller│
+    │   │         │ Aux PSU  │◀─────────────│  Board   │
+    │   │         │  Board   │  P5          └────┬─────┘
+    │   │         └──────────┘                   │ S3
+    │   └──── P3b ──▶ DC Electronic Load (30kW)  │
+    │         (via contactor)   1200V / 100A      ▼
+    │                                        PCAN-USB (PC)
     │
     └──── P1a ◀── AC Source
 
@@ -299,9 +301,9 @@ status: draft
 
 ## 3. Board-Level Test Procedures
 
-### 3.1 Power Entry Board (PE-CONT-01)
+### 3.1 AC-Entry Board — Zone P (Power Entry)
 
-Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Board]], [[08-Power-On Sequence and Inrush Management]]
+Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]], [[08-Power-On Sequence and Inrush Management]]
 
 #### 3.1.1 Visual Inspection
 
@@ -314,7 +316,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Ent
 | PE-V05 | Verify flyback diode polarity on all coil drivers (3 relay + 1 contactor) | Visual | Cathode stripe toward +24V rail | ☐ P / ☐ F |
 | PE-V06 | Inspect PCB slot between AC and DC zones | 10× magnifier | Slot width ≥2 mm, no solder bridges across slot | ☐ P / ☐ F |
 | PE-V07 | Verify creepage: AC zone to PE ≥10 mm, DC zone to PE ≥15 mm | Ruler / caliper | Distances per [[09-Protection and Safety]] §7.1.1 | ☐ P / ☐ F |
-| PE-V08 | Verify connector keying: S4 unique vs S1/S2/S3, P1a/P1b/P3a/P3b correct | Mate check | Cannot cross-mate with wrong harness | ☐ P / ☐ F |
+| PE-V08 | Verify connector keying: S4 unique vs S1/S2/S3, P1a/P3a/P3b correct; Zone P → Zone A via on-board copper pours | Mate check | Cannot cross-mate with wrong harness | ☐ P / ☐ F |
 
 #### 3.1.2 Continuity and Resistance
 
@@ -329,7 +331,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Ent
 | PE-R07 | Insulation resistance: DC zone to PE | Megger, 1000 VDC, 60 s | >100 MΩ | ___ MΩ |
 | PE-R08 | Insulation resistance: AC zone to DC zone | Megger, 1000 VDC, 60 s | >100 MΩ | ___ MΩ |
 | PE-R09 | Continuity: PE stud to chassis mounting hole | DMM, Ω | <0.1 Ω | ___ Ω |
-| PE-R10 | Continuity: each phase P1a pin to corresponding P1b pin (through NTC) | DMM | 10 ±2 Ω (NTC in path) | L1: ___ Ω, L2: ___ Ω, L3: ___ Ω |
+| PE-R10 | Continuity: each phase P1a pin to Zone A copper pour (Zone P → Zone A, through NTC) | DMM | 10 ±2 Ω (NTC in path) | L1: ___ Ω, L2: ___ Ω, L3: ___ Ω |
 | PE-R11 | Continuity: P3a to P3b (through contactor, coil energized) | DMM | <5 mΩ (contactor + trace) | ___ mΩ |
 | PE-R12 | Verify no short: P3a+ to P3a− | DMM | >10 MΩ | ☐ P / ☐ F |
 
@@ -343,7 +345,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Ent
 | PE-P04 | Drive CONT_DRV high (3.3 V). Verify contactor clicks, check aux contact S4 pin 5 | Oscilloscope, DMM | Contactor actuates within 20 ms; aux FB goes low | Actuation time: ___ ms |
 | PE-P05 | De-energize contactor. Verify aux contact returns within 20 ms | Oscilloscope trigger on coil | Aux FB goes high within 20 ms | Release time: ___ ms |
 | PE-P06 | Apply 50 VAC (reduced) 3-phase to P1a via current-limited AC source (5 A limit) | AC source, oscilloscope | No arcing, NTC current ≈ 5 A peak per phase | I_pk: ___ A |
-| PE-P07 | With relays energized (NTC bypassed), measure voltage drop P1a → P1b per phase at 5 A | DMM AC mV | <100 mV per phase (relay contact drop) | L1: ___ mV, L2: ___ mV, L3: ___ mV |
+| PE-P07 | With relays energized (NTC bypassed), measure voltage drop P1a → Zone A copper pour per phase at 5 A | DMM AC mV | <100 mV per phase (relay contact drop) | L1: ___ mV, L2: ___ mV, L3: ___ mV |
 | PE-P08 | Apply 50 VDC to P3a. Close contactor. Measure V at P3b | DMM | V_P3b = V_P3a ±0.1 V (contact drop negligible at low current) | ☐ P / ☐ F |
 | PE-P09 | Monitor relay coil voltage transients on de-energize (check flyback diode function) | Oscilloscope, Ch1 across coil | Clamp voltage <30 V (flyback diode limits spike) | V_clamp: ___ V |
 
@@ -351,7 +353,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Ent
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| PE-F01 | Full NTC inrush test: apply 260 VAC 3-phase, DC bus cap load (470 µF × 2 on each rail) connected via P1b → rectifier → caps. Measure peak inrush per phase | Rogowski coils, oscilloscope | I_peak ≤ 40 A/phase at 260 VAC (per [[08-Power-On Sequence and Inrush Management]] §2.1) | I_pk: ___ A |
+| PE-F01 | Full NTC inrush test: apply 260 VAC 3-phase, DC bus cap load (470 µF × 2 on each rail) connected via Zone P → Zone A on-board copper pour → rectifier → caps. Measure peak inrush per phase | Rogowski coils, oscilloscope | I_peak ≤ 40 A/phase at 260 VAC (per [[08-Power-On Sequence and Inrush Management]] §2.1) | I_pk: ___ A |
 | PE-F02 | Repeat PE-F01 at 530 VAC | Same | I_peak ≤ 75 A/phase | I_pk: ___ A |
 | PE-F03 | Contactor contact resistance under 100 A DC load (requires system integration or external DC supply + load) | 4-wire mΩ meter | <1 mΩ (matches TE EV200 datasheet: <0.3 mΩ) | ___ mΩ |
 
@@ -506,9 +508,9 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller
 
 ---
 
-### 3.4 AC-DC Board (Vienna PFC)
+### 3.4 AC-Entry Board — Zone A (Vienna PFC)
 
-Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board]], [[01-Topology Selection]], [[06-Firmware Architecture]] §4
+Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]], [[01-Topology Selection]], [[06-Firmware Architecture]] §4
 
 #### 3.4.1 Visual Inspection
 
@@ -546,7 +548,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board]], 
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AC-P05 | Apply 260 VAC 3-phase via P1b, MOSFETs OFF (no PWM). DC bus charges through body diodes | AC source (current-limited 5A), HV diff probe on DC bus | V_bus ≈ 260 × √2 × 0.95 ≈ 350 VDC (diode drop reduces slightly) | V_bus: ___ V |
+| AC-P05 | Apply 260 VAC 3-phase via Zone P → Zone A (on-board copper pour), MOSFETs OFF (no PWM). DC bus charges through body diodes | AC source (current-limited 5A), HV diff probe on DC bus | V_bus ≈ 260 × √2 × 0.95 ≈ 350 VDC (diode drop reduces slightly) | V_bus: ___ V |
 | AC-P06 | Increase to 530 VAC. Verify V_bus ≈ 710 VDC (uncontrolled rectification) | Same + DMM | V_bus = 530 × √2 × 0.95 ≈ 710 VDC ±5% | V_bus: ___ V |
 | AC-P07 | With V_bus established and a light resistive load on DC bus, begin soft-start: PFC PWM enabled at low duty (5%), verify bus voltage rises toward regulated setpoint | Oscilloscope + power analyzer | V_bus ramps smoothly, no current spikes > rated, PFC waveform clean | ☐ P / ☐ F |
 
@@ -661,7 +663,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]], 
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| SY-01 | Assemble all 5 boards on DUT plate with bus bars, harnesses, and fans. Double-check all connections | Visual inspection | All connectors seated, bus bar bolts torqued, harnesses keyed correctly | ☐ P / ☐ F |
+| SY-01 | Assemble all 4 boards on DUT plate with bus bars, harnesses, and fans. Double-check all connections | Visual inspection | All connectors seated, bus bar bolts torqued, harnesses keyed correctly | ☐ P / ☐ F |
 | SY-02 | Apply 260 VAC 3-phase, current-limited to 10 A. Observe full startup sequence | Oscilloscope (V_bus, V_out), CAN log | Sequence matches [[08-Power-On Sequence and Inrush Management]] §5.2: NTC pre-charge → relay bypass → PFC soft-start → DAB soft-start (phase-shift ramp) → contactor close | ☐ P / ☐ F |
 | SY-03 | Verify startup timing: T0 (AC on) to T6 (READY) | Oscilloscope + CAN timestamp | Total ≤6 s (per spec; T0→T2 ~3 s, T2→T3 ~0.2 s, T3→T4 ~0.8 s, T4→T5 ~1.5 s, T5→T6 ~0.2 s) | Total: ___ s |
 | SY-04 | Verify CAN status frame reports RUN state after startup | PCAN-USB + PCAN-View | Module state = RUN (0x01 status frame, per [[06-Firmware Architecture]] §6.2) | ☐ P / ☐ F |
@@ -754,10 +756,10 @@ Measure end-to-end efficiency (AC input to DC output, including all boards and h
 
 | Board | Total Tests | Passed | Failed | N/A | Overall |
 |-------|:----------:|:------:|:------:|:---:|:-------:|
-| Power Entry (PE-CONT-01) | | | | | ☐ PASS / ☐ FAIL |
+| AC-Entry — Zone P | | | | | ☐ PASS / ☐ FAIL |
 | Aux PSU (AUX-PSU-01) | | | | | ☐ PASS / ☐ FAIL |
 | Controller | | | | | ☐ PASS / ☐ FAIL |
-| AC-DC (VPFC-01) | | | | | ☐ PASS / ☐ FAIL |
+| AC-Entry — Zone A (VPFC-01) | | | | | ☐ PASS / ☐ FAIL |
 | DC-DC (DAB-01) | | | | | ☐ PASS / ☐ FAIL |
 | **System Integration** | | | | | ☐ PASS / ☐ FAIL |
 
@@ -835,13 +837,12 @@ Before touching any board or conductor after power-off:
 
 | Document | Relevance |
 |----------|-----------|
-| [[00-Board Partitioning]] | Connector pinouts P1a–P5, S1–S4; 5-board architecture |
+| [[00-Board Partitioning]] | Connector pinouts P1a–P5, S1–S4; 4-board architecture |
 | [[09-Protection and Safety]] | All protection thresholds and hipot requirements |
 | [[08-Power-On Sequence and Inrush Management]] | Startup timing, NTC/relay/contactor specs, discharge |
 | [[06-Firmware Architecture]] | HS-PWM map, ADC channels, CAN frames, fault inputs |
 | [[04-Thermal Budget]] | Loss allocation, temperature limits per component |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Power-Entry/__init|Power Entry Board]] | PE-CONT-01 component references |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-DC/__init|AC-DC Board]] | Vienna PFC board references |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] | AC-ENTRY-01: Zone P (power entry) + Zone A (Vienna PFC) references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]] | DAB board references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller Board]] | Controller board references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]] | Auxiliary PSU board references |
@@ -855,3 +856,4 @@ Before touching any board or conductor after power-off:
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: updated controller tests, DC-DC tests, protection references; removed LLC/HRTIM/STM32 references |
+| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC boards into single AC-Entry board (AC-ENTRY-01); updated all references from 5-board to 4-board architecture; replaced P1b connector references with on-board copper pour (Zone P → Zone A) |

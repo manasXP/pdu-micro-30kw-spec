@@ -113,8 +113,8 @@ DC output is routed through the output contactor (TE EV200) in Zone D of the [[_
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
-| 1 | VDRV_AC+ | +18 V, 0.5 A (AC-DC board) | Molex Micro-Fit 3.0, 4-pin |
-| 2 | VNEG_AC | −5 V, 0.2 A (AC-DC board) | — |
+| 1 | VDRV_AC+ | +18 V, 0.5 A (AC-Entry board) | Molex Micro-Fit 3.0, 4-pin |
+| 2 | VNEG_AC | −5 V, 0.2 A (AC-Entry board) | — |
 | 3 | VDRV_AC_RTN | Isolated return | — |
 | 4 | Shield | Cable shield to PE | — |
 | 5 | VDRV_DC+ | +18 V, 0.5 A (DC-DC board) | Molex Micro-Fit 3.0, 4-pin |
@@ -260,7 +260,7 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 - [[01-Topology Selection]] — Circuit topology that defines the power stages
 - [[02-Magnetics Design]] — Transformer and inductor specs for DC-DC board
 - [[04-Thermal Budget]] — Loss allocation per board, cooling requirements
-- [[05-EMI Filter Design]] — EMI filter on AC-DC board, separation rules
+- [[05-EMI Filter Design]] — EMI filter on AC-Entry board, separation rules
 - [[06-Firmware Architecture]] — Control signals mapped to harness pinouts
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, NTC/relay/contactor specifications
 
