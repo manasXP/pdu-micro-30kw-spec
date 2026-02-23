@@ -1,0 +1,29 @@
+# Altium Designer generated files
+History/
+__Previews/
+Project Logs/
+Project Outputs/
+Status Report of *.html
+
+# Altium local settings
+*.PrjPcbStructure
+*.Harness
+*.HarnessPrjPcb
+*.PcbLib.log
+*.SchLib.log
+
+# Output folders (regenerated from OutJob)
+*/Output/
+
+# Backup files
+*.Zip
+__*.SchDoc
+__*.PcbDoc
+
+# Local preferences
+*.DRU~
+*.PrjPcb.lck
+*.DsnWrk.lck
+
+# CVS/SVN
+*.svn

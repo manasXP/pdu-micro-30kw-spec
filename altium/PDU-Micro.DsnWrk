@@ -1,0 +1,16 @@
+[Design]
+Version=1.0
+HierarchyMode=None
+DesignWorkspaceModified=1
+
+[Project1]
+ProjectPath=AC-Entry\PDU-AC-Entry.PrjPcb
+
+[Project2]
+ProjectPath=DC-DC\PDU-DC-DC.PrjPcb
+
+[Project3]
+ProjectPath=Control\PDU-Control.PrjPcb
+
+[Project4]
+ProjectPath=Interface\PDU-Interface.PrjPcb
