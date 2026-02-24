@@ -7,63 +7,74 @@ status: draft
 # 00 – Board Partitioning: Multi-Board Architecture
 
 > [!summary] Overview
-> The 30 kW PDU is split into **4 separate PCBs** interconnected by power bus bars and signal harnesses. This document defines the rationale for the split, the physical interfaces between boards, and the connector/harness specifications.
+> The 30 kW PDU is split into **5 separate PCBs** interconnected by power bus bars and signal harnesses. This document defines the rationale for the split, the physical interfaces between boards, and the connector/harness specifications.
 >
-> Previously a 5-board design, the Power Entry and AC-DC boards have been merged into a single **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]]** (AC-ENTRY-01). See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for the trade-off analysis.
+> The AC-Entry board (formerly AC-ENTRY-01) has been partially un-merged: the Vienna PFC stage (Zone B), DC bus capacitors (Zone C), and DC output contactor (Zone D) have moved to a new dedicated **PFC board** (PFC-01). The AC-Entry board (AC-ENTRY-02) retains only Zones P+A — AC input protection (NTC, bypass relay) and EMI filter. This split is driven by the Option A 3U rack layout where the AC-Entry board mounts vertically as a front-panel air baffle and cannot carry heavy power components requiring heatsink contact.
 
-## 1. Rationale for 4-Board Architecture
+## 1. Rationale for 5-Board Architecture
 
 | Driver | Single-Board Problem | Multi-Board Solution |
 |--------|----------------------|----------------------|
 | Thermal zoning | PFC and DC-DC hot spots on one board create thermal cross-coupling | Separate heatsink mounting per power board; independent airflow zones |
 | EMI isolation | High dV/dt switching nodes couple into sensitive analog/digital circuits | Controller board physically separated from power stages |
-| Voltage domain separation | AC input (530 VAC), DC bus (920 VDC), and output (1000 VDC) require careful creepage management | AC-Entry board uses PCB slots between voltage domains; DC-DC board handles primary-secondary isolation |
-| Serviceability | Single 455×300 mm board is expensive to rework or replace | Individual boards can be swapped independently |
+| Voltage domain separation | AC input (530 VAC), DC bus (920 VDC), and output (1000 VDC) require careful creepage management | PFC board uses PCB slots between voltage domains; DC-DC board handles primary-secondary isolation |
+| Serviceability | A single large board is expensive to rework or replace | Individual boards can be swapped independently |
 | Stacking modularity | 5-module 150 kW system needs identical power stages | Power boards are standardized; controller can vary per application |
+| Vertical AC-Entry mounting | Option A 3U rack layout mounts AC-Entry vertically as an air baffle — board cannot carry heavy PFC components or contact a heatsink | PFC stage moved to a dedicated horizontal board on the heatsink; AC-Entry carries only low-power EMI filter and protection |
 
-> [!note] Merger of Power Entry and AC-DC Boards
-> The original 5-board architecture included a separate Power Entry board for wear item isolation (relays, contactor). Analysis showed that relay life (100k ops) and contactor life (10k ops) exceed scheduled service intervals for commercial EV chargers. The P1b harness connecting the two boards added cost (~$15–20), contact losses (~1.5 W), and parasitic inductance (~12 nH). These factors justified merging into a single AC-Entry board. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]].
+> [!note] Partial Un-Merger of AC-Entry Board
+> Rev 0.3 merged the Power Entry and AC-DC boards into a single AC-Entry board (AC-ENTRY-01) to eliminate the P1b harness. The Option A 3U rack layout (see [[10-Mechanical Integration - Layout Options]]) mounts AC-Entry vertically on the front panel as an air baffle, which precludes heatsink mounting for the Vienna PFC module. Zones B/C/D have therefore been split off to a new PFC board (PFC-01) that mounts horizontally on the shared heatsink alongside the DC-DC board.
+>
+> The P1b harness **returns** in a shorter form (~80–120 mm bus bar vs. the original ~200 mm), with lower parasitic inductance (~5–8 nH vs. ~12 nH original). The net cost increase of the shorter bus bar (~$8–12) is offset by the mechanical simplicity of the vertical AC-Entry mounting and improved thermal performance.
 
 ## 2. Board Summary
 
 | PCB | Function | Layer Count | Estimated Size (mm) | Cu Weight |
 |-----|----------|-------------|----------------------|-----------|
-| **[[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init\|AC-Entry]]** | AC input protection (NTC, bypass relay), EMI filter, Vienna PFC, DC bus caps, DC output contactor | 6 | 300 × 180 | 3 oz outer, 2 oz inner power, 1 oz signal |
-| **DC-DC** | DAB DC-DC converter — primary bridges, transformers, secondary bridges, output caps | 6 | 250 × 180 | 2 oz (4 oz power layers optional) |
-| **Controller** | dsPIC33CH512MP506, CAN bus, analog signal conditioning, OCPP/ISO 15118 | 4 | 120 × 100 | 1 oz |
-| **Aux PSU** | Isolated supplies — gate drives (+18 V/−5 V), logic (3.3 V/5 V), fan (12 V), standby | 4 | 100 × 80 | 1 oz (2 oz for power rails) |
+| **[[07-PCB-Layout/AC-Entry/__init\|AC-Entry]]** (AC-ENTRY-02) | AC input protection (NTC, bypass relay), EMI filter, DIN-rail MCB, Controller piggyback mount | 4 | ~280 x 130 | 2 oz |
+| **PFC** (PFC-01) | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 x 180 | 3 oz outer, 2 oz inner power, 1 oz signal |
+| **DC-DC** (DAB-01) | DAB DC-DC converter — primary bridges, transformers, secondary bridges, output caps | 6 | 250 x 180 | 2 oz (4 oz power layers optional) |
+| **[[07-PCB-Layout/Controller/__init\|Controller]]** (CTRL-01) | dsPIC33CH512MP506, CAN bus, analog signal conditioning, OCPP/ISO 15118 | 4 | 120 x 100 | 1 oz |
+| **[[07-PCB-Layout/Aux-PSU/__init\|Aux PSU]]** (AUX-PSU-02) | Isolated supplies — gate drives, logic, fan, standby; elongated form factor | 4 | ~180 x 60 | 2 oz |
 
 ## 3. Mechanical Arrangement
 
 ```
-┌───────────────────────────────────────────────────────────────────┐
-│  ENCLOSURE (1U or 2U rack-mount, forced-air cooled)               │
-│                                                                   │
-│  ┌─────────────────────────────────┐  P2      ┌────────────┐     │
-│  │         AC-Entry Board          │ =======> │  DC-DC     │     │
-│  │  AC-ENTRY-01 (300 × 180 mm)    │  920VDC  │  Board     │     │
-│  │                                 │  40A     │            │     │
-│  │  AC In(P1a)  [PFC]  DC Out(P3b)│          │       P3a  │     │
-│  │              [EMI]        ←──────────────────── 100A ──┘     │
-│  └──────┬──────────────────────────┘          └─────┬──────┘     │
-│      S4 │ Harness    S1 │ Harness                   │ Harness   │
-│         │               │                           │ S2        │
-│         │          ┌────┴───────┐          ┌────────┴───────┐   │
-│         │          │ Aux PSU    │ ←──3.3V── │ Controller     │   │
-│         └─────────→│ Board      │ ──18V/─5V─│ Board          │   │
-│                    │  (+24V coil)│   dsPIC33CH512MP506       │   │
-│                    └────────────┘          └────────────────┘   │
-│                                                                   │
-│  ← Airflow direction (fan on exhaust side)                        │
-└───────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│  ENCLOSURE (3U rack-mount, Option A, forced-air cooled)             │
+│                                                                     │
+│  FRONT PANEL                                              REAR PANEL│
+│  ┌───────────┐                                         ┌───────────┐│
+│  │ AC-Entry  │     ┌─────────────────────────────┐     │ Exhaust   ││
+│  │ (vertical │     │   SHARED HEATSINK            │     │ Fans      ││
+│  │  280×130) │ P1b │   (~400 × 280 mm)            │     │           ││
+│  │           │═══> │                               │     │ DC Output ││
+│  │ AC In ──> │     │  ┌──────────┐ ┌──────────┐  │     │ (P3b)     ││
+│  │ [NTC]     │     │  │ PFC Board│ │ DC-DC    │  │     │           ││
+│  │ [EMI Filt]│     │  │ PFC-01   │ │ Board    │  │     │           ││
+│  │           │     │  │ 250×180  │ │ DAB-01   │  │     │           ││
+│  │ Controller│     │  │          │ │ 250×180  │  │     │           ││
+│  │ (piggyback│     │  │ [Vienna] │ │ [DAB]    │  │     │           ││
+│  │  on back  │     │  │ [DC Caps]│ │ [Xfmrs]  │  │     │           ││
+│  │  face)    │     │  │ [Contctr]│ │          │  │     │           ││
+│  │           │     │  └──────────┘ └──────────┘  │     │           ││
+│  │ CTRL-01   │     │                               │     │           ││
+│  │ 120×100   │     │  ┌──────────────────────┐    │     │           ││
+│  └───────────┘     │  │ Aux PSU (elongated)  │    │     │           ││
+│                    │  │ AUX-PSU-02  180×60   │    │     │           ││
+│                    │  └──────────────────────┘    │     │           ││
+│                    └─────────────────────────────┘     └───────────┘│
+│                                                                     │
+│  ← Airflow direction (front intake, rear exhaust)                   │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
-> [!note] AC-Entry Board Placement
-> The AC-Entry board spans the left side of the enclosure (300 mm) with AC input (P1a) facing one panel edge and DC output (P3b) at the board's right end. Internal connections: P2 bus bar to DC-DC, P3a from DC-DC, S1 from Controller (PFC PWM), S4 from Controller (relay/contactor). The former P1b harness is eliminated — AC current flows through on-board copper pours.
+> [!note] AC-Entry as Air Baffle
+> The AC-Entry board mounts vertically on the front panel, spanning the enclosure width. It acts as an air baffle, directing intake airflow over the heatsink. The Controller board (CTRL-01) piggybacks on the rear face of the AC-Entry board, keeping signal harnesses short. The PFC board, DC-DC board, and elongated Aux PSU mount horizontally on the shared heatsink (~400 x 280 mm) behind the AC-Entry board. DC output exits through the rear panel.
 
 ## 4. Power Interfaces
 
-### 4.1 P1a: AC Mains → AC-Entry Board (External Input)
+### 4.1 P1a: AC Mains --> AC-Entry Board (External Input)
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
@@ -72,150 +83,190 @@ status: draft
 | 3 | L3 (Phase C) | 530 VAC, 60 A | M6 stud |
 | 4 | PE (Protective Earth) | Safety ground | M6 stud, bonded to chassis |
 
-> [!note] P1b Eliminated
-> The former P1b harness (Power Entry → AC-DC, 3-phase 60 A internal) has been eliminated by the board merger. AC current flows from P1a through the NTCs and bypass relays in Zone P to the EMI filter in Zone A via on-board copper pours (L1 for Phases A/B, L5 for Phase C). This saves ~$15–20 and ~1.5 W per unit.
+### 4.2 P1b: AC-Entry Board --> PFC Board (3-Phase AC Bus)
 
-### 4.2 P2: AC-Entry Board → DC-DC Board (DC Bus)
+> [!note] P1b Returns (Shorter Form)
+> The P1b harness, previously eliminated by the AC-ENTRY-01 merger, returns as a short bus bar (~80–120 mm) connecting the EMI filter output on the AC-Entry board to the Vienna PFC input on the PFC board. The shorter length compared to the original design (~200 mm) reduces parasitic inductance to ~5–8 nH (vs. ~12 nH original). Cost increase is ~$8–12 per unit.
+
+| Pin | Signal | Rating | Implementation |
+|-----|--------|--------|----------------|
+| 1 | L1_FILT (Phase A filtered) | 530 VAC, 60 A | Laminated bus bar, M5 bolted |
+| 2 | L2_FILT (Phase B filtered) | 530 VAC, 60 A | Laminated bus bar, M5 bolted |
+| 3 | L3_FILT (Phase C filtered) | 530 VAC, 60 A | Laminated bus bar, M5 bolted |
+| 4 | N/PE bond | Safety reference | Braided strap to chassis |
+
+**Bus bar specification:**
+- Material: Copper, 1.5 mm thick, tin-plated
+- Width: >=15 mm per phase (for 60 A with <30 deg C rise)
+- 3-phase laminated stack with 0.2 mm Kapton insulation between phases
+- Length: ~80–120 mm (AC-Entry front panel to PFC board on heatsink)
+- Parasitic inductance: ~5–8 nH (improved from ~12 nH in original 200 mm design)
+
+### 4.3 P2: PFC Board --> DC-DC Board (DC Bus)
 
 > [!warning] Critical Interface
-> This is a high-current, high-voltage bus bar connection. Parasitic inductance must be minimized (<5 nH) to avoid voltage overshoot on the DAB primary. The bus bar connects from Zone D of the AC-Entry board to the DC-DC board input.
+> This is a high-current, high-voltage bus bar connection. Parasitic inductance must be minimized (<5 nH) to avoid voltage overshoot on the DAB primary. The bus bar connects from the DC bus capacitor bank on the PFC board to the DC-DC board input.
 
 | Pin | Signal | Rating | Implementation |
 |-----|--------|--------|----------------|
 | 1 | DC_BUS+ | 920 VDC, 40 A | Laminated bus bar, M4 bolted |
-| 2 | DC_BUS− | 920 VDC, 40 A | Laminated bus bar, M4 bolted |
+| 2 | DC_BUS- | 920 VDC, 40 A | Laminated bus bar, M4 bolted |
 | 3 | DC_BUS_MID (optional) | Vienna midpoint | For balancing sense |
 
 **Bus bar specification:**
 - Material: Copper, 2 mm thick, tin-plated
-- Width: ≥20 mm (for 40 A with <30°C rise)
-- Laminated pair (+ and − sandwiched with 0.2 mm Kapton) for low inductance
-- Length: ≤80 mm between boards
+- Width: >=20 mm (for 40 A with <30 deg C rise)
+- Laminated pair (+ and - sandwiched with 0.2 mm Kapton) for low inductance
+- Length: <=80 mm between boards (PFC and DC-DC are adjacent on heatsink)
 
-### 4.3 P3a: DC-DC Board → AC-Entry Board (Internal, Pre-Contactor)
+### 4.4 P3a: DC-DC Board --> PFC Board (Internal, Pre-Contactor)
+
+DC-DC output returns to the PFC board where the output contactor (TE EV200) resides.
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
 | 1 | DC_PRE_CONT+ | 150–1000 VDC, 100 A | M8 stud or bus bar, 8 AWG min |
-| 2 | DC_PRE_CONT− | 150–1000 VDC, 100 A | M8 stud or bus bar |
+| 2 | DC_PRE_CONT- | 150–1000 VDC, 100 A | M8 stud or bus bar |
 
-### 4.4 P3b: AC-Entry Board → DC Output (External)
+### 4.5 P3b: PFC Board --> DC Output (External)
 
-DC output is routed through the output contactor (TE EV200) in Zone D of the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] before reaching the external connector.
+DC output is routed through the output contactor (TE EV200) on the PFC board before reaching the external connector on the rear panel.
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
 | 1 | DC_OUT+ | 150–1000 VDC, 100 A | M8 stud or Anderson SB175 |
-| 2 | DC_OUT− | 150–1000 VDC, 100 A | M8 stud or Anderson SB175 |
+| 2 | DC_OUT- | 150–1000 VDC, 100 A | M8 stud or Anderson SB175 |
 | 3 | PE | Safety ground | M6 stud |
 
-### 4.5 P4: Aux PSU Board → Power Boards (Gate Drive Power)
+### 4.6 P4: Aux PSU Board --> Power Boards (Gate Drive Power)
+
+The Aux PSU supplies isolated gate drive power to both the PFC board and the DC-DC board.
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
-| 1 | VDRV_AC+ | +18 V, 0.5 A (AC-Entry board) | Molex Micro-Fit 3.0, 4-pin |
-| 2 | VNEG_AC | −5 V, 0.2 A (AC-Entry board) | — |
-| 3 | VDRV_AC_RTN | Isolated return | — |
-| 4 | Shield | Cable shield to PE | — |
+| 1 | VDRV_PFC+ | +18 V, 0.5 A (PFC board) | Molex Micro-Fit 3.0, 4-pin |
+| 2 | VNEG_PFC | -5 V, 0.2 A (PFC board) | -- |
+| 3 | VDRV_PFC_RTN | Isolated return | -- |
+| 4 | Shield | Cable shield to PE | -- |
 | 5 | VDRV_DC+ | +18 V, 0.5 A (DC-DC board) | Molex Micro-Fit 3.0, 4-pin |
-| 6 | VNEG_DC | −5 V, 0.2 A (DC-DC board) | — |
-| 7 | VDRV_DC_RTN | Isolated return | — |
-| 8 | Shield | Cable shield to PE | — |
+| 6 | VNEG_DC | -5 V, 0.2 A (DC-DC board) | -- |
+| 7 | VDRV_DC_RTN | Isolated return | -- |
+| 8 | Shield | Cable shield to PE | -- |
 
 > [!tip] Isolation Domains
-> Each gate drive supply pair (VDRV/VNEG) is independently isolated from logic ground and from each other. The Aux PSU provides 2 isolated gate drive channels — one per power board.
+> Each gate drive supply pair (VDRV/VNEG) is independently isolated from logic ground and from each other. The Aux PSU provides 2 isolated gate drive channels — one per power board (PFC and DC-DC).
 
-### 4.6 P5: Aux PSU Board → Controller Board (Logic Power)
+### 4.7 P5: Aux PSU Board --> Controller Board (Logic Power)
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
 | 1 | +5 V | 5 V, 1 A | Molex Micro-Fit 3.0, 4-pin |
-| 2 | +3.3 V | 3.3 V, 0.5 A | — |
-| 3 | GND | Logic ground | — |
-| 4 | +12 V_FAN | 12 V, 2 A (fan supply) | — |
+| 2 | +3.3 V | 3.3 V, 0.5 A | -- |
+| 3 | GND | Logic ground | -- |
+| 4 | +12 V_FAN | 12 V, 3.5 A (fan supply) | -- |
 
 ## 5. Signal Interfaces
 
-### 5.1 S1: Controller → AC-Entry Board (PFC Control Harness)
+### 5.1 S1: Controller --> PFC Board (PFC Control Harness)
 
-6 HS-PWM signals for the Vienna Rectifier PFC (3 half-bridges × high/low). Connects to Zone B of the AC-Entry board.
+6 HS-PWM signals for the Vienna Rectifier PFC (3 half-bridges x high/low). Connects to the PFC board (formerly Zone B of the AC-Entry board).
 
 | Pin | Signal | Type | Connector |
 |-----|--------|------|-----------|
 | 1 | PG1H (PFC Phase A High) | HS-PWM output, 3.3 V | Molex Pico-Lock, 12-pin |
-| 2 | PG1L (PFC Phase A Low) | HS-PWM output, 3.3 V | — |
-| 3 | PG2H (PFC Phase B High) | HS-PWM output, 3.3 V | — |
-| 4 | PG2L (PFC Phase B Low) | HS-PWM output, 3.3 V | — |
-| 5 | PG3H (PFC Phase C High) | HS-PWM output, 3.3 V | — |
-| 6 | PG3L (PFC Phase C Low) | HS-PWM output, 3.3 V | — |
+| 2 | PG1L (PFC Phase A Low) | HS-PWM output, 3.3 V | -- |
+| 3 | PG2H (PFC Phase B High) | HS-PWM output, 3.3 V | -- |
+| 4 | PG2L (PFC Phase B Low) | HS-PWM output, 3.3 V | -- |
+| 5 | PG3H (PFC Phase C High) | HS-PWM output, 3.3 V | -- |
+| 6 | PG3L (PFC Phase C Low) | HS-PWM output, 3.3 V | -- |
 | 7 | I_SENSE_A | Analog, 0–3.3 V | Shielded pair |
 | 8 | I_SENSE_B | Analog, 0–3.3 V | Shielded pair |
 | 9 | I_SENSE_C | Analog, 0–3.3 V | Shielded pair |
 | 10 | V_BUS_SENSE | Analog, 0–3.3 V | Shielded pair |
-| 11 | FAULT_PFC | Open-drain, active low | — |
-| 12 | GND_SENSE | Analog ground reference | — |
+| 11 | FAULT_PFC | Open-drain, active low | -- |
+| 12 | GND_SENSE | Analog ground reference | -- |
 
-### 5.2 S2: Controller → DC-DC Board (DAB Control Harness)
+> [!note] S1 Routing
+> The S1 harness routes from the Controller board (piggyback on AC-Entry back face at the front panel) through the enclosure to the PFC board on the heatsink. Maximum harness length <=200 mm.
+
+### 5.2 S2: Controller --> DC-DC Board (DAB Control Harness)
 
 The DAB topology requires PWM control for both primary and secondary full-bridge legs on each of the 3 phases. This yields 12 PWM signals (6 primary + 6 secondary) plus analog and fault — expanded to a 16-pin Pico-Lock connector (up from 10-pin for the former LLC design).
 
 | Pin | Signal | Type | Connector |
 |-----|--------|------|-----------|
 | 1 | PG4H (DAB Ph1 Primary leg A High) | HS-PWM output, 3.3 V | Molex Pico-Lock, 16-pin |
-| 2 | PG4L (DAB Ph1 Primary leg A Low) | HS-PWM output, 3.3 V | — |
-| 3 | PG5H (DAB Ph1 Secondary leg A High) | HS-PWM output, 3.3 V, phase-shifted | — |
-| 4 | PG5L (DAB Ph1 Secondary leg A Low) | HS-PWM output, 3.3 V, phase-shifted | — |
-| 5 | PG6H (DAB Ph2 Primary High) | HS-PWM output, 3.3 V | — |
-| 6 | PG6L (DAB Ph2 Primary Low) | HS-PWM output, 3.3 V | — |
-| 7 | PG7H (DAB Ph2 Secondary High) | HS-PWM output, 3.3 V, phase-shifted | — |
-| 8 | PG7L (DAB Ph2 Secondary Low) | HS-PWM output, 3.3 V, phase-shifted | — |
-| 9 | PG8H (DAB Ph3 Primary High) | HS-PWM output, 3.3 V | — |
-| 10 | PG8L (DAB Ph3 Primary Low) | HS-PWM output, 3.3 V | — |
-| 11 | PG8_SEC_H (DAB Ph3 Secondary High) | HS-PWM output, 3.3 V, phase-shifted | — |
-| 12 | PG8_SEC_L (DAB Ph3 Secondary Low) | HS-PWM output, 3.3 V, phase-shifted | — |
+| 2 | PG4L (DAB Ph1 Primary leg A Low) | HS-PWM output, 3.3 V | -- |
+| 3 | PG5H (DAB Ph1 Secondary leg A High) | HS-PWM output, 3.3 V, phase-shifted | -- |
+| 4 | PG5L (DAB Ph1 Secondary leg A Low) | HS-PWM output, 3.3 V, phase-shifted | -- |
+| 5 | PG6H (DAB Ph2 Primary High) | HS-PWM output, 3.3 V | -- |
+| 6 | PG6L (DAB Ph2 Primary Low) | HS-PWM output, 3.3 V | -- |
+| 7 | PG7H (DAB Ph2 Secondary High) | HS-PWM output, 3.3 V, phase-shifted | -- |
+| 8 | PG7L (DAB Ph2 Secondary Low) | HS-PWM output, 3.3 V, phase-shifted | -- |
+| 9 | PG8H (DAB Ph3 Primary High) | HS-PWM output, 3.3 V | -- |
+| 10 | PG8L (DAB Ph3 Primary Low) | HS-PWM output, 3.3 V | -- |
+| 11 | PG8_SEC_H (DAB Ph3 Secondary High) | HS-PWM output, 3.3 V, phase-shifted | -- |
+| 12 | PG8_SEC_L (DAB Ph3 Secondary Low) | HS-PWM output, 3.3 V, phase-shifted | -- |
 | 13 | V_OUT_SENSE | Analog, 0–3.3 V | Shielded pair |
 | 14 | I_OUT_SENSE | Analog, 0–3.3 V | Shielded pair |
-| 15 | FAULT_DAB | Open-drain, active low | — |
-| 16 | GND_SENSE | Analog ground reference | — |
+| 15 | FAULT_DAB | Open-drain, active low | -- |
+| 16 | GND_SENSE | Analog ground reference | -- |
 
-> [!note] S2 Pin Count Increase
-> The DAB converter requires active switches on both primary and secondary bridges (12 PWM signals total), compared to 6 for the former LLC topology (3 primary half-bridges + 3 synchronous rectifier drives). The harness has been expanded from 10-pin to 16-pin Pico-Lock accordingly. If routing becomes congested, a secondary harness S2b may be introduced to split primary and secondary PWM groups.
+> [!note] S2 Pin Count
+> The DAB converter requires active switches on both primary and secondary bridges (12 PWM signals total), compared to 6 for the former LLC topology (3 primary half-bridges + 3 synchronous rectifier drives). The harness uses a 16-pin Pico-Lock. If routing becomes congested, a secondary harness S2b may be introduced to split primary and secondary PWM groups.
 
-### 5.3 S3: Controller → CAN Bus (External)
+### 5.3 S3: Controller --> CAN Bus (External)
 
 | Pin | Signal | Type | Connector |
 |-----|--------|------|-----------|
 | 1 | CAN_H | CAN 2.0B, 1 Mbps | DB-9 or M12 |
-| 2 | CAN_L | CAN 2.0B, 1 Mbps | — |
-| 3 | GND | CAN ground reference | — |
-| 4 | Shield | Cable shield | — |
+| 2 | CAN_L | CAN 2.0B, 1 Mbps | -- |
+| 3 | GND | CAN ground reference | -- |
+| 4 | Shield | Cable shield | -- |
 
-### 5.4 S4: Controller → AC-Entry Board (Relay/Contactor Control)
+### 5.4 S4: Controller --> AC-Entry Board (Relay Control Only)
+
+With the contactor moved to the PFC board, S4 now carries only relay drive signals. Pins 4 and 5 (formerly CONT_DRV and CONT_AUX_FB) have been removed.
 
 | Pin | Signal | Type | Connector |
 |-----|--------|------|-----------|
-| 1 | RELAY_A_DRV | 3.3 V logic (relay coil drive) | Molex Micro-Fit 3.0, 8-pin |
-| 2 | RELAY_B_DRV | 3.3 V logic (relay coil drive) | — |
-| 3 | RELAY_C_DRV | 3.3 V logic (relay coil drive) | — |
-| 4 | CONT_DRV | 3.3 V logic (contactor coil drive) | — |
-| 5 | CONT_AUX_FB | Digital input (contactor aux contact) | — |
-| 6 | +24V_COIL | 24 VDC coil power from Aux PSU | — |
-| 7 | PE_STATUS | Digital output (board health, optional) | — |
-| 8 | GND | Signal ground reference | — |
+| 1 | RELAY_A_DRV | 3.3 V logic (relay coil drive) | Molex Micro-Fit 3.0, 6-pin |
+| 2 | RELAY_B_DRV | 3.3 V logic (relay coil drive) | -- |
+| 3 | RELAY_C_DRV | 3.3 V logic (relay coil drive) | -- |
+| 4 | +24V_COIL | 24 VDC coil power from Aux PSU | -- |
+| 5 | PE_STATUS | Digital output (board health, optional) | -- |
+| 6 | GND | Signal ground reference | -- |
 
-> [!note] The S4 harness carries only low-current logic signals (pins 1–5, 7–8) and the 24 VDC coil supply (pin 6, ≤0.5 A). The N-channel MOSFET coil drivers reside in Zone P of the AC-Entry board, keeping high-current relay/contactor coil wiring local. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] for driver circuit details.
+> [!note] S4 now uses a 6-pin Micro-Fit 3.0 (down from 8-pin). The N-channel MOSFET coil drivers for the bypass relays remain on the AC-Entry board. Contactor drive has moved to S5.
+
+### 5.5 S5: Controller --> PFC Board (Contactor Control)
+
+New harness for DC output contactor drive and feedback, routed from the Controller board to the PFC board.
+
+| Pin | Signal | Type | Connector |
+|-----|--------|------|-----------|
+| 1 | CONT_DRV | 3.3 V logic (contactor coil drive) | Molex Micro-Fit 3.0, 4-pin |
+| 2 | CONT_AUX_FB | Digital input (contactor aux contact feedback) | -- |
+| 3 | +24V_COIL | 24 VDC coil power from Aux PSU | -- |
+| 4 | GND | Signal ground reference | -- |
+
+> [!note] S5 Routing
+> The S5 harness routes from the Controller board (piggyback on AC-Entry back face) through the enclosure to the PFC board on the heatsink. Maximum harness length <=200 mm. The contactor coil driver MOSFET resides on the PFC board, keeping high-current coil wiring local.
 
 ## 6. Harness Design Rules
 
 > [!warning] EMI-Critical Routing
 > Signal harnesses between controller and power boards carry HS-PWM signals (up to 500 kHz fundamental) adjacent to analog sense signals. Proper harness design is essential.
 
-1. **PWM signals:** Use twisted pairs (signal + ground return) — impedance ~100 Ω
+1. **PWM signals:** Use twisted pairs (signal + ground return) — impedance ~100 ohm
 2. **Analog sense signals:** Use shielded twisted pairs with shield grounded at controller end only (avoids ground loops)
-3. **Power harness cables:** ≥16 AWG for gate drive supplies, ≥12 AWG for fan/logic
-4. **Harness length:** ≤200 mm between any two boards (minimize propagation delay and EMI pickup)
-5. **Separation:** Maintain ≥20 mm between power bus bar and signal harness bundles
+3. **Power harness cables:** >=16 AWG for gate drive supplies, >=12 AWG for fan/logic
+4. **Harness length:** <=200 mm between any two boards (minimize propagation delay and EMI pickup)
+5. **Separation:** Maintain >=20 mm between power bus bar and signal harness bundles
 6. **Connector keying:** Each harness uses a unique connector keying to prevent mis-mating
+
+> [!note] S1 and S5 Harness Routing
+> The S1 (PFC control) and S5 (contactor control) harnesses route from the Controller board on the AC-Entry back face at the front panel, through the enclosure interior, to the PFC board on the shared heatsink. Despite this longer path, both harnesses remain within the 200 mm maximum. S4 (relay control) is the shortest harness — Controller to AC-Entry is a direct piggyback connection or <=50 mm jumper.
 
 ## 7. Grounding Strategy
 
@@ -224,21 +275,22 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
                     │  Chassis PE │ (single-point bond to enclosure)
                     └──────┬──────┘
                            │
-     ┌─────────────────────┼───────────────────┐
-     │                     │          │         │
-┌────┴──────────┐    ┌────┴────┐ ┌────┴────┐
-│ AC-Entry      │    │ DC-DC   │ │ Aux PSU │
-│ Power GND     │    │ Power   │ │ Safety  │
-│ (single PE    │    │ GND     │ │ GND     │
-│  bond stud)   │    └─────────┘ └─────────┘
-└───────────────┘                      │
-                                 ┌─────┴──────┐
-                                 │ Controller │
-                                 │ Logic GND  │
-                                 └────────────┘
+     ┌──────────┬──────────┼──────────┬───────────┐
+     │          │          │          │           │
+┌────┴────┐ ┌──┴───────┐ ┌┴────────┐ ┌┴─────────┐
+│AC-Entry │ │ PFC      │ │ DC-DC   │ │ Aux PSU  │
+│Power GND│ │ Power GND│ │ Power   │ │ Safety   │
+│(PE bond │ │ (PE bond │ │ GND     │ │ GND      │
+│ stud)   │ │  stud)   │ └─────────┘ └──────────┘
+└─────────┘ └──────────┘                   │
+                                     ┌─────┴──────┐
+                                     │ Controller │
+                                     │ Logic GND  │
+                                     └────────────┘
 ```
 
-- The AC-Entry board has a single PE bond stud (replacing the two separate PE bonds from the former Power Entry and AC-DC boards)
+- The AC-Entry board has its own PE bond stud for the AC input safety earth
+- The PFC board has its own PE bond stud — required because it carries the Vienna PFC high-current ground and DC output contactor
 - Each power board has its own ground plane, bonded to chassis PE via a single low-impedance point (M4 stud)
 - Controller logic GND connects to chassis through the Aux PSU board (single reference)
 - No ground loops between boards — star topology from chassis PE
@@ -246,27 +298,31 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 
 ## 8. Design Verification Checklist
 
+- [ ] Bus bar inductance P1b measured or simulated <8 nH
 - [ ] Bus bar inductance P2 measured or simulated <5 nH
 - [ ] All connector voltage ratings exceed working voltage + 20% margin
-- [ ] Harness length ≤200 mm, separation from bus bar ≥20 mm
+- [ ] Harness length <=200 mm for S1, S2, S5; separation from bus bar >=20 mm
+- [ ] S4 harness length <=50 mm (piggyback connection Controller to AC-Entry)
 - [ ] Each isolation domain independently tested (hipot per IEC 62368-1)
 - [ ] Connector keying prevents all possible mis-mating scenarios
-- [ ] Thermal interface between boards and chassis validated (no air gaps)
-
-> [!warning] Dimensional Conflict
-> The board sizes listed in Section 2 (AC-Entry 300 × 180, DC-DC 250 × 180) exceed the 455 × 300 × 94 mm enclosure in all single-tier arrangements. A layout options analysis in [[10-Mechanical Integration - Layout Options]] evaluates 3 solutions and recommends a tiered shelf-bracket design (Option C): minor board trims (AC-Entry → 295 × 177, DC-DC → 247 × 180), 12 mm height increase (to 106 mm), and Controller/Aux PSU mounted on a shelf bracket above the DC-DC board.
+- [ ] Thermal interface between PFC/DC-DC boards and heatsink validated (no air gaps)
+- [ ] PFC board PE bond stud verified (star ground integrity)
+- [ ] Controller piggyback mounting to AC-Entry verified (vibration, thermal)
 
 ## 9. Related Documents
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — Merged board: AC input protection + EMI filter + Vienna PFC + DC bus + DC output contactor
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] — Why Power Entry and AC-DC boards were merged
+- [[07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — AC input protection + EMI filter (Zones P+A only in AC-ENTRY-02)
+- [[07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] — Original merger analysis (now partially reversed)
+- [[07-PCB-Layout/DC-DC/__init|DC-DC Board]] — DAB DC-DC converter layout
+- [[07-PCB-Layout/Controller/__init|Controller Board]] — dsPIC33CH512MP506 signal conditioning
+- [[07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]] — Isolated power supplies
 - [[01-Topology Selection]] — Circuit topology that defines the power stages
 - [[02-Magnetics Design]] — Transformer and inductor specs for DC-DC board
 - [[04-Thermal Budget]] — Loss allocation per board, cooling requirements
 - [[05-EMI Filter Design]] — EMI filter on AC-Entry board, separation rules
 - [[06-Firmware Architecture]] — Control signals mapped to harness pinouts
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, NTC/relay/contactor specifications
-- [[10-Mechanical Integration - Layout Options]] — Enclosure dimensional conflict analysis and resolution (tiered shelf-bracket layout)
+- [[10-Mechanical Integration - Layout Options]] — Enclosure layout analysis (Option A 3U rack recommended)
 
 ---
 
@@ -276,5 +332,6 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: DC-DC changed from LLC to DAB, S2 harness expanded to 16-pin for 12 DAB PWM signals, HRTIM references replaced with HS-PWM |
-| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry (AC-ENTRY-01): 5→4 board architecture, eliminated P1b harness, updated diagrams, grounding, connector numbering, and cross-references |
+| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC --> AC-Entry (AC-ENTRY-01): 5-->4 board architecture, eliminated P1b harness, updated diagrams, grounding, connector numbering, and cross-references |
 | 0.4 | 2026-02-24 | Manas Pradhan | Added dimensional conflict callout and cross-reference to [[10-Mechanical Integration - Layout Options]] |
+| 0.5 | 2026-02-24 | Manas Pradhan | Partial un-merger: 4-->5 board architecture for Option A 3U rack layout. AC-Entry (AC-ENTRY-02) retains Zones P+A only; new PFC board (PFC-01) carries Zones B/C/D. P1b bus bar returns (shorter, ~5–8 nH). New S5 harness for contactor control. S4 reduced to 6-pin (relay only). Controller piggyback on AC-Entry back face. Updated mechanical diagram, grounding (PFC PE bond), all interfaces and cross-references. |

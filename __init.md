@@ -33,7 +33,7 @@ Modular slot installation; complies with EN/IEC 61851-23 for DC EVSE up to 1500 
 
 ## Physical and Environmental
 
-- Dimensions: ~455 x 300 x 94 mm (compact, ~17 kg); fan-cooled, noise ≤65 dB.[[evcharging-station](https://www.evcharging-station.com/sale-12796897-1000v-constant-power-ev-charging-module-30-kw-for-dc-fast-charging-station.html)]​
+- Dimensions: ~482 x 320 x 133.5 mm (3U rack, ~17 kg); fan-cooled, noise ≤65 dB.[[evcharging-station](https://www.evcharging-station.com/sale-12796897-1000v-constant-power-ev-charging-module-30-kw-for-dc-fast-charging-station.html)]​
     
 - Temperature: -30°C to +55°C full load; IP20 enclosure (NEMA 3S/IP54 options).esolutions.free2move+1
     
@@ -54,10 +54,10 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 - [[05-EMI Filter Design]] -- Input EMI filter for EN 55032 Class B, surge protection, inrush limiting (draft)
 - [[06-Firmware Architecture]] -- dsPIC33CH512MP506 firmware: HS-PWM resource map, dual-core ADC, Vienna PFC dq control, DAB phase-shift, CAN stacking protocol, protection, OCPP/ISO 15118 interface
 - [[__Workspaces/PDU-ST/docs/06-Firmware-Design/__init|06-Firmware Design]] -- Implementation details: application state machine, power-on sequencing, fault recovery, DAB light-load mode, CAN master stacking, ADC/DMA pipeline, neutral point balancing (7 sub-documents)
-- [[10-Mechanical Integration]] -- Enclosure design, 4-board mounting, heatsink attachment, bus bar routing, airflow path, fan system, connector panel layout, assembly sequence
+- [[10-Mechanical Integration]] -- Enclosure design, 5-board mounting, heatsink attachment, bus bar routing, airflow path, fan system, connector panel layout, assembly sequence
 - [[07-BOM and Cost Analysis]] -- Per-module BOM, cost breakdown @100/@500 qty, procurement notes, alternates
-- [[Components/__init|Components]] -- Board-wise component selection, quantities, and cost analysis: [[Components/01-AC-Entry Board|AC-Entry]], [[Components/02-DC-DC Board|DC-DC]], [[Components/03-Controller Board|Controller]], [[Components/04-Aux PSU Board|Aux PSU]], [[Components/05-Thermal and Mechanical|Thermal & Mechanical]], [[Components/06-Total Component Cost|Total Cost]]
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] -- 4-board architecture: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] (Vienna PFC + EMI + power entry), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]] (DAB), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller]], [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux-PSU]]; 6-layer stack-ups, power loop optimization, gate driver layout, thermal management, EMI-aware routing, creepage/clearance
+- [[Components/__init|Components]] -- Board-wise component selection, quantities, and cost analysis: [[Components/01-AC-Entry Board|AC-Entry]], [[Components/02-PFC Board|PFC]], [[Components/03-DC-DC Board|DC-DC]], [[Components/04-Controller Board|Controller]], [[Components/05-Aux PSU Board|Aux PSU]], [[Components/06-Thermal and Mechanical|Thermal & Mechanical]], [[Components/07-Total Component Cost|Total Cost]]
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] -- 5-board architecture: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] (EMI + power entry + MCB), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/PFC/__init|PFC]] (Vienna PFC + DC bus + contactor), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]] (DAB), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller]], [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux-PSU]]; 6-layer stack-ups, power loop optimization, gate driver layout, thermal management, EMI-aware routing, creepage/clearance
 - [[08-Power-On Sequence and Inrush Management]] -- Startup/shutdown sequence, inrush analysis, NTC pre-charge, output contactor, cold-start verification
 - [[09-Protection and Safety]] -- OVP/OCP/OTP/short-circuit/ground-fault protection design, insulation coordination, surge immunity, hipot requirements, safety compliance matrix (IEC 61851-23, IEC 62368-1, UL 2202)
 - [[__Workspaces/PDU-ST/docs/11-Test-Plan/__init|11-Test Plan]] -- Board-level test procedure (lab bring-up, per-board pass/fail criteria), end-to-end test plan (requirements traceability, type tests per standards, environmental qualification, HALT/burn-in, communication validation, charging profiles, production test spec, certification matrix)
@@ -91,5 +91,6 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 | --- | ---------- | ------------- | ------------- |
 | 0.1 | 2025-06-02 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH / DAB / Microchip ecosystem |
-| 0.3 | 2026-02-23 | Manas Pradhan | Updated for 4-board architecture (AC-Entry merger), removed KiCad references |
+| 0.3 | 2026-02-23 | Manas Pradhan | Updated for 4-board architecture (AC-Entry merger), removed KiCad references (superseded by Rev 0.5 5-board restructure) |
 | 0.4 | 2026-02-24 | Manas Pradhan | Added Components folder with board-wise component selection, quantities, cost analysis |
+| 0.5 | 2026-02-24 | Manas Pradhan | Restructured to 5-board architecture (AC-Entry + PFC split), single heatsink, 3U rack enclosure (482 x 320 x 133.5 mm) |

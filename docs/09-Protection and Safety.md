@@ -38,6 +38,9 @@ This document defines every protection function in the 30 kW PDU, specifying det
 
 ---
 
+> [!note] Internal MCB
+> A D-curve 63A 3-pole MCB on the AC-Entry board provides thermal-magnetic overcurrent protection upstream of the Vienna PFC. The contactor and output protection elements are on the PFC board (PFC-01).
+
 ## 2. Voltage Protection
 
 ### 2.1 Output Over-Voltage Protection (OVP)
@@ -581,3 +584,4 @@ This table maps each protection function to the applicable clause in each releva
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 1.0 | 2026-02-23 | Manas Pradhan | Revised for DAB topology and dsPIC33CH controller: replaced HRTIM/STM32 references with dsPIC HS-PWM, updated DESAT for active secondary bridge (~15 channels), updated blanking time analysis for 100 kHz DAB, simplified watchdog to dual architecture, added Microchip cross-references |
+| 1.1 | 2026-02-24 | Manas Pradhan | Added internal MCB note (D-curve 63A 3-pole on AC-Entry board), updated for 5-board architecture |

@@ -1,7 +1,7 @@
 ---
 tags: [PDU, mechanical, enclosure, thermal, heatsink]
 created: 2026-02-22
-updated: 2026-02-23
+updated: 2026-02-24
 status: draft
 aliases: [Mechanical Integration, Enclosure Design]
 ---
@@ -10,36 +10,43 @@ aliases: [Mechanical Integration, Enclosure Design]
 
 ## 1. Overview
 
-This document defines the mechanical integration of the 30 kW PDU module, covering how four PCBs (AC-Entry, DC-DC, Controller, Aux PSU), the shared heatsink assembly, fan system, bus bars, signal harnesses, and external connectors are packaged into a single hot-swappable enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs. The AC-Entry board (AC-ENTRY-01) merges the former Power Entry and AC-DC boards into a single 300×180 mm PCB.
+This document defines the mechanical integration of the 30 kW PDU module, covering how five PCBs (AC-Entry, PFC, DC-DC, Controller, Aux PSU), a single heatsink (~400x280 mm), fan system, bus bars, signal harnesses, and external connectors are packaged into a 3U 19" full-width rack enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs. The AC-Entry board (AC-ENTRY-02, ~280x130 mm) mounts vertically behind the front panel and acts as a natural air baffle separating the cool intake plenum from the hot power zone. The Controller board piggybacks on the AC-Entry back face in the cool plenum.
 
 ### 1.1 Scope
 
 The mechanical design addresses:
 
-- **Enclosure** — sheet metal housing with EMC shielding, rack-mount interface, and serviceability features
-- **Heatsink** — forced-air cooled extrusion shared between the AC-DC and DC-DC power boards
-- **Fan system** — axial fans with PWM speed control and dust filtration
-- **Bus bars** — laminated DC bus interconnect and high-current output bars
-- **Board mounting** — standoffs, heatsink attachment, vibration resistance
+- **Enclosure** — 3U 19" rack-mount sheet metal housing with EMC shielding, front-to-rear airflow, and serviceability features
+- **Heatsink** — single forced-air cooled extrusion (~400x280 mm) shared between PFC and DC-DC boards
+- **Fan system** — rear-mounted exhaust fans with PWM speed control, front-to-rear airflow
+- **Bus bars** — P1b (AC-Entry to PFC), P2 (PFC to DC-DC), and output bus bars
+- **Board mounting** — vertical AC-Entry behind front panel, controller piggyback, heatsink-mounted power boards
 - **Connectors** — all external and internal electrical interfaces
-- **Airflow path** — dual-zone cross-flow forced convection through heatsink fins
+- **Airflow path** — front-to-rear forced convection through single heatsink fins
 
 ### 1.2 Form Factor
 
 | Parameter | Value |
 |-----------|-------|
-| Dimensions (W x D x H) | 455 x 300 x 94 mm |
-| Rack format | 3U x half-rack width (or 2U full-width variant) |
-| Weight target | < 17 kg |
-| Module stacking | 5 modules per 150 kW rack via CAN bus |
-| Insertion method | Slide-rail hot-swap, blind-mate DC output |
+| Dimensions (W x D x H) | 482 x 320 x 133.5 mm (external) |
+| Internal dimensions | ~479 x 317 x 130 mm |
+| Rack format | 3U x 19" full-width |
+| Volume | 20.6 L |
+| Power density | 1.46 kW/L |
+| Weight target | ~18 kg |
+| Module stacking | 5 modules per 150 kW rack (15U) |
+| Insertion method | Slide-rail, blind-mate DC output |
 
 ### 1.3 Design Philosophy
 
-1. **Serviceability** — each board is independently replaceable without removing the heatsink or other boards. Signal harnesses use latching connectors for tool-free disconnect.
-2. **Thermal performance** — direct MOSFET-to-heatsink mounting with low-resistance TIM; heatsink sized for full 30 kW at 45 C ambient without derating. The module-based PFC (MSCSM120VR1M16CTPAG) simplifies AC-DC heatsink mounting with its integrated baseplate.
-3. **EMC shielding** — continuous conductive contact at all panel joints; filtered cable entries; internal partitioning between power and control sections.
-4. **Manufacturability** — sheet metal enclosure uses standard bend radii and hardware; heatsink is a single extrusion cut to length.
+1. **Single heatsink simplicity** — one combined heatsink (~400x280 mm) replaces the former dual PFC + DAB heatsinks, reducing BOM count, assembly steps, and thermal interface complexity. Uniform thermal spreading across the full surface area.
+2. **Vertical AC-Entry as air baffle** — the AC-Entry board (AC-ENTRY-02, ~280x130 mm) mounts vertically behind the front panel, naturally partitioning the cool intake plenum from the hot power zone. This eliminates the need for a dedicated air baffle part.
+3. **Controller in the cool zone** — the Controller board piggybacks on the AC-Entry back face via nylon standoffs, operating at near-ambient temperature in the intake plenum rather than in the 70-85 C warm zone above power boards.
+4. **MCB integration** — a D-curve 63 A 3-pole DIN-rail miniature circuit breaker on the AC-Entry board provides overcurrent protection, eliminating the need for an external breaker.
+5. **Serviceability** — each board is independently replaceable. Signal harnesses use latching connectors for tool-free disconnect. Top cover removal provides full access.
+6. **Thermal performance** — direct MOSFET-to-heatsink mounting with low-resistance TIM; heatsink sized for full 30 kW at 55 C ambient without derating. The module-based PFC (MSCSM120VR1M16CTPAG) simplifies mounting with its integrated baseplate.
+7. **EMC shielding** — continuous conductive contact at all panel joints; filtered cable entries; vertical AC-Entry board acts as EMC partition between intake plenum and power zone.
+8. **Manufacturability** — standard 3U 19" enclosure from commodity vendors; heatsink is a single extrusion cut to length.
 
 ---
 
@@ -55,53 +62,56 @@ The mechanical design addresses:
 | EMC conductivity | Chromate under powder coat on mating surfaces; bare aluminum or conductive gasket at panel joints |
 
 > [!tip] Why 6061-T6?
-> Provides good strength-to-weight ratio (yield 276 MPa), machinability, and corrosion resistance. 1.2 mm sheet keeps weight under budget while providing adequate stiffness for rack-mount loads.
+> Provides good strength-to-weight ratio (yield 276 MPa), machinability, and corrosion resistance. 1.2 mm sheet keeps weight under budget while providing adequate stiffness for rack-mount loads. Standard 3U 19" enclosures are widely available from multiple vendors (Schroff, nVent, Hammond).
 
 ### 2.2 IP Rating
 
-- **IP20 (baseline):** Top and bottom panels include ventilation slots for direct airflow. Suitable for indoor cabinet installations where the outer enclosure provides weather protection.
-- **IP54 (option):** All ventilation sealed; cooling via air-to-air heat exchanger or sealed recirculating loop. Adds ~2 kg and ~15% thermal derating.
+- **IP20 (baseline):** Front panel has ventilation slots around AC-Entry board for intake airflow. Rear panel has fan cutouts with finger guards. Top panel has ventilation slots. Suitable for indoor cabinet installations where the outer enclosure provides weather protection.
+- **IP54 (option):** All ventilation sealed; cooling via air-to-air heat exchanger or sealed recirculating loop. Adds ~2.5 kg and ~15% thermal derating.
 
 ### 2.3 Panel Layout
 
-**Front panel (455 x 94 mm):**
+**Front panel (482 x 133.5 mm):**
 - AC input connector (3-phase + N + PE), left side
-- CAN bus port (DB-9 or M12), center
+- CAN bus port (DB-9 or M12), center-left
 - Ethernet port (RJ45, shielded), center
 - Status LEDs (Power, Fault, CAN Activity), right of center
 - Extraction handle with latch mechanism, right side
+- Ventilation slots (intake) around AC-Entry board area, ~40% open area
+- AC-Entry board mounts vertically behind front panel, with DIN-rail MCB visible through an access window or behind a hinged cover
 
-**Left sidewall panel (300 x 94 mm):**
-- 2 x 80 mm fan cutouts (push intake), upper and lower positions, with removable dust filter frames
-- Wire pass-through grommet for fan power/tach cables
+**Left sidewall panel (320 x 133.5 mm):**
+- No fan cutouts (cross-flow design removed)
+- Solid panel for EMC shielding
+- Rack slide rail mounting points
 
-**Right sidewall panel (300 x 94 mm):**
-- 2 x 80 mm fan cutouts (pull exhaust), upper and lower positions, with finger guards
-- Wire pass-through grommet for fan power/tach cables
+**Right sidewall panel (320 x 133.5 mm):**
+- No fan cutouts (cross-flow design removed)
+- Solid panel for EMC shielding
+- Rack slide rail mounting points
 
-**Rear panel (455 x 94 mm):**
+**Rear panel (482 x 133.5 mm):**
 - DC output studs (M8, + / - / PE), center
-- 1 x fin-channel fan mounting bracket (40-60 mm), one per heatsink extrusion end
+- 2-3 x 80 mm or 92 mm exhaust fan cutouts with finger guards, spanning full width
 - PE bonding stud (M6), bottom corner
+- Wire pass-through grommet for internal cabling (if needed)
 
-**Front panel — fin-channel fan access:**
-- 1 x fin-channel fan mounting bracket (40-60 mm), one per heatsink extrusion intake end, with mesh screen
-
-**Top panel (455 x 300 mm):**
+**Top panel (482 x 320 mm):**
 - Ventilation slots (IP20): 3 mm wide x 30 mm long, staggered pattern, >=40% open area over heatsink region
-- Removable cover secured by 4x M3 captive screws (for board access)
+- Removable cover secured by 6x M3 captive screws (for board access and service)
 
-**Bottom panel (455 x 300 mm):**
-- Intake ventilation slots (IP20), same pattern as top
+**Bottom panel (482 x 320 mm):**
 - Rack slide rail mounting points, 4x M4 tapped holes per side
+- Solid baseplate (no intake slots — airflow enters through front panel)
 
 ### 2.4 Rack Slide Rails
 
-- Type: Telescoping ball-bearing slides, 300 mm travel
-- Load rating: >=25 kg per pair (provides margin for 17 kg module)
+- Type: Telescoping ball-bearing slides, 320 mm travel
+- Load rating: >=30 kg per pair (provides margin for ~18 kg module)
 - Hot-swap: module slides out for service; blind-mate DC connector at rear engages automatically on insertion
 - Latch: front panel latch locks module in operating position; lever releases for extraction
 - Guide pins: 2x tapered guide pins on rear panel align module to backplane before electrical contact
+- Rack ears: standard 19" rack ears (482 mm width), included with enclosure
 
 ---
 
@@ -110,98 +120,107 @@ The mechanical design addresses:
 ### 3.1 Top-Down Layout Diagram
 
 ```
-+-------------------------------------------------------------+
-| FRONT PANEL  [AC IN]  [CAN] [ETH] [LEDs]  [HANDLE/LATCH]    |
-| [fin fan PFC]                               [fin fan DAB]   |
-+-------------------------------------------------------------+
-|                                                             |
-|  +-------------------------------+  +----------------------+|
-|  |                               |  |                      ||
-| ►|   AC-Entry Board              |  |     DC-DC Board      ||◄
-| ►|   AC-ENTRY-01                 |P2|     250 x 180 mm     ||◄
-|  |   300 x 180 mm                |<>|                      ||
-|  |                               |bb| [Pri] [Xfmr] [Sec]   ||
-L  | [NTC][EMI][PFC][Caps][EV200]  |  |                      ||  R
-E  |                               |  +----------+-----------+|  I
-F  +---------- PFC ZONE ----------+             |             |  G
-T  ┄┄┄┄┄┄┄┄┄ AIR BAFFLE (1mm Al) ┄┄┄┄┄┄┄┄┄┄┄┄┄┄               |  H
-   +---------- DAB ZONE ----------+             |             |  T
-W  |                               |            |
-A  |       +-----+------+  +------------+    output bus bar   |  W
-L  |       |  Aux PSU   |  | Controller |    to rear panel    |  A
-L  |       |  100 x 80  |  | 120 x 100  |       v             |  L
-   |       +------------+  +------------+  [DC OUT STUDS]     |  L
-| ►|                                                          |◄
-| ►|  ◄── CROSS-FLOW (sidewall push/pull, 300 mm path) ──►    |◄
-|  |                                                          |
-+-------------------------------------------------------------+
-| REAR PANEL      [DC+] [DC-] [PE]                            |
-+-------------------------------------------------------------+
+    <────────────────── 479 mm (internal) ──────────────────>
 
-► = 80mm sidewall fan (push on left, pull on right)
-  Upper pair: PFC zone    Lower pair: DAB zone
+    FRONT PANEL [AC IN] [CAN] [ETH] [LEDs] [HANDLE]
+    ┌────────────────────────────────────────────────────────┐ ^
+    │  ║ AC-Entry (vertical, ~280×130)  ║                    │ |
+    │  ║ AC-ENTRY-02                    ║                    │ |
+    │  ║ Zone P │ Zone A │ MCB (DIN)    ║                    │ |
+    │  ║ Controller on back face (120×100) ║                 │ |
+    │  ╠════════════════════════════════╣                    │ |
+    │  │   COOL INTAKE PLENUM                               │ |
+    │  │   (ambient air from front panel vents)              │ |
+    │  ╠════════════════════════════════════════════════════╣ │ |
+    │  │                                                    │ │ | 317
+    │  │  ┌──PFC Board──────┐       ┌──DC-DC Board──────┐  │ │ | mm
+    │  │  │  ~250 × 180     │  P2   │  250 × 180        │  │ │ |
+    │  │  │  Vienna PFC     │ bus   │  DAB converter     │  │ │ |
+    │  │  │  Zones B/C/D    │ bar   │                    │  │ │ |
+    │  │  │  (MSCSM120VR..  │ ~50mm │  [Pri] [Xfmr]     │  │ │ |
+    │  │  │   + EV200)      │       │  [Sec] [Out]      │  │ │ |
+    │  │  └─────────────────┘       └────────────────────┘  │ │ |
+    │  │                                                    │ │ |
+    │  │  ═══ Single Heatsink (~400 × 280 mm) ═══════════  │ │ |
+    │  │                                        ┌─────────┐ │ │ |
+    │  │   P1b bus bar                          │ Aux PSU │ │ │ |
+    │  │   (~80-120mm)                          │~180×60  │ │ │ |
+    │  │   AC-Entry → PFC                       └─────────┘ │ │ v
+    └──│────────────────────────────────────────────────────│─┘
+    REAR PANEL [DC+] [DC−] [PE]   [FAN] [FAN] [FAN]
+                                   exhaust (front-to-rear)
+
+    Airflow: FRONT (intake) ───────────────────> REAR (exhaust)
 ```
 
-> [!note] AC-Entry Board Size
-> The AC-Entry board (300×180 mm) is larger than the former AC-DC board (250×180 mm) due to the merged Zone P (Power Entry) and Zone D (DC Output/Contactor). It fits within the 455 mm enclosure width: 300 mm (AC-Entry) + 250 mm (DC-DC) ≤ 455 mm with P2 bus bar overlap at the board junction.
+> [!note] Board Arrangement Summary
+> The vertical AC-Entry board (AC-ENTRY-02, ~280x130 mm) sits behind the front panel, acting as a natural air baffle between the cool intake plenum and the hot power zone. The Controller board (120x100 mm) piggybacks on the AC-Entry back face via nylon standoffs, staying in the cool intake plenum at near-ambient temperature. Behind the plenum, the single heatsink (~400x280 mm) occupies most of the enclosure floor area. The PFC board (~250x180 mm) mounts nearest to the AC-Entry (PFC zone of heatsink), the DC-DC board (250x180 mm) mounts adjacent to it (DAB zone), and the Aux PSU (~180x60 mm) sits on the heatsink side. The P1b bus bar (~80-120 mm) bridges the vertical AC-Entry board to the heatsink-mounted PFC board.
 
 ### 3.2 Side Profile (Cross-Section)
 
 ```
-          <--- 300 mm (depth) --->
-    +-----------------------------+ --
-    |  TOP COVER (removable)      |  |
-    +-----------------------------+  |
-    |  PCB components (top side)  |  |
-    |  - - - - PCB - - - - - - - |  | 94 mm
-    |  MOSFET tabs (bottom side)  |  |
-    |  === TIM (0.25 mm) ======= |  |
-    |  ### HEATSINK BASE (8mm) ## |  |
-    |  ||| FINS (35 mm) |||||||| |  |
-    +-----------------------------+  |
-    |  BASEPLATE                  |  |
-    +-----------------------------+ --
+    <────────────── 317 mm (depth) ──────────────>
+
+    FRONT                                          REAR
+    ┌──────────────────────────────────────────────┐  ^ 130 mm
+    │  ║AC-Entry║                                  │  | internal
+    │  ║vert.  ║   ← cool intake plenum →          │  |
+    │  ║~130mm ║                                   │  |
+    │  ║+Ctrl  ║                P1b                │  |
+    │  ║on back║              bus bar              │  |
+    │  ╠═══════╣───────────────────────────────────│  |
+    │           ┌─ Power comps (15 mm) ──────────┐ │  |
+    │           │══ PFC/DC-DC PCBs (1.8 mm) ═════│ │  |
+    │           │── TIM (0.25 mm) ───────────────│ │  |
+    │           │## HS BASE (8 mm) ##############│ │  |
+    │           │|| HS FINS (40 mm) |||||||||||||│ │  |
+    │           └────────────────────────────────┘ │  |
+    │  ── BASEPLATE (1.6 mm) ───────────────────── │  v
+    └──────────────────────────────────────────────┘
+              ← airflow front-to-rear →
+              INTAKE                       EXHAUST
+              (front vents)                (rear fans)
 ```
 
 > [!note] DC-DC board dual-sided population
-> The DAB topology requires active switches on both primary and secondary sides. The DC-DC board has components on both sides: primary H-bridge MOSFETs on the bottom (heatsink-facing) side and secondary H-bridge MOSFETs plus output filter components on the top side. The side profile must accommodate component height clearance on the top side (~15 mm) between the PCB top surface and the enclosure top cover.
+> The DAB topology requires active switches on both primary and secondary sides. The DC-DC board has components on both sides: primary H-bridge MOSFETs on the bottom (heatsink-facing) side and secondary H-bridge MOSFETs plus output filter components on the top side. The side profile must accommodate component height clearance on the top side (~15 mm) between the PCB top surface and the enclosure top cover. With 130 mm internal height, there is ~43 mm top clearance — ample for wiring, thermal expansion, and manufacturing tolerance.
 
 ### 3.3 Board Placement Rules
 
 | Rule | Specification |
 |------|---------------|
-| AC-Entry board position | Left side, spanning from AC input connector to bus bar junction (300 mm) |
-| DC-DC board position | Right side, adjacent to DC output studs (250 mm) |
-| Controller board position | Bottom-center, below power boards, shielded from power stage EMI |
-| Aux PSU position | Bottom-left, between AC-DC and controller, close to gate drive outputs |
+| AC-Entry board position | Vertical, behind front panel, spanning ~280 mm height with edge-card guides top and bottom |
+| Controller board position | Piggyback on AC-Entry back face, facing into intake plenum, via 4x M3 nylon standoffs |
+| PFC board position | Heatsink-mounted, PFC zone (nearest to AC-Entry), spanning ~250 mm |
+| DC-DC board position | Heatsink-mounted, DAB zone (adjacent to PFC), spanning 250 mm |
+| Aux PSU position | Heatsink-mounted, side area near rear panel, close to fan power outputs |
 | Board-to-board clearance | >= 10 mm vertical, >= 5 mm horizontal (airflow channels) |
 | Signal harness routing | Along enclosure side walls, physically separated >= 15 mm from bus bars |
-| Creepage (AC-DC to enclosure) | >= 8 mm (per IEC 62109-1 for 530 VAC working voltage) |
+| Creepage (AC to enclosure) | >= 8 mm (per IEC 62109-1 for 530 VAC working voltage) |
 | Creepage (DC bus to enclosure) | >= 10 mm (920 VDC bus) |
+| P1b bus bar clearance | >= 8 mm creepage from bus bar conductors to enclosure and signal harnesses |
 
 ### 3.4 Airflow Path
 
-The airflow uses a **dual-zone cross-flow** architecture with an air baffle separating PFC and DAB zones. Each zone is independently cooled by fresh ambient air:
+The airflow uses a **front-to-rear** architecture with the vertical AC-Entry board serving as a natural air baffle between the cool intake plenum and the hot power zone:
 
-**PFC Zone (upper, AC-Entry board area):**
-1. **Cross-flow intake** — fresh ambient air enters through left sidewall (2 x 80 mm push fans, with dust filter)
-2. **PFC heatsink** — air flows across heatsink fins (300 mm path), absorbing PFC module heat (363 W)
-3. **Cross-flow exhaust** — warm air exits through right sidewall (2 x 80 mm pull fans)
-4. **Fin-channel supplemental** — 1 small fan at heatsink intake end forces air longitudinally through fin channels (455 mm path)
+1. **Front intake** — ambient air enters through front panel ventilation slots surrounding the AC-Entry board area. The intake area provides ~40% open area for low-restriction airflow.
 
-**DAB Zone (lower, DC-DC board area):**
-1. **Cross-flow intake** — fresh ambient air enters through left sidewall (2 x 80 mm push fans, with dust filter)
-2. **DAB heatsink** — air flows across heatsink fins (300 mm path), absorbing DAB MOSFET and magnetics heat (691 W)
-3. **Cross-flow exhaust** — warm air exits through right sidewall (2 x 80 mm pull fans)
-4. **Fin-channel supplemental** — 1 small fan at heatsink intake end forces air longitudinally through fin channels (455 mm path)
+2. **Cool intake plenum** — air distributes across the full width of the enclosure in the plenum between the vertical AC-Entry board and the heatsink-mounted power boards. The Controller board (piggyback on AC-Entry back face) sits in this cool zone at near-ambient temperature.
 
-**Air baffle:** 1 mm aluminum sheet (~280 x 94 mm), mounted between PFC and DAB heatsink zones, preventing warm air from one zone from entering the other.
+3. **Heatsink passage** — air passes through the single heatsink fin channels (~400 mm length, 40 mm fin height, 6 mm pitch), absorbing the combined PFC + DAB heat load (1054 W total: 363 W PFC + 691 W DAB).
+
+4. **Rear exhaust** — warm air exits through rear-panel exhaust fans (2-3x 80 mm or 92 mm axial fans) and is expelled from the enclosure.
+
+**Key advantages of front-to-rear airflow:**
+- Clean unidirectional airflow path — no recirculation or cross-flow complexity
+- Vertical AC-Entry board acts as natural air baffle without a dedicated part
+- Controller stays in the cool intake plenum (~ambient temperature)
+- Standard for 19" rack equipment — compatible with cabinet-level airflow management
+- Single thermal zone simplifies fan control (one NTC, one PWM curve)
 
 > [!warning] DAB secondary-side thermal consideration
-> Unlike the LLC topology where the secondary uses passive diodes, the DAB secondary has active SiC MOSFETs generating switching and conduction losses. Total DC-DC losses remain similar (per [[04-Thermal Budget]]), but heat is distributed differently: more loss on the secondary side and less on the primary side compared to LLC. Top-side cooling of secondary MOSFETs requires adequate clearance and possibly a secondary heatsink bar or thermal pad to the enclosure top cover.
-
-> [!tip] Cross-flow advantage
-> Each zone receives fresh ambient air at 55 deg C worst case — there is no series pre-heating between stages. This eliminates the +5.3 deg C pre-heating penalty of the former front-to-rear series-flow design, reducing the DAB worst-case Tj from 113 deg C to 107 deg C.
+> Unlike the LLC topology where the secondary uses passive diodes, the DAB secondary has active SiC MOSFETs generating switching and conduction losses. Total DC-DC losses remain similar (per [[04-Thermal Budget]]), but heat is distributed differently: more loss on the secondary side and less on the primary side compared to LLC. Top-side cooling of secondary MOSFETs requires adequate clearance and possibly a secondary heatsink bar or thermal pad to the enclosure top cover. The 43 mm top clearance in the 3U enclosure provides room for a top-side heatsink bar if needed.
 
 ---
 
@@ -209,70 +228,44 @@ The airflow uses a **dual-zone cross-flow** architecture with an air baffle sepa
 
 ### 4.1 Heatsink Geometry
 
-Two separate heatsink extrusions are used — one per thermal zone:
-
-**PFC Heatsink:**
+A single heatsink extrusion is used, shared between the PFC and DC-DC boards:
 
 | Parameter | Value |
 |-----------|-------|
 | Type | Extruded aluminum |
 | Material | 6063-T5 (k = 201 W/m-K) |
-| Length | ~150 mm |
+| Length | ~400 mm |
 | Width | 280 mm |
 | Base thickness | 8 mm |
 | Fin height | 40 mm |
 | Fin thickness | 1.5 mm |
 | Fin pitch | 6.0 mm (center-to-center) |
-| Number of fins | ~20 |
-| Heat load | 363 W |
-| Rth_sa (at 3 m/s) | 0.12 deg C/W |
-| Mass | ~1.2 kg |
+| Number of fins | ~65 |
+| Combined heat load | 1054 W (363 W PFC + 691 W DAB) |
+| Rth_sa (at 3 m/s) | 0.03-0.035 deg C/W |
+| Mass | ~4 kg |
 
-**DAB Heatsink:**
+> [!note] Single heatsink advantages
+> The single heatsink replaces the former dual PFC heatsink (150x280 mm) and DAB heatsink (280x280 mm) with one combined extrusion (~400x280 mm). This eliminates the air baffle between zones, reduces BOM count by 3 items (second heatsink, air baffle, gasket), simplifies assembly, and provides uniform thermal spreading across the full surface area. The PFC module (MSCSM120VR1M16CTPAG) has an integrated baseplate (~40x60 mm) that bolts directly to the heatsink, while the 12 primary-side DAB MOSFETs (TO-247-4) screw directly to the heatsink in the adjacent zone.
 
-| Parameter | Value |
-|-----------|-------|
-| Type | Extruded aluminum |
-| Material | 6063-T5 (k = 201 W/m-K) |
-| Length | ~280 mm |
-| Width | 280 mm |
-| Base thickness | 8 mm |
-| Fin height | 40 mm |
-| Fin thickness | 1.5 mm |
-| Fin pitch | 6.0 mm (center-to-center) |
-| Number of fins | ~50 |
-| Heat load | 691 W |
-| Rth_sa (at 3 m/s) | 0.05 deg C/W |
-| Mass | ~2.2 kg |
+### 4.2 Thermal Calculation
 
-**Air Baffle:**
+**Combined heatsink temperature at worst case (55 C ambient, 1054 W total dissipation):**
 
-| Parameter | Value |
-|-----------|-------|
-| Material | Aluminum 6061-T6, 1 mm sheet |
-| Dimensions | ~280 x 94 mm |
-| Purpose | Thermal isolation between PFC and DAB zones |
-| Mounting | Press-fit or screwed to enclosure sidewalls between heatsinks |
-| Seal | Compressible silicone gasket strip along heatsink contact edges |
+```
+T_heatsink = T_ambient + (P_total x Rth_sa)
+T_heatsink = 55 + (1054 x 0.035) = 55 + 36.9 = 91.9 C
+```
 
-> [!note] DAB heatsink mounting area
-> The DAB topology uses 24 discrete MOSFETs (12 primary + 12 secondary) compared to the LLC's 15 devices (6 primary + 9 secondary diodes). The DC-DC heatsink zone requires more mounting area for the 12 primary-side MOSFETs. The 12 secondary-side MOSFETs are on the PCB top side and do not mount directly to the main heatsink — they are cooled via thermal vias and/or a top-side heatsink bar. The PFC side is simplified: the MSCSM120VR1M16CTPAG module has an integrated baseplate (~40 x 60 mm) that bolts directly to the heatsink with 4 mounting holes, replacing 18 discrete PFC MOSFETs.
+At Ths ~ 92 C and 55 C ambient, the heatsink temperature is within limits. The combined Rth_sa of 0.035 C/W is achievable with a standard 400 mm extruded aluminum profile at forced-air flow rates of 25-35 CFM through the rear exhaust fans.
 
-### 4.2 Heatsink Configuration — Dual Separate Heatsinks (selected)
+**At nominal ambient (45 C):**
 
-The dual-heatsink design is selected as the baseline to support the independent cross-flow cooling architecture:
+```
+T_heatsink = 45 + (1054 x 0.035) = 45 + 36.9 = 81.9 C
+```
 
-- Two extrusions (PFC: 150 mm, DAB: 280 mm) separated by an air baffle
-- Each board has its own thermally independent heatsink and dedicated fan group
-- **Advantages:**
-  - Eliminates series-flow pre-heating (+5.3 deg C penalty removed)
-  - Independent thermal management per zone
-  - Easier single-board replacement
-  - Lower worst-case DAB Tj (107 deg C vs 113 deg C with series flow)
-- **Disadvantage:** No thermal cross-coupling benefit between zones; ~$5 added cost for air baffle
-
-> [!note] Why dual heatsinks over single
-> The former single-heatsink design (Option A) provided ~5 deg C thermal spreading benefit but imposed a +5.3 deg C pre-heating penalty on the downstream DAB stage. The dual-heatsink cross-flow design provides a net 6 deg C improvement at the DAB MOSFET junction, which is the system's thermal bottleneck.
+This provides comfortable margin for all components.
 
 ### 4.3 Thermal Interface Material (TIM)
 
@@ -285,7 +278,7 @@ The dual-heatsink design is selected as the baseline to support the independent 
 | Operating temperature | -40 C to +200 C |
 | Dielectric breakdown | 10 kV/mm (2.5 kV at 0.25 mm) |
 
-Alternative: Shin-Etsu MicroSi TC-30AG thermal grease (4.3 W/m-K) for lower Rth_cs but requires careful dispensing control during assembly.
+Alternative: Shin-Etsu MicroSi TC-30AG thermal grease (4.3 W/m-K) for lower Rth_cs but requires careful dispensing control during assembly. Preferred for the PFC module baseplate interface.
 
 ### 4.4 Thermal Resistance Budget
 
@@ -295,16 +288,16 @@ Alternative: Shin-Etsu MicroSi TC-30AG thermal grease (4.3 W/m-K) for lower Rth_
 |--------------|--------|-------------|-------|
 | Junction to case | Rth_jc | 0.53 | MSC080SMA120B datasheet maximum |
 | Case to heatsink | Rth_cs | 0.12 | GP3000S, 0.25 mm, 1.3 cm2 contact |
-| Heatsink to ambient | Rth_sa | 0.35 | Forced air 2.5 m/s, per device footprint |
+| Heatsink to ambient | Rth_sa | 0.35 | Forced air, per device footprint |
 | **Junction to ambient** | **Rth_ja** | **1.00** | **Total** |
 
-**AC-DC stage — PFC module (MSCSM120VR1M16CTPAG):**
+**PFC stage — PFC module (MSCSM120VR1M16CTPAG):**
 
 | Thermal Path | Symbol | Value (C/W) | Notes |
 |--------------|--------|-------------|-------|
 | Junction to case | Rth_jc | 0.35 | Module datasheet (per switch position) |
 | Case to heatsink | Rth_cs | 0.08 | Module baseplate, direct bolt, thermal grease |
-| Heatsink to ambient | Rth_sa | 0.25 | Forced air 2.5 m/s, larger module footprint |
+| Heatsink to ambient | Rth_sa | 0.25 | Forced air, larger module footprint |
 | **Junction to ambient** | **Rth_ja** | **0.68** | **Total** |
 
 > [!note] PFC module thermal advantage
@@ -329,6 +322,7 @@ This provides 80 C margin to the 175 C SiC junction limit, or 55 C margin to the
 - Torque (MOSFETs): 0.4-0.5 N-m
 - Torque (PFC module): 0.8-1.0 N-m
 - Additional PCB support: 4x M3 standoffs at board corners, 8 mm height, brass (nickel-plated), tapped into heatsink
+- Heatsink to enclosure baseplate: 4-6x M4 x 10 flat-head screws from below, 1.2 N-m
 
 > [!warning] Torque control is critical
 > Under-torquing increases Rth_cs and risks thermal runaway. Over-torquing can crack the ceramic substrate in insulated packages or deform the PCB. Use a calibrated torque screwdriver during assembly.
@@ -339,129 +333,134 @@ This provides 80 C margin to the 175 C SiC junction limit, or 55 C margin to the
 
 ### 5.1 Fan Configuration
 
-The design uses 6 fans in two groups, providing independent per-zone cooling:
+The design uses 2-3 rear exhaust fans for front-to-rear airflow through the single heatsink:
 
-| Group | Qty | Size | Location | Role | Zone |
-|-------|-----|------|----------|------|------|
-| Sidewall fans | 4 | 80 x 80 x 25 mm, 12 V PWM | Left wall (2 push), Right wall (2 pull) | Cross-flow through enclosure (300 mm path) | 2 PFC + 2 DAB |
-| Fin-channel fans | 2 | 40 x 40 x 20 mm or 60 x 60 x 25 mm, 12 V PWM | Intake end of each heatsink extrusion | Force air through fin channels (455 mm path) | 1 PFC + 1 DAB |
-| **Total** | **6** | | | | |
+| Group | Qty | Size | Location | Role |
+|-------|-----|------|----------|------|
+| Rear exhaust fans | 2-3 | 80 x 80 x 25 mm or 92 x 92 x 25 mm, 12 V PWM | Rear panel cutouts | Pull air front-to-rear through heatsink fins |
+| **Total** | **2-3** | | | |
 
-| Parameter | Sidewall Fans | Fin-Channel Fans |
-|-----------|--------------|-----------------|
-| Voltage | 12 VDC | 12 VDC |
-| Speed control | PWM, 25 kHz, duty range 20-100% | PWM, 25 kHz, duty range 20-100% |
-| Tachometer output | Open-drain pulse, 2 pulses/revolution | Open-drain pulse, 2 pulses/revolution |
-| Bearing type | Dual ball bearing (>=70,000 hours at 60 C) | Ball bearing (>=50,000 hours at 60 C) |
-| Current per fan | ~0.6 A | ~0.3 A |
+| Parameter | Rear Exhaust Fans |
+|-----------|------------------|
+| Voltage | 12 VDC |
+| Speed control | PWM, 25 kHz, duty range 20-100% |
+| Tachometer output | Open-drain pulse, 2 pulses/revolution |
+| Bearing type | Dual ball bearing (>=70,000 hours at 60 C) |
+| Current per fan | ~0.5-0.7 A |
+| Total fan power | ~20 W |
+
+> [!note] Simplified fan architecture
+> The former 6-fan dual-zone cross-flow design (4x sidewall + 2x fin-channel) is replaced by 2-3 rear exhaust fans. This eliminates sidewall fan cutouts, fin-channel fan brackets, per-zone PWM control, and 6 sets of fan wiring. A single thermal zone with one NTC sensor on the heatsink drives a single fan curve. The front-to-rear airflow path is naturally formed by the front panel intake vents, the vertical AC-Entry air baffle, the heatsink fin channels, and the rear exhaust fans.
 
 ### 5.2 Fan Candidates
 
-**80 mm sidewall fans:**
+**80 mm rear exhaust fans:**
 
 | Model | Size | Max CFM | Max Pressure | Noise (max) | Current | MTBF |
 |-------|------|---------|-------------|-------------|---------|------|
 | Sanyo Denki 9GA0812P4G01 | 80x25 mm | 67.9 CFM | 11.2 mm H2O | 52 dBA | 0.58 A | 70k hr |
 | Delta FFB0812EH | 80x25 mm | 57.2 CFM | 9.1 mm H2O | 50 dBA | 0.51 A | 70k hr |
-| Sunon MF80252V1-1000U-A99 | 80x25 mm | 62.0 CFM | 8.5 mm H2O | 45 dBA | 0.42 A | 70k hr |
 | NMB 3115RL-04W-B86 | 80x25 mm | 55.0 CFM | 7.8 mm H2O | 43 dBA | 0.65 A | 100k hr |
 
-**40-60 mm fin-channel fans:**
+**92 mm rear exhaust fans (if space permits):**
 
 | Model | Size | Max CFM | Max Pressure | Noise (max) | Current | MTBF |
 |-------|------|---------|-------------|-------------|---------|------|
-| Delta AFB0412HHB | 40x15 mm | 10.3 CFM | 6.1 mm H2O | 30 dBA | 0.15 A | 50k hr |
-| Sunon MF40201V1-1000U-A99 | 40x20 mm | 12.5 CFM | 7.5 mm H2O | 33 dBA | 0.20 A | 50k hr |
-| Delta AFB0612EH | 60x25 mm | 23.5 CFM | 10.5 mm H2O | 42 dBA | 0.30 A | 70k hr |
-| Sunon MF60251V1-1000U-A99 | 60x25 mm | 21.7 CFM | 8.2 mm H2O | 38 dBA | 0.25 A | 50k hr |
+| Sanyo Denki 9GA0912P4G01 | 92x25 mm | 86.0 CFM | 10.5 mm H2O | 50 dBA | 0.70 A | 70k hr |
+| Delta AFB0912HH | 92x25 mm | 80.0 CFM | 8.8 mm H2O | 48 dBA | 0.55 A | 70k hr |
 
 > [!tip] Fan selection
-> **Sidewall:** Sanyo Denki 9GA0812P4G01 is the baseline — high static pressure (11.2 mm H2O) provides margin. **Fin-channel:** 60 mm preferred if space permits (23 CFM vs 12 CFM); fall back to 40 mm if heatsink extrusion cross-section is too small. Final selection depends on heatsink fin channel geometry.
+> **Baseline:** 3x 80 mm rear exhaust fans (Sanyo Denki 9GA0812P4G01). Three fans provide N+1 redundancy — the system can derate gracefully on loss of one fan. **Alternative:** 2x 92 mm fans provide equivalent airflow with lower noise but no redundancy without derating. Final selection depends on rear panel space allocation and noise budget.
 
 ### 5.3 Noise Budget
 
 | Condition | Fan Duty | Fans Active | Noise |
 |-----------|----------|-------------|-------|
 | Standby | Off | 0 | 0 dBA |
-| Light load (< 15 kW, T_amb <= 35 C) | 30% | 6 | < 35 dBA |
-| Half load (15 kW, T_amb <= 45 C) | 50% | 6 | < 45 dBA |
-| Full load (30 kW, T_amb <= 45 C) | 70% | 6 | < 52 dBA |
-| Full load, high ambient (30 kW, T_amb = 55 C) | 100% | 6 | ~59 dBA |
-| Emergency derating | 100% | 6 | ~59 dBA |
+| Light load (< 15 kW, T_amb <= 35 C) | 30% | 2-3 | < 35 dBA |
+| Half load (15 kW, T_amb <= 45 C) | 50% | 2-3 | < 42 dBA |
+| Full load (30 kW, T_amb <= 45 C) | 70% | 2-3 | < 48 dBA |
+| Full load, high ambient (30 kW, T_amb = 55 C) | 100% | 2-3 | ~55 dBA |
+| Emergency derating | 100% | 2-3 | ~55 dBA |
 
-Combined noise at 100%: 4 x 52 dBA + 2 x 42 dBA = ~59 dBA (within 65 dBA spec, 6 dBA margin).
+Combined noise at 100% (3x 80 mm fans): 3 x 52 dBA = ~57 dBA (well within 65 dBA spec, ~8 dBA margin).
 
 ### 5.4 Fan Speed Control Algorithm
 
-The controller board (dsPIC33CH512MP506) reads heatsink temperature via NTC thermistors (one per zone, bonded to heatsink base) and applies per-zone piecewise-linear fan curves:
+The controller board (dsPIC33CH512MP506) reads heatsink temperature via a single NTC thermistor (bonded to heatsink base near the DAB zone hotspot) and applies a piecewise-linear fan curve:
 
-**PFC Zone (2 sidewall + 1 fin-channel fan):**
+**Single-zone fan curve (all rear exhaust fans):**
 ```
-PFC Heatsink Temp (C)   PFC Fan PWM Duty (%)
----------------------   --------------------
-      <= 40                    20  (minimum)
-       50                      40
-       60                      60
-       70                      80
-      >= 75                   100
-      >= 90              FAULT -> OTP shutdown
-```
-
-**DAB Zone (2 sidewall + 1 fin-channel fan):**
-```
-DAB Heatsink Temp (C)   DAB Fan PWM Duty (%)
----------------------   --------------------
-      <= 40                    20  (minimum)
-       50                      40
-       60                      60
-       70                      80
-      >= 75                   100
-      >= 90              FAULT -> OTP shutdown
+Heatsink Temp (C)      Fan PWM Duty (%)
+-----------------      ----------------
+      <= 40                  20  (minimum)
+       50                    40
+       60                    60
+       70                    80
+      >= 75                 100
+      >= 90            FAULT -> OTP shutdown
 ```
 
-Fan tachometer feedback is monitored continuously on all 6 fans. Fan-fail detection:
-- **Single sidewall fan loss in a zone:** increase remaining fans to 100%, derate to 80% power
-- **Single fin-channel fan loss:** derate to 90% power (cross-flow fans provide adequate cooling alone)
-- **2+ fans lost in same zone:** derate to 50% power
-- **All fans in a zone lost:** immediate OTP shutdown
+Fan tachometer feedback is monitored continuously on all fans. Fan-fail detection:
+- **Single fan loss (3-fan config):** increase remaining fans to 100%, derate to 80% power
+- **Single fan loss (2-fan config):** increase remaining fan to 100%, derate to 50% power
+- **All fans lost:** immediate OTP shutdown
 
 ### 5.5 Fan Mounting
 
-**Sidewall fans (4 x 80 mm):**
-- Mounted in cutouts on left and right enclosure sidewall panels
+**Rear exhaust fans (2-3 x 80 mm or 92 mm):**
+- Mounted in cutouts on the rear enclosure panel
 - 4x M4 screws per fan with silicone rubber grommets at each mounting point
 - Grommets decouple fan vibration from the enclosure, reducing structure-borne noise by ~5 dBA
-- Left-wall fans face inward (push), right-wall fans face inward (pull)
+- Finger guards on the exhaust side (external)
+- All fans face inward (pull configuration — exhaust air rearward)
 
-**Fin-channel fans (2 x 40-60 mm):**
-- Mounted in L-brackets at the intake end of each heatsink extrusion
-- L-bracket: 1.2 mm aluminum, screwed to heatsink end face with 2x M3 screws
-- Fan outlet aligned with heatsink fin channels for direct longitudinal airflow
-
-Wire routing: fan power cables routed along the enclosure side wall to the Aux PSU board. PWM and tachometer signal cables routed to Controller board via F7 harness.
+Wire routing: fan power cables routed along the enclosure floor from the Aux PSU board to the rear panel. PWM and tachometer signal cables routed to Controller board via F7 harness.
 
 ### 5.6 Dust Filter and Intake Screens
 
-**Left sidewall intake (primary):**
-- Location: behind left-wall push fans
+**Front panel intake (primary):**
+- Location: front panel ventilation slots surrounding AC-Entry board area
 - Media: polyester mesh, 45 PPI (pores per inch), ~80% open area
-- Frame: snap-in plastic frame over fan cutout, tool-free removal for cleaning
+- Frame: snap-in plastic frame behind front panel vents, tool-free removal for cleaning
 - Replacement interval: every 6 months (or as indicated by pressure differential)
 - Pressure drop (clean): < 0.5 mm H2O
 - Pressure drop (dirty, replacement threshold): 2.0 mm H2O
 
-**Fin-channel fan intakes:**
-- Mesh screens (stainless steel, 20 mesh) over fin-channel fan brackets
-- Protects against debris entering heatsink fin channels
+**Top panel ventilation slots:**
+- Mesh screens (stainless steel, 20 mesh) behind top panel slots
+- Secondary intake path for service access and passive ventilation when fans are off
 - Pressure drop: < 0.3 mm H2O
 
 ---
 
 ## 6. Bus Bar Design
 
-### 6.1 P2 DC Bus Bar (AC-DC -> DC-DC)
+### 6.1 P1b AC Bus Bar (AC-Entry -> PFC)
 
-The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between the AC-Entry board output capacitors (Zone C) and the DC-DC board primary input.
+The P1b bus bar carries the 3-phase filtered AC current (up to 60 A per phase) from the vertical AC-Entry board to the heatsink-mounted PFC board. This interconnect returns with the 5-board architecture (it was eliminated in the former 4-board AC-Entry merger).
+
+| Parameter | Specification |
+|-----------|---------------|
+| Type | Rigid copper bus bar, 3-phase (L1/L2/L3) |
+| Material | Electrolytic copper, C11000, tin-plated (3-5 um) |
+| Conductor thickness | 2.0 mm per phase |
+| Conductor width | 10 mm per phase (~30 mm total for 3 phases) |
+| Insulation | Kapton HN polyimide film, 0.2 mm between phases (rated 7 kV/mm) |
+| Length | ~80-120 mm (vertical AC-Entry edge to PFC board input) |
+| DC resistance | < 0.10 mR per phase |
+| Inductance | ~5-8 nH (rigid bus bar, short path) |
+| Current rating | 60 A continuous per phase (< 20 C rise) |
+| Voltage rating | 530 VAC (working), 2500 VAC (hipot test) |
+| Mounting | M4 hex-flange bolts, 2 per end (6 total for 3 phases) |
+| Torque | 1.0-1.2 N-m |
+
+> [!note] P1b inductance improvement
+> The P1b bus bar at ~80-120 mm is significantly shorter than the original P1b harness (~200 mm in the early 5-board design) and benefits from rigid bus bar construction rather than flexible cable. At ~5-8 nH, the parasitic inductance is well within acceptable limits for the 66 kHz Vienna rectifier switching frequency.
+
+### 6.2 P2 DC Bus Bar (PFC -> DC-DC)
+
+The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between the PFC board output capacitors (Zone C) and the DC-DC board primary input. Both boards are heatsink-mounted and adjacent, allowing a very short interconnect.
 
 | Parameter | Specification |
 |-----------|---------------|
@@ -471,9 +470,9 @@ The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between
 | Conductor width | 25 mm |
 | Insulation | Kapton HN polyimide film, 0.2 mm (rated 7 kV/mm) |
 | Total stack height | 2.0 + 0.2 + 2.0 = 4.2 mm |
-| Length | 65 mm (center-to-center, board gap) |
-| DC resistance | < 0.15 mR |
-| Inductance | <= 3 nH (laminated pair, < 5 nH target) |
+| Length | ~50 mm (center-to-center, board gap — both on heatsink) |
+| DC resistance | < 0.10 mR |
+| Inductance | <= 2 nH (laminated pair, very short path) |
 | Current rating | 40 A continuous (< 20 C rise in still air) |
 | Voltage rating | 1000 VDC (working), 2500 VDC (hipot test) |
 | Mounting | M4 hex-flange bolts, 2 per end |
@@ -483,19 +482,21 @@ The P2 bus bar carries the full DC bus current (~35 A at 30 kW, 920 VDC) between
 CROSS-SECTION (P2 BUS BAR):
 
     +------------------------+
-    |  DC_BUS+ (Cu, 2 mm)   |  <- bolts to AC-Entry board pad
+    |  DC_BUS+ (Cu, 2 mm)   |  <- bolts to PFC board DC bus pad
     +========================+
     |  Kapton (0.2 mm)       |  <- dielectric insulation
     +========================+
-    |  DC_BUS- (Cu, 2 mm)   |  <- bolts to AC-Entry board pad
+    |  DC_BUS- (Cu, 2 mm)   |  <- bolts to PFC board DC bus pad
     +------------------------+
     <-------- 25 mm -------->
 ```
 
-> [!warning] Laminated bus bar parasitic inductance
-> The low inductance of the laminated bus bar is critical to limiting voltage overshoot during MOSFET switching on the DC-DC primary side. If the bus bar inductance exceeds 5 nH, the voltage spike at turn-off (with 35 A, 50 ns di/dt) reaches V_spike = L x di/dt = 5 nH x 700 A/us = 3.5 V — manageable, but larger inductance values compound with PCB trace inductance and can cause ringing above the 1200 V device rating.
+> [!tip] Short P2 bus bar advantage
+> With both PFC and DC-DC boards mounted on the same heatsink side by side, the P2 bus bar is only ~50 mm long (down from ~65 mm in the former layout). This reduces parasitic inductance to ~2 nH, well below the 5 nH target, minimizing voltage overshoot during MOSFET switching on the DC-DC primary side.
 
-### 6.2 Output Bus Bar (DC-DC -> Rear Panel)
+### 6.3 Output Bus Bar (PFC Board -> Rear Panel)
+
+The output bus bar carries the DC output current from the PFC board contactor (Zone D, EV200 contactor) to the rear panel DC output studs.
 
 | Parameter | Specification |
 |-----------|---------------|
@@ -503,8 +504,8 @@ CROSS-SECTION (P2 BUS BAR):
 | Material | Copper, C11000, tin-plated |
 | Thickness | 3.0 mm |
 | Width | 30 mm |
-| Length | ~100 mm (DC-DC board edge to rear panel studs) |
-| DC resistance | < 0.10 mR |
+| Length | ~150 mm (PFC board Zone D to rear panel studs) |
+| DC resistance | < 0.15 mR |
 | Current density | < 3.3 A/mm2 (< 25 C rise) |
 | Insulation | Kapton sleeve or heat-shrink, rated 1000 VDC |
 | Mounting (board side) | M5 bolts to PCB bus bar pads, 1.5 N-m |
@@ -512,16 +513,15 @@ CROSS-SECTION (P2 BUS BAR):
 
 Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC output ground reference to the enclosure PE stud.
 
-### 6.3 AC Input Interconnect
+### 6.4 AC Input Interconnect
 
 | Parameter | Specification |
 |-----------|---------------|
-| Type | Individual wires or flat bus bars, 3 phases + neutral + PE |
-| Wire gauge (if wired) | 10 AWG (5.26 mm2) minimum per phase, silicone insulated, rated 600 V |
-| Bus bar option | 1.5 mm copper, 15 mm wide per phase, insulated |
-| Length | ~200 mm (front panel connector to AC-Entry board edge) |
-| Termination (panel side) | Ring terminals or direct bolted to input connector studs |
-| Termination (board side) | Soldered or bolted to PCB input pads |
+| Type | Direct PCB-to-connector via vertical AC-Entry board mounting |
+| Notes | AC-Entry board Zone P (power entry) sits directly behind the front panel AC input connector. Wire length is minimized to ~30-50 mm between the panel connector and the board edge. Connections route through the DIN-rail MCB on the AC-Entry board before reaching Zone A (EMI filter). |
+
+> [!note] Simplified AC input path
+> The vertical mounting of the AC-Entry board behind the front panel greatly shortens the AC input wiring. The former ~200 mm cable run from the front panel connector to the horizontal AC-Entry board is replaced by a ~30-50 mm direct connection, reducing wiring losses and simplifying assembly.
 
 ---
 
@@ -542,28 +542,34 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 | ID | Connector | Mating Pair | Rating | From -> To |
 |----|-----------|-------------|--------|-----------|
-| P2 | Bus bar (bolted) | M4 bolted pads | 920 VDC, 40 A | AC-Entry -> DC-DC |
-| P4 | Molex Micro-Fit 3.0, 8-pin (43025-0800) | 43020-0801 | 18 VDC, 0.5 A/pin | Aux PSU -> AC-Entry & DC-DC gate drives |
+| P1b | Bus bar (bolted) | M4 bolted pads | 530 VAC, 60 A/phase | AC-Entry -> PFC |
+| P2 | Bus bar (bolted) | M4 bolted pads | 920 VDC, 40 A | PFC -> DC-DC |
+| P4 | Molex Micro-Fit 3.0, 8-pin (43025-0800) | 43020-0801 | 18 VDC, 0.5 A/pin | Aux PSU -> PFC & DC-DC gate drives |
 | P5 | Molex Micro-Fit 3.0, 4-pin (43025-0400) | 43020-0401 | 5 VDC, 1 A/pin | Aux PSU -> Controller board |
-| S1 | Molex Pico-Lock 12-pin (504050-1200) | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-Entry (PFC PWM, ADC, fault) |
+| S1 | Molex Pico-Lock 12-pin (504050-1200) or board-to-board connector | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-Entry (PFC PWM, ADC, fault) — short flex cable or direct B2B |
 | S2 | Molex Pico-Lock 16-pin (504050-1600) | 504051-1601 | 3.3 V signal, 50 mA | Controller -> DC-DC (DAB PWM, ADC, fault) |
-| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 1 power (PFC push) |
-| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 2 power (PFC pull) |
-| F3 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 3 power (DAB push) |
-| F4 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 4 power (DAB pull) |
-| F5 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.3 A | Aux PSU -> Fin-channel fan 1 power (PFC) |
-| F6 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.3 A | Aux PSU -> Fin-channel fan 2 power (DAB) |
-| F7 | JST PH 10-pin (B10B-PH-K-S) | PHR-10 | 5 V signal | Controller -> 6-fan tach (6 inputs) + PWM (2 zone outputs) |
-| T1 | JST PH 2-pin | PHR-2 | NTC signal | PFC heatsink NTC -> Controller ADC |
-| T2 | JST PH 2-pin | PHR-2 | NTC signal | DAB heatsink NTC -> Controller ADC |
+| S4 | Molex Pico-Lock 6-pin (504050-0600) | 504051-0601 | 3.3 V signal, 50 mA | Controller -> PFC (relay drives only) |
+| S5 | Molex Pico-Lock 8-pin (504050-0800) | 504051-0801 | 3.3 V signal, 50 mA | Controller -> AC-Entry (MCB status, AC sense) |
+| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 1 power |
+| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 2 power |
+| F3 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 3 power (optional, 3-fan config) |
+| F7 | JST PH 6-pin (B6B-PH-K-S) or 8-pin | PHR-6/8 | 5 V signal | Controller -> fan tach (2-3 inputs) + PWM (1 output) |
+| T1 | JST PH 2-pin | PHR-2 | NTC signal | Heatsink NTC -> Controller ADC |
 
-> [!note] S2 connector expanded for DAB
-> The S2 harness was upgraded from 10-pin to 16-pin to accommodate the additional PWM signals required by the DAB topology. The DAB primary and secondary H-bridges each require 4 gate drive signals (8 total for the DC-DC stage), compared to 4 for the LLC half-bridge + resonant stage. The extra pins also carry the secondary-side current sense and desaturation fault signals from the active secondary MOSFETs. The dsPIC33CH512MP506 provides sufficient high-resolution PWM outputs from its secondary core to drive all 8 DAB gate signals.
+> [!note] Connector changes from 4-board design
+> Key changes in the 5-board connector set:
+> - **P1b added** — 3-phase AC bus bar between vertical AC-Entry and heatsink-mounted PFC board
+> - **S4 reduced** — relay drives only (contactor control moved to PFC board); reduced from Micro-Fit to 6-pin Pico-Lock
+> - **S5 added** — new harness for MCB status and AC sensing between Controller and AC-Entry
+> - **S1 simplified** — Controller piggybacks on AC-Entry, so S1 can be a short flex cable or direct board-to-board connector
+> - **F1-F3 reduced** — 2-3 rear fans replace 4 sidewall + 2 fin-channel fans (F4-F6 eliminated)
+> - **F7 reduced** — 6-pin or 8-pin (2-3 tach + 1 PWM) replaces 10-pin (6 tach + 2 zone PWM)
+> - **T1 only** — single NTC (single thermal zone) replaces T1+T2 (dual-zone)
 
 ### 7.3 Connector Placement Rules
 
-- High-voltage connectors (P2, J1, J2, J3): minimum 10 mm creepage to enclosure and to any signal connector
-- Signal harnesses (S1, S2, F3, T1, T2): routed in a dedicated channel along the enclosure side wall, separated >= 15 mm from any power conductor
+- High-voltage connectors (P1b, P2, J1, J2, J3): minimum 10 mm creepage to enclosure and to any signal connector
+- Signal harnesses (S1, S2, S4, S5, F7, T1): routed in a dedicated channel along the enclosure side wall, separated >= 15 mm from any power conductor
 - Power harnesses (P4, P5): routed between Aux PSU and power boards, twisted pair where possible to reduce EMI
 - All connectors must be keyed or polarized to prevent mis-mating
 - Locking/latching connectors required for all harnesses subject to vibration (Micro-Fit 3.0 and Pico-Lock both have latches)
@@ -574,18 +580,22 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 ### 8.1 Mounting Summary
 
-| Board | Mount Surface | Standoff Height | Standoff Type | Fastener | Count |
-|-------|--------------|-----------------|---------------|----------|-------|
-| AC-Entry | Heatsink | 0 mm (direct via module screws) + 8 mm corner standoffs | Brass, M3/M4, nickel-plated | M4 x 10 module screws + M3 x 6 corner | 4 module mounting + 6 corner (300 mm board) |
-| DC-DC | Heatsink | 0 mm (direct via MOSFET screws) + 8 mm corner standoffs | Brass, M3, nickel-plated | M3 x 8 pan-head + Belleville | 12 primary MOSFET + 4 corner |
-| Controller | Enclosure floor | 8 mm | Nylon, M3 (isolated from chassis ground) | M3 x 6 nylon screw | 4 corner |
-| Aux PSU | Enclosure floor | 6 mm | Brass, M3, nickel-plated | M3 x 6 pan-head | 4 corner |
+| Board | Mount Surface | Mount Method | Standoff Type | Fastener | Count |
+|-------|--------------|-------------|---------------|----------|-------|
+| AC-Entry | Vertical, front panel | L-brackets top and bottom, edge-card guides | Aluminum L-bracket, 2 mm | M3 x 6 pan-head to front panel frame | 4 brackets (2 top, 2 bottom) |
+| Controller | AC-Entry back face | Nylon standoffs, piggyback | Nylon, M3 x 12, female-female | M3 nylon screw | 4 corner |
+| PFC | Heatsink (PFC zone) | Module screws + corner standoffs | Brass, M3/M4, nickel-plated | M4 x 10 module + M3 x 6 corner | 4 module + 4 corner |
+| DC-DC | Heatsink (DAB zone) | MOSFET screws + corner standoffs | Brass, M3, nickel-plated | M3 x 8 pan-head + Belleville | 12 primary MOSFET + 4 corner |
+| Aux PSU | Heatsink (side area) | Corner standoffs | Brass, M3, nickel-plated | M3 x 6 pan-head | 4 corner |
 
-> [!note] AC-Entry module mounting
-> The MSCSM120VR1M16CTPAG PFC module has an integrated baseplate with 4 factory-provided M4 mounting holes. This simplifies the AC-Entry board mounting in Zone B: instead of 18 individual MOSFET screws, the module bolts down with 4 screws through the PCB into the heatsink. The module's baseplate provides uniform thermal contact without individual TIM pad placement for each device. The AC-Entry board (300×180 mm) requires 6 corner standoffs instead of 4 due to its larger footprint.
+> [!note] AC-Entry vertical mounting
+> The AC-Entry board (~280x130 mm) mounts vertically behind the front panel using aluminum L-brackets at the top and bottom edges. The brackets bolt to the front panel frame structure, providing rigid support. Edge-card guides along the left and right sides prevent lateral movement. The board mass is < 200 g (excluding MCB), so the mounting loads are modest. The DIN-rail MCB (~250 g) mounts on a DIN rail segment that is bolted directly to the front panel frame (not the PCB), transferring the MCB's mass to the enclosure structure rather than the board.
+
+> [!note] Controller piggyback mounting
+> The Controller board (120x100 mm) mounts on the back face of the vertical AC-Entry board via 4x M3 nylon standoffs (12 mm length). The nylon standoffs provide electrical isolation between the digital ground plane and the AC-Entry board, while the low thermal conductivity of nylon prevents heat conduction from the AC-Entry board (Zone P/A dissipation < 5 W). The Controller faces into the cool intake plenum, receiving ambient-temperature airflow.
 
 > [!note] DC-DC board high MOSFET count
-> The DAB topology uses 24 discrete MOSFETs (12 primary + 12 secondary). Only the 12 primary-side MOSFETs (bottom side) mount directly to the heatsink via M3 screws. The 12 secondary-side MOSFETs are on the top side of the PCB and are cooled via thermal vias and an optional top-side heatsink bar. For designs where individual MOSFET screw mounting of 12 devices is impractical, consider daughter card sub-assemblies for each H-bridge leg (3 MOSFETs per daughter card, 4 daughter cards total on the primary side).
+> The DAB topology uses 24 discrete MOSFETs (12 primary + 12 secondary). Only the 12 primary-side MOSFETs (bottom side) mount directly to the heatsink via M3 screws. The 12 secondary-side MOSFETs are on the top side of the PCB and are cooled via thermal vias and an optional top-side heatsink bar. For designs where individual MOSFET screw mounting of 12 devices is impractical, consider daughter card sub-assemblies for each H-bridge leg.
 
 > [!note] Controller board isolation
 > The Controller board uses nylon standoffs to prevent ground loops between the digital ground plane and the chassis/power ground. A single-point chassis connection is made via a dedicated grounding pad on the Controller PCB, bonded to the enclosure with a short braid.
@@ -600,17 +610,26 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 | Length | 6 mm (Aux PSU) or 8 mm (power boards) |
 | Material | CDA 360 brass, nickel-plated |
 | Hex width | 5.5 mm across flats |
-| Mounting to heatsink/chassis | M3 x 5 mm flat-head screw from below |
+| Mounting to heatsink | M3 x 5 mm flat-head screw from below |
 
 **Nylon standoffs (Controller board):**
 
 | Dimension | Value |
 |-----------|-------|
 | Thread | M3 x 0.5, female-female |
-| Length | 8 mm |
+| Length | 12 mm (piggyback spacing from AC-Entry) |
 | Material | Nylon 6/6, UL94 V-2 rated |
 | Hex width | 5.5 mm across flats |
 | Temperature rating | -40 C to +85 C |
+
+**Aluminum L-brackets (AC-Entry vertical mount):**
+
+| Dimension | Value |
+|-----------|-------|
+| Material | Aluminum 6061-T6, 2 mm sheet |
+| Size | ~20 x 30 mm L-profile |
+| Mounting | M3 screws to front panel frame |
+| Quantity | 4 (2 top edge, 2 bottom edge) |
 
 ### 8.3 Vibration and Shock Requirements
 
@@ -629,6 +648,8 @@ Design features for vibration resistance:
 - Heavy components (inductors, transformers) have supplemental adhesive bonding (Dow Corning 3145 RTV) to PCB in addition to solder joints
 - Fan mounting uses silicone rubber grommets to decouple vibration
 - Wire harnesses have strain relief at both connector ends and tie-down points every 50 mm along the routing path
+- Vertical AC-Entry board secured with edge-card guides for lateral stability; natural frequency > 150 Hz
+- DIN-rail MCB bolted to front panel frame structure, not cantilevered from PCB
 
 ---
 
@@ -638,24 +659,24 @@ Design features for vibration resistance:
 
 | Parameter | Target | Limit |
 |-----------|--------|-------|
-| Max heatsink surface temp (at hottest MOSFET) | < 85 C at 55 C ambient, full load | 95 C absolute max |
+| Max heatsink surface temp (at hottest MOSFET) | < 92 C at 55 C ambient, full load | 95 C absolute max |
 | Max MOSFET junction temp | < 150 C | 175 C (device rating) |
 | Max transformer hotspot | < 130 C | 155 C (Class F insulation) |
 | Max DC bus capacitor temp | < 85 C | 105 C (rated life) |
 | Airflow velocity over fins | >= 2.0 m/s | 1.5 m/s minimum |
-| Total enclosure pressure drop | < 10 mm H2O | 12 mm H2O (fan stall margin) |
-| Air temperature rise (inlet to outlet) | < 25 C | 30 C |
+| Total enclosure pressure drop | < 8 mm H2O | 10 mm H2O (fan stall margin) |
+| Air temperature rise (inlet to outlet) | < 30 C | 35 C |
 
 ### 9.2 Thermal Derating Table
 
 | Ambient Temp (C) | Max Output Power (kW) | % of Rated | Fan Speed (%) | Heatsink Temp (C) | T_j Estimate (C) |
 |---|---|---|---|---|---|
-| <= 35 | 30.0 | 100% | 30-50 | <= 60 | <= 100 |
-| 40 | 30.0 | 100% | 50-60 | <= 70 | <= 110 |
-| 45 | 30.0 | 100% | 60-80 | <= 80 | <= 120 |
-| 50 | 25.0 | 83% | 80-90 | <= 82 | <= 130 |
-| 55 | 20.0 | 67% | 100 | <= 85 | <= 140 |
-| 60 | 15.0 | 50% | 100 | <= 85 | <= 140 |
+| <= 35 | 30.0 | 100% | 30-50 | <= 67 | <= 107 |
+| 40 | 30.0 | 100% | 50-60 | <= 72 | <= 112 |
+| 45 | 30.0 | 100% | 60-80 | <= 82 | <= 122 |
+| 50 | 25.0 | 83% | 80-90 | <= 85 | <= 130 |
+| 55 | 20.0 | 67% | 100 | <= 92 | <= 140 |
+| 60 | 15.0 | 50% | 100 | <= 92 | <= 140 |
 | 65 | 0 (shutdown) | 0% | 100 -> off | — | — |
 
 > [!tip] Derating is applied gradually
@@ -663,35 +684,24 @@ Design features for vibration resistance:
 
 ### 9.3 Airflow Resistance Estimate
 
-**Cross-flow path (sidewall fans, per zone):**
+**Front-to-rear path (intake to exhaust):**
 
 ```
 Component                  Pressure Drop (mm H2O)
 -----------------------    ----------------------
+Front panel intake vents          0.5
 Dust filter (clean)               0.5
-Left sidewall grille              0.3
-PCB obstructions                  0.5
-Heatsink fin cross-section        2.0
-Right sidewall grille             0.3
+Intake plenum (low velocity)      0.2
+Heatsink fin channels             3.5
+  (~400 mm long, 40 mm fins,
+   6 mm pitch, at 2.5 m/s)
+PCB component obstructions        0.5
+Rear panel exhaust grille         0.3
 ----------------------------------------------
-Cross-flow total                  3.6 mm H2O
+Front-to-rear total               5.5 mm H2O
 ```
 
-**Fin-channel path (per heatsink):**
-
-```
-Component                  Pressure Drop (mm H2O)
------------------------    ----------------------
-Intake mesh screen                0.3
-Heatsink fins (40 mm tall,        5.0
-  6 mm pitch, 455 mm long,
-  at 2.5 m/s)
-Exhaust grille                    0.5
-----------------------------------------------
-Fin-channel total                 5.8 mm H2O
-```
-
-At 3.6 mm H2O, each pair of 80 mm sidewall fans (push-pull) delivers ~50 CFM per zone. At 5.8 mm H2O, each fin-channel fan adds ~10-15 CFM. Combined airflow per zone: ~60-65 CFM, sufficient for the ~1.1 kW total dissipation budget.
+At 5.5 mm H2O system impedance, 3x 80 mm exhaust fans (Sanyo Denki 9GA0812P4G01, push-pull equivalent at ~9 mm H2O max static pressure) deliver approximately 35-45 CFM combined, sufficient for the 1054 W total dissipation. The front-to-rear path is simpler than the former cross-flow + fin-channel dual-path design, with lower total pressure drop (5.5 vs ~5.8 mm H2O per path).
 
 ---
 
@@ -701,7 +711,7 @@ At 3.6 mm H2O, each pair of 80 mm sidewall fans (push-pull) delivers ~50 CFM per
 
 | Frequency Range | Target SE | Method |
 |----------------|-----------|--------|
-| 150 kHz - 30 MHz (conducted) | N/A (handled by EMI filter) | — |
+| 150 kHz - 30 MHz (conducted) | N/A (handled by EMI filter on AC-Entry Zone A) | — |
 | 30 MHz - 200 MHz | >= 40 dB | Panel joint continuity, gaskets |
 | 200 MHz - 1 GHz | >= 30 dB | Slot control, waveguide vents |
 | > 1 GHz | >= 20 dB | Aperture size control |
@@ -714,6 +724,7 @@ At 3.6 mm H2O, each pair of 80 mm sidewall fans (push-pull) delivers ~50 CFM per
   - Direct metal-to-metal contact with chromate-coated mating surfaces (screw spacing <= 30 mm)
 - Maximum slot length at any panel joint: < 15 mm (lambda/4 at 5 GHz)
 - Screw spacing along panel joints: <= 30 mm for panels, <= 50 mm for non-critical covers
+- Solid left and right sidewall panels (no fan cutouts) provide excellent lateral shielding
 
 ### 10.3 Cable Entry EMC
 
@@ -727,20 +738,26 @@ At 3.6 mm H2O, each pair of 80 mm sidewall fans (push-pull) delivers ~50 CFM per
 
 ### 10.4 Ventilation EMC
 
-For IP20 ventilation slots to maintain shielding effectiveness:
+For front panel and top panel ventilation slots to maintain shielding effectiveness:
 
 - Slot geometry: 3 mm wide x 30 mm long (waveguide below cutoff above ~5 GHz)
 - Slots oriented perpendicular to longest enclosure dimension
 - For frequencies below 1 GHz: slot length must be < 75 mm (lambda/4 at 1 GHz); the 30 mm slots satisfy this
-- Optional: honeycomb EMI filter panels (cell size 3 mm, depth 10 mm) for applications requiring > 40 dB SE at high frequencies
+- Rear fan cutouts: honeycomb EMI filter panels (cell size 3 mm, depth 10 mm) behind fan guards for applications requiring > 40 dB SE at high frequencies
+- Optional: honeycomb EMI filter panels on front intake vents for high-EMC-requirement installations
 
-### 10.5 Internal Partitioning
+### 10.5 Internal Partitioning — Vertical AC-Entry as EMC Shield
 
-An optional internal EMC shield (0.5 mm aluminum sheet) can be installed between the power section (AC-DC and DC-DC boards) and the control section (Controller and Aux PSU boards):
+The vertical AC-Entry board provides natural EMC partitioning between the intake plenum (Controller board) and the power zone (PFC + DC-DC boards):
 
-- Shield is bonded to enclosure at >= 4 points
-- Pass-through holes for signal harnesses (S1, S2) use ferrite-lined grommets
-- Pass-through holes for power harnesses (P4, P5) use feedthrough capacitors or ferrite beads
+- **AC-Entry ground plane** acts as a shield plane spanning ~280x130 mm between the control and power sections
+- **Zone A (EMI filter)** on the AC-Entry board sits at the boundary, filtering conducted emissions before they reach the intake plenum
+- Signal harness pass-throughs (S1 flex cable from Controller to AC-Entry) have minimal exposure since the boards are physically adjacent (piggyback mounting)
+- S2 harness (Controller to DC-DC) routes along the enclosure sidewall with ferrite beads at both ends
+- Power harness pass-throughs (P4, P5 from Aux PSU) use ferrite beads at the Aux PSU board end
+
+> [!note] EMC improvement over former layout
+> The vertical AC-Entry board provides better EMC isolation than the former optional internal shield (0.5 mm aluminum sheet). The AC-Entry board's ground plane is a multi-layer copper pour (6-layer stackup, 3 oz outer layers) with lower impedance than a plain aluminum sheet, and the board's physical location naturally spans the full partition between control and power zones.
 
 ---
 
@@ -750,63 +767,101 @@ An optional internal EMC shield (0.5 mm aluminum sheet) can be installed between
 
 | Step | Action | Fastener/Tool | Torque |
 |------|--------|--------------|--------|
-| 1 | Install heatsink into enclosure baseplate | 6x M4 x 10 flat-head, from below | 1.2 N-m |
+| 1 | Install single heatsink into enclosure baseplate | 4-6x M4 x 10 flat-head, from below | 1.2 N-m |
 | 2 | Apply thermal grease to heatsink at PFC module location | Shin-Etsu TC-30AG, stencil-applied | — |
-| 3 | Apply TIM pads to heatsink at DAB primary MOSFET locations | Pre-cut GP3000S pads, peel-and-place | — |
-| 4 | Install AC-Entry board corner standoffs into heatsink | 6x M3 brass standoffs, threaded insert | Hand-tight |
-| 5 | Mount AC-Entry board onto heatsink | 4x M4 x 10 module mounting screws + Belleville washers; 6x M3 x 6 at corner standoffs | 0.9 N-m (module) / 0.3 N-m (corners) |
+| 3 | Install PFC board corner standoffs into heatsink | 4x M3 brass standoffs, threaded insert | Hand-tight |
+| 4 | Mount PFC board onto heatsink | 4x M4 x 10 module mounting screws + Belleville washers; 4x M3 x 6 at corner standoffs | 0.9 N-m (module) / 0.3 N-m (corners) |
+| 5 | Apply TIM pads to heatsink at DAB primary MOSFET locations | Pre-cut GP3000S pads, peel-and-place | — |
 | 6 | Install DC-DC board corner standoffs | 4x M3 brass standoffs | Hand-tight |
 | 7 | Mount DC-DC board onto heatsink | 12x M3 x 8 primary MOSFET screws + Belleville washers; 4x M3 x 6 at corner standoffs | 0.45 N-m |
-| 8 | Install P2 DC bus bar | 4x M4 hex-flange bolts (2 per board) | 1.0 N-m |
-| 9 | Install Aux PSU standoffs on enclosure floor | 4x M3 brass standoffs, 6 mm | Hand-tight |
-| 10 | Mount Aux PSU board | 4x M3 x 6 pan-head screws | 0.3 N-m |
-| 11 | Install Controller board standoffs | 4x M3 nylon standoffs, 8 mm | Hand-tight |
-| 12 | Mount Controller board | 4x M3 nylon screws | 0.2 N-m |
-| 13 | Connect S1 harness (Controller -> AC-DC) | Pico-Lock, click-to-lock | — |
-| 14 | Connect S2 harness (Controller -> DC-DC) | Pico-Lock 16-pin, click-to-lock | — |
-| 15 | Connect P4 harness (Aux PSU -> gate drives) | Micro-Fit 3.0, click-to-lock | — |
-| 16 | Connect P5 harness (Aux PSU -> Controller) | Micro-Fit 3.0, click-to-lock | — |
-| 17 | Install output bus bars (DC-DC -> rear panel) | 2x M5 bolts (board side), M8 nuts (panel side) | 1.5 N-m / 3.0 N-m |
-| 18 | Install air baffle between PFC and DAB heatsink zones | 2x M3 screws to sidewalls + silicone gasket strip | 0.3 N-m |
-| 19 | Install 4x sidewall fans (2 left push, 2 right pull) with dust filters | 16x M4 screws with rubber grommets per fan | 0.5 N-m |
-| 20 | Install 2x fin-channel fan L-brackets at heatsink ends | 2x M3 screws per bracket | 0.3 N-m |
-| 21 | Connect fan power harnesses (F1-F6) | JST PH 2-pin connectors | — |
-| 22 | Connect fan signal harness (F7) | JST PH 10-pin connector | — |
-| 23 | Connect NTC harnesses (T1, T2) | JST PH connectors | — |
-| 24 | Route AC input cables from front panel to AC-Entry board (Zone P) | Ring terminals, M6 stud nuts | 2.0 N-m |
-| 25 | Close top cover | 4x M3 captive screws | 0.3 N-m |
-| 26 | Final inspection: verify all panel screws torqued, harnesses seated, air baffle sealed, no loose hardware | — | — |
+| 8 | Install Aux PSU standoffs on heatsink edge area | 4x M3 brass standoffs, 6 mm | Hand-tight |
+| 9 | Mount Aux PSU board on heatsink | 4x M3 x 6 pan-head screws | 0.3 N-m |
+| 10 | Install P2 DC bus bar (PFC -> DC-DC) | 4x M4 hex-flange bolts (2 per board) | 1.0 N-m |
+| 11 | Install DIN rail segment on front panel frame | 2x M4 bolts to front panel structure | 1.0 N-m |
+| 12 | Snap D-curve 63 A MCB onto DIN rail | DIN-rail clip, click-to-lock | — |
+| 13 | Mount AC-Entry board vertically behind front panel | 4x aluminum L-brackets (2 top, 2 bottom), M3 x 6 screws; install edge-card guides | 0.3 N-m |
+| 14 | Connect AC input cables from front panel connector through MCB to AC-Entry board Zone P | Ring terminals, M6 stud nuts | 2.0 N-m |
+| 15 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs (12 mm) + M3 nylon screws | 0.2 N-m |
+| 16 | Connect S1 harness or flex cable (Controller -> AC-Entry) | Pico-Lock or board-to-board connector, click-to-lock | — |
+| 17 | Install P1b bus bar (AC-Entry -> PFC) | 6x M4 hex-flange bolts (2 per phase, 3 phases) | 1.0 N-m |
+| 18 | Connect S2 harness (Controller -> DC-DC) | Pico-Lock 16-pin, click-to-lock | — |
+| 19 | Connect S4 harness (Controller -> PFC relay drives) | Pico-Lock 6-pin, click-to-lock | — |
+| 20 | Connect S5 harness (Controller -> AC-Entry MCB status) | Pico-Lock 8-pin, click-to-lock | — |
+| 21 | Connect P4 harness (Aux PSU -> gate drives) | Micro-Fit 3.0, click-to-lock | — |
+| 22 | Connect P5 harness (Aux PSU -> Controller) | Micro-Fit 3.0, click-to-lock | — |
+| 23 | Install rear exhaust fans (2-3x 80 mm or 92 mm) | 4x M4 screws per fan with rubber grommets | 0.5 N-m |
+| 24 | Connect fan power harnesses (F1-F3) | JST PH 2-pin connectors | — |
+| 25 | Connect fan signal harness (F7) | JST PH 6-pin or 8-pin connector | — |
+| 26 | Connect NTC harness (T1) | JST PH connector | — |
+| 27 | Install output bus bars (PFC Zone D contactor -> rear panel DC studs) | 2x M5 bolts (board side), M8 nuts (panel side) | 1.5 N-m / 3.0 N-m |
+| 28 | Route and secure all harnesses with tie-down points | Cable ties, every 50 mm | — |
+| 29 | Close top cover | 6x M3 captive screws | 0.3 N-m |
+| 30 | Final inspection: verify all panel screws torqued, harnesses seated, no loose hardware | Visual + torque check | — |
 
 ### 11.2 Disassembly for Board Replacement
 
-To replace the AC-Entry board:
+**To replace the PFC board:**
 
-1. Remove top cover (4x captive screws)
-2. Disconnect signal harnesses S1 (Pico-Lock) and S4 (Micro-Fit 3.0)
-3. Disconnect power harness P4 (Micro-Fit 3.0 release tab)
-4. Remove P2 bus bar (4x M4 bolts — only the 2 bolts on the AC-Entry side)
-5. Disconnect P3a bus bar/studs (DC-DC output to contactor)
-6. Remove 4x module mounting screws and 6x corner standoff screws
-7. Disconnect AC input cables from P1a (M6 stud nuts)
-8. Lift board vertically off heatsink
+1. Remove top cover (6x captive screws)
+2. Disconnect S4 harness (Pico-Lock)
+3. Disconnect P4 gate drive harness (Micro-Fit 3.0 release tab)
+4. Remove P1b bus bar (6x M4 bolts — AC-Entry side)
+5. Remove P2 bus bar (4x M4 bolts — 2 bolts on PFC side)
+6. Disconnect output bus bar from Zone D contactor
+7. Remove 4x module mounting screws and 4x corner standoff screws
+8. Lift PFC board vertically off heatsink
 9. Clean and replace thermal grease / TIM pads on heatsink
 10. Install replacement board (reverse of above)
 
-Estimated field replacement time: < 15 minutes per board.
+**To replace the DC-DC board:**
+
+1. Remove top cover
+2. Disconnect S2 harness (Pico-Lock 16-pin)
+3. Remove P2 bus bar (2 bolts on DC-DC side)
+4. Remove 12x primary MOSFET screws and 4x corner standoff screws
+5. Lift DC-DC board vertically off heatsink
+6. Clean and replace TIM pads
+7. Install replacement board (reverse of above)
+
+**To replace the Controller board:**
+
+1. Remove top cover
+2. Disconnect S1 (flex cable / board-to-board), S2, S4, S5 harnesses
+3. Disconnect P5 harness (Micro-Fit 3.0)
+4. Disconnect F7 and T1 harnesses
+5. Remove 4x M3 nylon screws from AC-Entry back face standoffs
+6. Lift Controller board off standoffs
+7. Install replacement board (reverse of above)
+
+**To replace the AC-Entry board:**
+
+1. Remove top cover
+2. Remove Controller board first (see above)
+3. Disconnect S5 harness
+4. Remove P1b bus bar (6x M4 bolts)
+5. Disconnect AC input cables from MCB/Zone P (M6 stud nuts)
+6. Remove 4x L-bracket screws and edge-card guides
+7. Slide AC-Entry board out from front panel
+8. Install replacement board (reverse of above)
+
+Estimated field replacement time: < 15 minutes per board (Controller < 10 minutes).
 
 ---
 
 ## 12. Cross-References
 
-- [[07-PCB-Layout/00-Board Partitioning|00-Board Partitioning]] — Board dimensions, layer counts, connector pinout definitions, harness specifications
+- [[07-PCB-Layout/00-Board Partitioning|00-Board Partitioning]] — Board dimensions, layer counts, connector pinout definitions, harness specifications (updated for 5-board architecture)
 - [[04-Thermal Budget]] — Loss allocation per board, thermal derating curves, CFD simulation parameters
 - [[07-PCB-Layout/__init|07-PCB Layout]] — PCB-level thermal and mechanical constraints, keepout zones
-- [[07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal Layout]] — PFC module pad placement, heatsink mounting hole pattern, TIM application area, Zone P thermal budget
+- [[07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal Layout]] — AC-Entry-02 vertical board layout, Zone P/A thermal budget
+- [[07-PCB-Layout/PFC/04-Thermal Layout|PFC Thermal Layout]] — PFC module pad placement, heatsink mounting hole pattern, TIM application area
 - [[07-PCB-Layout/DC-DC/04-Thermal Layout|DC-DC Thermal Layout]] — DAB MOSFET thermal interface, primary/secondary heatsink mounting
 - [[09-Protection and Safety]] — Fan failure detection logic, OTP thresholds, fault response matrix
-- [[08-Power-On Sequence and Inrush Management]] — Startup sequence, pre-charge contactor mechanical placement
+- [[08-Power-On Sequence and Inrush Management]] — Startup sequence, MCB integration, pre-charge contactor mechanical placement
 - [[04-SiC Device Thermal Parameters]] — Package thermal resistance data (Rth_jc, Rth_jb) for MSC080SMA120B and MSCSM120VR1M16CTPAG
-- [[10-Mechanical Integration - Layout Options]] — Layout options analysis resolving the dimensional conflict between 4 PCBs, 2 heatsinks, and the enclosure; recommends tiered shelf-bracket arrangement (Option C, 455 × 300 × 106 mm)
+- [[10-Mechanical Integration - Layout Options]] — Layout options analysis; recommends Option A (3U rack, single heatsink, 5-board architecture)
+- [[Components/__init|Component Cost Summary]] — Per-module cost breakdown including single heatsink and 3U enclosure
+- [[Components/05-Thermal and Mechanical]] — Heatsink, fan, and enclosure component selection
 
 ---
 
@@ -816,6 +871,7 @@ Estimated field replacement time: < 15 minutes per board.
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (ST/LLC topology) |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to Microchip SiC + DAB topology: updated PFC to module-based MSCSM120VR1M16CTPAG mounting, DAB 24-MOSFET heatsink layout, S2 connector expanded to 16-pin, controller updated to dsPIC33CH512MP506, dual-sided DC-DC board notes, updated thermal resistance budget with new part numbers, revised cross-references |
-| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry: updated from 5 to 4 boards, revised layout diagram, board placement, airflow path, connector table, mounting summary, assembly/disassembly sequence, cross-references |
+| 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC -> AC-Entry: updated from 5 to 4 boards, revised layout diagram, board placement, airflow path, connector table, mounting summary, assembly/disassembly sequence, cross-references |
 | 0.4 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual separate heatsinks with air baffle, 6-fan push-pull cross-flow (4x80mm sidewall + 2 fin-channel), per-zone thermal management, updated panel layout, layout diagram, airflow path, heatsink spec, fan system, connector table (F1-F7), pressure drop budget, assembly sequence |
-| 0.5 | 2026-02-24 | Manas Pradhan | Added cross-reference to [[10-Mechanical Integration - Layout Options]] for enclosure dimensional conflict resolution |
+| 0.5 | 2026-02-24 | Manas Pradhan | Added cross-reference to Layout Options for enclosure dimensional conflict resolution |
+| 0.6 | 2026-02-24 | Manas Pradhan | Major rewrite for 3U rack / single heatsink / 5-board architecture (Option A): AC-Entry-02 vertical behind front panel as air baffle, Controller piggyback on AC-Entry back face, single ~400x280 mm heatsink, PFC board split from AC-Entry, front-to-rear airflow with 2-3 rear exhaust fans, P1b bus bar returns, solid sidewalls (no cross-flow), single thermal zone fan control, 482x320x133.5 mm 3U enclosure, complete assembly/disassembly rewrite |

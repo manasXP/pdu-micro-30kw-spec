@@ -8,107 +8,84 @@ status: draft
 
 ## 1. Purpose
 
-This document defines the 6-layer PCB stack-up for the AC-ENTRY-01 board, including copper weights, dielectric thicknesses, zone-by-zone copper assignments, and IPC-2152 trace width calculations. The stack-up is designed to support:
+This document defines the 4-layer PCB stack-up for the AC-ENTRY-02 board (~280×130 mm, vertical mount), including copper weights, dielectric thicknesses, zone-by-zone copper assignments, and IPC-2152 trace width calculations. The board carries only AC-domain components (zones P, A, and MCB) — all PFC power stage content has moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01).
 
-- **60 A AC input** in Zone P (3 oz outer layers)
-- **100 A DC output** in Zone D (3 oz L6)
-- **40 A DC bus** current through Zones B–D
-- **Continuous unbroken L2 ground plane** for power loop returns and EMI shielding
-- **Phase C routing on L5** (internal power plane) between Zone P and Zone A
+The stack-up is designed to support:
+
+- **60 A AC input** in Zones P and A (2 oz outer layers)
+- **Continuous unbroken L2 ground plane** for EMI shielding and return paths
+- **Signal routing** for relay control, MCB interface, and S4 connector on L3
 
 ## 2. Layer Stack-Up
 
-| Layer | Cu Weight | Thickness (µm) | Function | Key Zones |
+| Layer | Cu Weight | Thickness (um) | Function | Key Zones |
 |-------|-----------|-----------------|----------|-----------|
-| **L1 TOP** | **3 oz** (105 µm) | 105 | Power pours: 60 A AC (Zones P–A), switching nodes (Zone B), DC bus+ (Zones C–D), component pads | All |
-| Prepreg | — | 75–100 | FR-4, Tg 170°C | — |
-| **L2 GND** | 2 oz (70 µm) | 70 | **Continuous unbroken ground plane** — power loop returns, EMI shielding, CM current return | All |
-| Core | — | 360 | FR-4 core | — |
-| **L3 SIG** | 1 oz (35 µm) | 35 | Signal routing: gate drives, analog sense, SPI, relay/contactor control | B, P |
+| **L1 TOP** | **2 oz** (70 um) | 70 | Top power: AC traces (3-phase, 60 A), relay pads, NTC pads, MCB connections | P, A, MCB |
+| Prepreg | — | 200 | FR-4, Tg 170 C | — |
+| **L2 GND** | 1 oz (35 um) | 35 | **Continuous unbroken ground plane** — PE return, EMI shielding, Y-cap returns | All |
+| Core | — | 800 | FR-4 core | — |
+| **L3 SIG** | 1 oz (35 um) | 35 | Signal routing: S4 connector traces, relay/MCB control, indicator LEDs | P, MCB |
 | Prepreg | — | 200 | FR-4 | — |
-| **L4 SIG/PWR** | 1 oz (35 µm) | 35 | Signal routing + low-current power returns, auxiliary power distribution | All |
-| Core | — | 360 | FR-4 core | — |
-| **L5 PWR** | 2 oz (70 µm) | 70 | Inner power plane: DC bus−, **Phase C routing** (40 mm pour, 60 A internal derating) | P→A, B–D |
-| Prepreg | — | 75–100 | FR-4 | — |
-| **L6 BOT** | **3 oz** (105 µm) | 105 | Power pours: DC bus return, 100 A DC output path (Zone D), AC Phase B return (Zone P) | P, C, D |
+| **L4 BOT** | **2 oz** (70 um) | 70 | Bottom power: AC return paths, EMI filter traces, PE bond pad | P, A |
 
-**Total board thickness: ~1.8 mm** (varies with prepreg compression)
+**Total board thickness: ~1.4 mm** (varies with prepreg compression)
 
-## 3. Why 3 oz Outer Layers
+## 3. Why 2 oz Outer Layers
 
-The original AC-DC board used 2 oz copper throughout. The merged board requires 3 oz on L1/L6 because:
+The AC-ENTRY-02 board carries only 50/60 Hz AC mains current (up to 60 A per phase). With 2 oz copper on L1 and L4:
 
-| Requirement | 2 oz (70 µm) | 3 oz (105 µm) |
-|-------------|--------------|----------------|
-| 60 A AC pour width (30°C rise) | ~35 mm | ~25 mm |
-| 100 A DC pour width (30°C rise) | ~55 mm | ~40 mm |
-| Board width available | 180 mm | 180 mm |
+| Requirement | 1 oz (35 um) | 2 oz (70 um) |
+|-------------|--------------|--------------|
+| 60 A pour width (30 C rise, outer) | ~50 mm | ~35 mm |
+| Board width available | 130 mm | 130 mm |
+| 3-phase routing feasibility | Marginal — 3 × 50 = 150 mm exceeds board width | 3 × 35 = 105 mm fits with margin |
 
-With 3 oz copper, the 60 A AC and 100 A DC paths fit within the board width while leaving room for creepage keepouts and signal routing. At 2 oz, the 100 A DC path in Zone D would consume most of the board width.
+At 2 oz, three 60 A AC phase pours fit within the 130 mm board width with adequate spacing for creepage keepouts. No 3 oz copper is needed — the high-current DC bus and DC output paths have moved to the PFC-01 board.
 
-> [!warning] 3 oz Fabrication Constraints
-> 3 oz outer copper increases minimum trace/space from ~0.15 mm (at 1–2 oz) to ~0.2 mm (at 3 oz). This affects signal routing density on L1/L6. All high-density signal routing should use L3/L4 (1 oz) instead. Verify fabricator capabilities for 3 oz outer with 6-layer stack-up.
+> [!note] Reduced Fabrication Complexity
+> 2 oz outer copper maintains standard trace/space of ~0.15 mm, allowing signal routing on L1/L4 where needed. This is simpler and cheaper to fabricate than the previous 3 oz AC-ENTRY-01 design.
 
 ## 4. Zone-by-Zone Copper Assignment
 
-### 4.1 Zone P — Power Entry (~55 mm)
+### 4.1 Zone P — Power Entry (~80 mm)
 
 | Layer | Net | Pour Width | Current | Notes |
 |-------|-----|-----------|---------|-------|
-| L1 | AC Phase A | ≥25 mm | 60 A | 3 oz, from P1a studs through NTC/relay |
-| L1 | AC Phase B | ≥25 mm | 60 A | 3 oz, parallel to Phase A |
-| L2 | GND (continuous) | Full zone | — | Unbroken ground plane |
-| L5 | AC Phase C | ≥40 mm | 60 A | 2 oz internal, requires wider pour per IPC-2152 derating |
-| L6 | AC Phase B return / PE | ≥25 mm | 60 A | 3 oz, returns and PE bond pad |
+| L1 | AC Phase A | >=30 mm | 60 A | 2 oz, from P1a studs through NTC/relay to Zone A |
+| L1 | AC Phase B | >=30 mm | 60 A | 2 oz, parallel to Phase A |
+| L2 | GND (continuous) | Full zone | — | Unbroken ground plane, PE bond |
+| L3 | Relay control, NTC bypass signals | Signal width | mA | Control signals to/from S4 connector |
+| L4 | AC Phase C / return paths | >=35 mm | 60 A | 2 oz, Phase C route to Zone A |
 
-> [!note] Phase C on L5
-> Phase C routes on the L5 inner power plane between Zone P and Zone A. At 2 oz internal copper, IPC-2152 requires ~40 mm pour width for 60 A at 30°C rise. The 180 mm board width accommodates this. Phases A and B use L1 (3 oz outer, 25 mm each).
+> [!note] Phase C on L4
+> Phase C routes on L4 (bottom power layer) between Zone P and Zone A. At 2 oz outer copper, IPC-2152 requires ~35 mm pour width for 60 A at 30 C rise. The 130 mm board width accommodates this alongside Phases A and B on L1.
 
-### 4.2 Zone A — EMI Filter (~45 mm)
-
-| Layer | Net | Pour Width | Current | Notes |
-|-------|-----|-----------|---------|-------|
-| L1 | AC Phases A, B (post-filter) | ≥25 mm each | 60 A | 3 oz, CM choke connections |
-| L2 | GND (continuous) | Full zone | — | Y-cap returns |
-| L5 | AC Phase C (post-filter) | ≥40 mm | 60 A | 2 oz internal |
-| L6 | Filter returns | As needed | — | X-cap/Y-cap connections |
-
-### 4.3 Zone B — Vienna PFC Power Stage (~100 mm)
-
-| Layer | Net | Pour Width | Notes |
-|-------|-----|-----------|-------|
-| L1 | Switching nodes (3 phases) | Module footprint only | ≤1 cm² per phase — minimize area |
-| L1 | DC bus+ | ≥20 mm | From snubbers to Zone C |
-| L2 | GND (continuous) | Full zone | Critical — power loop return path |
-| L5 | DC bus− | ≥40 mm | 2 oz internal, overlaps L1 DC bus+ for low loop inductance |
-| L6 | Module source pours | As needed | Power source connections, thermal vias |
-
-### 4.4 Zone C — DC Bus Capacitors (~50 mm)
-
-| Layer | Net | Pour Width | Notes |
-|-------|-----|-----------|-------|
-| L1 | DC bus+ | ≥20 mm | Electrolytic cap positive connections |
-| L2 | GND (continuous) | Full zone | — |
-| L5 | DC bus− | ≥40 mm | Electrolytic cap negative connections |
-| L6 | DC bus− return | ≥20 mm | 3 oz, parallel to L5 for P2 bus bar connection |
-
-### 4.5 Zone D — DC Output / Contactor (~50 mm)
+### 4.2 Zone A — EMI Filter (~80 mm)
 
 | Layer | Net | Pour Width | Current | Notes |
 |-------|-----|-----------|---------|-------|
-| L1 | DC out+ (pre-contactor) | ≥30 mm | 100 A | 3 oz, P3a → contactor → P3b |
+| L1 | AC Phases A, B (post-NTC/relay) | >=30 mm each | 60 A | 2 oz, CM choke input connections |
+| L2 | GND (continuous) | Full zone | — | Y-cap returns, CM current path |
+| L3 | (unused or minimal) | — | — | — |
+| L4 | AC Phase C (post-filter) | >=35 mm | 60 A | 2 oz, CM choke connections |
+
+### 4.3 Zone MCB — Circuit Breaker Interface (~40 mm)
+
+| Layer | Net | Pour Width | Current | Notes |
+|-------|-----|-----------|---------|-------|
+| L1 | MCB terminal connections | >=30 mm | 60 A | 2 oz, if MCB is in series with AC path |
 | L2 | GND (continuous) | Full zone | — | — |
-| L5 | P2 bus bar connection | As needed | 40 A | Bus bar pads |
-| L6 | DC out− | ≥40 mm | 100 A | 3 oz, P3a return → P3b return |
+| L3 | S4 connector traces, LED indicators | Signal width | mA | Control/status signals |
+| L4 | MCB return / PE connections | As needed | — | — |
 
 ## 5. L2 Ground Plane Rules
 
-The L2 ground plane is the most critical layer on the board. It must remain **continuous and unbroken** across all five zones:
+The L2 ground plane must remain **continuous and unbroken** across all three zones:
 
 | Rule | Requirement | Rationale |
 |------|-------------|-----------|
 | No traces on L2 | Zero routing, zero exceptions | Prevents return path disruption |
-| No splits or divisions | Single continuous copper pour | CM current return, power loop return |
+| No splits or divisions | Single continuous copper pour | CM current return, PE reference |
 | No thermal relief | Direct connect on all vias/pads to L2 | Minimizes impedance |
 | >95% copper fill | No large void regions | Continuous shielding |
 | Stitching vias at zone boundaries | Double row, 2 mm pitch | Strengthens zone-to-zone ground continuity |
@@ -117,56 +94,48 @@ The L2 ground plane is the most critical layer on the board. It must remain **co
 ## 6. Cross-Section Detail
 
 ```
-Layer    Cu Wt    Thickness         Zone P          Zone A          Zone B          Zone C          Zone D
-─────    ─────    ─────────         ──────          ──────          ──────          ──────          ──────
-L1 TOP   3 oz     105 µm          Ph A, Ph B      Ph A, Ph B      SW nodes,       DC bus+         DC out+
-                                   (60A each)      (post-filter)   DC bus+                         (100A)
+Layer    Cu Wt    Thickness         Zone P          Zone A          Zone MCB
+─────    ─────    ─────────         ──────          ──────          ────────
+L1 TOP   2 oz     70 um           Ph A, Ph B      Ph A, Ph B      MCB terminals
+                                   (60A each)      (post-filter)   (60A)
 
-Prepreg           75-100 µm       ─────────────────────────────────────────────────────────────────────
+Prepreg           200 um          ────────────────────────────────────────────
 
-L2 GND   2 oz     70 µm           ═══════════════ CONTINUOUS GROUND PLANE ═══════════════════════════
+L2 GND   1 oz     35 um           ═══════════ CONTINUOUS GROUND PLANE ══════
 
-Core              360 µm          ─────────────────────────────────────────────────────────────────────
+Core              800 um          ────────────────────────────────────────────
 
-L3 SIG   1 oz     35 µm           Relay ctrl      (unused)        Gate drive,     (unused)        Cont. ctrl
-                                                                   ADC sense
+L3 SIG   1 oz     35 um           Relay ctrl      (unused)        S4 signals
+                                   NTC bypass                      LED indicators
 
-Prepreg           200 µm          ─────────────────────────────────────────────────────────────────────
+Prepreg           200 um          ────────────────────────────────────────────
 
-L4 SIG   1 oz     35 µm           Aux power       Aux power       SPI, aux        Aux power       Aux power
-
-Core              360 µm          ─────────────────────────────────────────────────────────────────────
-
-L5 PWR   2 oz     70 µm           Phase C         Phase C         DC bus−         DC bus−         P2 bus bar
-                                   (60A, 40mm)     (post-filt)     (40mm pour)     (40mm)          pads
-
-Prepreg           75-100 µm       ─────────────────────────────────────────────────────────────────────
-
-L6 BOT   3 oz     105 µm          Ph B return     Filter ret      Module src      DC bus−         DC out−
-                                   PE bond                         Thermal vias    return          (100A)
+L4 BOT   2 oz     70 um           Phase C         Phase C         PE connections
+                                   (60A, 35mm)     (post-filter)
 ```
 
 ## 7. IPC-2152 Pour Width Summary
 
 | Current | Layer | Cu Weight | Temp Rise | Min Pour Width | Zone |
 |---------|-------|-----------|-----------|----------------|------|
-| 60 A | L1 (outer) | 3 oz | 30°C | 25 mm | P, A |
-| 60 A | L5 (inner) | 2 oz | 30°C | 40 mm | P, A |
-| 40 A | L1 (outer) | 3 oz | 30°C | 15 mm | B, C |
-| 40 A | L5 (inner) | 2 oz | 30°C | 25 mm | B, C, D |
-| 100 A | L1 (outer) | 3 oz | 30°C | 40 mm | D |
-| 100 A | L6 (outer) | 3 oz | 30°C | 40 mm | D |
+| 60 A | L1 (outer) | 2 oz | 30 C | 35 mm | P, A |
+| 60 A | L4 (outer) | 2 oz | 30 C | 35 mm | P, A |
+
+> [!note] No High-Current DC Paths
+> The AC-ENTRY-02 board carries only 50/60 Hz AC mains current. All DC bus (40 A) and DC output (100 A) current paths have moved to the [[07-PCB-Layout/PFC/__init|PFC Board]]. The IPC-2152 analysis is limited to the 60 A AC paths.
 
 ## 8. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init]] — Board overview and zone definitions
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/02-Power Loop Analysis]] — Loop inductance requires L1/L2 overlap
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout]] — IPC-2152 pour sizing for thermal management
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] — L2 continuity critical for EMI
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Internal layer clearances
+- [[07-PCB-Layout/AC-Entry/__init]] — Board overview and zone definitions
+- [[07-PCB-Layout/AC-Entry/02-Power Loop Analysis]] — AC current path analysis
+- [[07-PCB-Layout/AC-Entry/04-Thermal Layout]] — IPC-2152 pour sizing for thermal management
+- [[07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Clearances between AC and PE domains
+- [[07-PCB-Layout/AC-Entry/00-Merger Rationale]] — Merger history and partial un-merger rationale
+- [[07-PCB-Layout/PFC/__init|PFC Board]] — PFC-01 board with Vienna PFC power stage
 
 ## Revision History
 
 | Rev | Date | Author | Changes |
 |-----|------|--------|---------|
 | 0.1 | 2026-02-23 | Manas Pradhan | Initial draft — 6-layer 3 oz stack-up for merged AC-ENTRY-01 board |
+| 0.2 | 2026-02-24 | Manas Pradhan | Rewritten for AC-ENTRY-02 (4L, 2 oz, 280x130 mm) — zones P+A+MCB only; removed zones B/C/D |

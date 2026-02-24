@@ -13,13 +13,16 @@ This subfolder documents the PCB layout design for the **Auxiliary Power Supply 
 
 The Aux PSU must start up autonomously from the DC bus or AC input before the main converter begins switching, providing a stable standby rail to the controller so it can initialize, perform safety checks, and command the main power stage.
 
+> [!note] Elongated Form Factor
+> The Aux PSU board (AUX-PSU-02) uses an elongated ~180 mm x 60 mm form factor to fit alongside the PFC and DC-DC boards on the single ~400 x 280 mm heatsink. The narrow width allows placement in the remaining heatsink space without interfering with the power boards. The board mounts directly to the heatsink for thermal dissipation of the ~5-10 W on-board losses.
+
 ## 2. Board Summary
 
 | Parameter | Value |
 |-----------|-------|
-| Board designation | AUX-PSU-01 |
+| Board designation | AUX-PSU-02 |
 | Function | Multi-output isolated auxiliary power supply |
-| Board dimensions | 100 mm x 80 mm |
+| Board dimensions | ~180 mm x 60 mm |
 | Layer count | 4 |
 | Copper weight | L1/L4: 1 oz (2 oz for power traces); L2/L3: 1 oz |
 | Minimum trace/space | 0.15 mm / 0.15 mm (signal); power per IPC-2152 |
@@ -91,7 +94,7 @@ The Aux PSU contains **four distinct isolation domains** separated by reinforced
 
 ```
 ┌───────────────────────────────────────────────────────────────────┐
-│  AUX-PSU-01  (100 mm × 80 mm)                                     │
+│  AUX-PSU-02  (~180 mm × 60 mm)                                     │
 │                                                                   │
 │  PRIMARY SIDE              │ BARRIER │  SECONDARY SIDE            │
 │                            │  (slot) │                            │
@@ -169,3 +172,4 @@ This subfolder contains the following detailed layout design notes:
 | Rev | Date | Author | Changes |
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
+| 0.2 | 2026-02-24 | Manas Pradhan | Updated to AUX-PSU-02: elongated form factor (~180 x 60 mm) for single heatsink mounting in 3U rack enclosure |

@@ -9,7 +9,10 @@ aliases: [DC-DC Board Layout, DAB Board]
 
 ## 1. Overview
 
-This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]]) down to the 150–1000 VDC output required for EV battery charging.
+This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|PFC board]]) down to the 150–1000 VDC output required for EV battery charging.
+
+> [!note] Single Heatsink Mounting
+> The DC-DC board shares a single ~400x280mm heatsink with the PFC and Aux PSU boards. The P2 bus bar from the PFC board (DC bus) connects at the board input zone, replacing the former connection from the AC-Entry board.
 
 The DC-DC board is the most layout-critical board in the PDU due to:
 - **24 active SiC MOSFETs** across 6 H-bridges (4 per H-bridge × 2 bridges × 3 phases)
@@ -28,7 +31,7 @@ The DC-DC board is the most layout-critical board in the PDU due to:
 | **Layer Count** | 6 layers |
 | **Copper Weights** | L1/L2/L5/L6: 2 oz; L3/L4: 1 oz |
 | **Topology** | 3-phase interleaved Dual Active Bridge (DAB) |
-| **DC Bus Input** | 920 VDC (from AC-DC via bus bar, P2 connector) |
+| **DC Bus Input** | 920 VDC (from PFC board via bus bar, P2 connector) |
 | **Output** | 150–1000 VDC, 0–100 A (33 A per phase) |
 | **Primary Switches** | 12× MSC080SMA120B 1200V SiC MOSFETs (TO-247), 4 per H-bridge × 3 phases |
 | **Secondary Switches** | 12× MSC080SMA120B 1200V SiC MOSFETs (TO-247), 4 per H-bridge × 3 phases |
@@ -146,3 +149,4 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to DAB topology with MSC080SMA120B MOSFETs: updated device references, active secondary bridge, gate driver count |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated for 5-board / single heatsink restructure: P2 bus bar now from PFC board (was AC-Entry), shared ~400x280mm heatsink context |

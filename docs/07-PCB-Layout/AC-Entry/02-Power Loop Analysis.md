@@ -1,5 +1,5 @@
 ---
-tags: [pdu, pcb-layout, vienna-pfc, power-loop, parasitic-inductance, decoupling, ac-entry]
+tags: [pdu, pcb-layout, ac-entry, power-loop, ac-current-path]
 created: 2026-02-23
 status: draft
 ---
@@ -8,312 +8,187 @@ status: draft
 
 ## 1. Purpose
 
-This document analyzes the critical commutation loops in the Vienna Rectifier PFC stage and defines the parasitic inductance budget, decoupling capacitor placement strategy, and layout rules required to achieve the target loop inductance of **≤10 nH PCB contribution** per phase.
+This document analyzes the AC-domain current paths on the AC-ENTRY-02 board. Unlike the previous AC-ENTRY-01 design, this board contains **no high-frequency switching loops** — all Vienna PFC commutation loop analysis has moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01) documentation.
 
-In a Vienna PFC switching at 48–65 kHz with SiC MOSFETs, the commutation loop inductance directly determines:
-- **Voltage overshoot** at turn-off (V_overshoot = L_loop × dI/dt)
-- **Switching loss** (higher overshoot forces larger deadtime or higher Vds_margin)
-- **EMI emissions** (loop area is proportional to radiated emissions)
-- **Device stress** (repetitive overshoot accelerates gate oxide degradation)
+The AC-ENTRY-02 board carries only **50/60 Hz mains-frequency current** through three functional paths:
 
-## 2. Vienna PFC Commutation Loops
+1. NTC inrush current path (Zone P)
+2. Bypass relay current path (Zone P)
+3. EMI filter current flow (Zone A)
+4. MCB current path (Zone MCB)
 
-### 2.1 Topology Review
+These are low-frequency AC paths with no high dI/dt commutation concerns. The design priorities are **low resistive loss** (I squared R) and **adequate copper sizing** per IPC-2152, rather than minimizing loop inductance or parasitic capacitance.
 
-The Vienna rectifier has three phases, each with two SiC MOSFETs (high-side and low-side relative to the neutral point). During each switching cycle, current commutates between a MOSFET and the corresponding boost diode through the DC bus capacitors.
+## 2. Current Path 1 — NTC Inrush Limiting (Zone P)
 
-There are two primary commutation loops per phase:
+### 2.1 Path Description
 
-### 2.2 Loop 1 — MOSFET Turn-Off (Main Commutation Loop)
-
-When Q_hi turns off during a positive half-cycle, current transfers from Q_hi to D_hi through the snubber capacitors:
+During initial power-on (state T1 in the power-on sequence), AC mains current flows through the NTC thermistors for inrush current limiting:
 
 ```
-                    Loop 1: MOSFET Turn-Off
-    ┌─────────────────────────────────────────┐
-    │                                         │
-    │   L_boost ─→ Q_hi(drain) ─→ C_snub ──┐  │
-    │       ↑                              │  │
-    │       │                              ↓  │
-    │   AC input ←── D_hi ←── C_bus(+) ←───┘  │
-    │                                         │
-    └─────────────────────────────────────────┘
-
-    Critical path (high dI/dt):
-    Q_hi drain → C_snub1 → C_snub2 → C_bus(+) → D_hi → Q_hi source
+    P1a input studs (L1, AC Phase A/B; L4, Phase C)
+         |
+         +-- NTC thermistor (series, per phase)
+         |
+         +-- To Zone A (EMI filter input)
 ```
 
-**This is the most critical loop.** It carries the full switching current at turn-off (up to 60 A peak) with dI/dt of 5–15 A/ns. Every nanohenry of inductance in this loop adds voltage overshoot.
+### 2.2 Electrical Characteristics
 
-### 2.3 Loop 2 — DC Bus Charge Loop
+| Parameter | Value | Notes |
+|-----------|-------|-------|
+| Peak inrush current | Up to 60 A per phase | Limited by NTC cold resistance |
+| Duration | ~3 seconds | Self-limiting as NTC heats |
+| Frequency | 50/60 Hz | Mains frequency only |
+| dI/dt | ~27 kA/s (at 60 A, 60 Hz) | Six orders of magnitude below SiC switching |
+| NTC steady-state resistance | ~0.01 ohm (hot) | Bypassed by relay after T2 |
 
-After commutation, the boost inductor current charges the DC bus capacitors through the boost diode:
-
-```
-                    Loop 2: DC Bus Charge
-    ┌─────────────────────────────────────────┐
-    │                                         │
-    │   L_boost ─→ D_hi ─→ C_bus(+) ───────┐  │
-    │       ↑                              │  │
-    │       │                              ↓  │
-    │   AC input ←────── C_bus(−) ←────────┘  │
-    │                                         │
-    └─────────────────────────────────────────┘
-```
-
-This loop carries the average inductor current (up to 40 A) but at a lower dI/dt (limited by inductor). The inductance requirement is less stringent than Loop 1, but the current is continuous, so resistive losses in the traces dominate.
-
-### 2.4 Loop 3 — Gate Drive Loop
-
-See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout]] for the gate loop analysis. The gate loop is a separate, smaller loop with its own inductance budget (<5 nH).
-
-## 3. Parasitic Inductance Budget
-
-### 3.1 Component-Level Parasitics
-
-| Element | Symbol | Value (nH) | Source | Notes |
-|---------|--------|-----------|--------|-------|
-| SiC MOSFET package (TO-247-4) | L_pkg_D + L_pkg_S | 5–8 | Datasheet, Kelvin source | 4-pin package; power source ≈5 nH, Kelvin source ≈0.5 nH |
-| Snubber cap C_snub1 (1206 C0G) | L_cap1 | 0.8–1.2 | Capacitor datasheet | ESL of C0G 1206 at 630V |
-| Snubber cap C_snub2 (1812 X7R) | L_cap2 | 1.5–2.0 | Capacitor datasheet | ESL of X7R 1812 at 630V |
-| Bulk electrolytic C_bus | L_cap_bus | 10–15 | Capacitor datasheet | Not in the hot loop (decoupled by C_snub) |
-| PCB traces + vias | L_PCB | **≤10 (target)** | Layout-dependent | This is what we control |
-
-### 3.2 Total Loop Inductance Budget (Loop 1)
-
-| Contributor | Value (nH) | Notes |
-|-------------|-----------|-------|
-| MOSFET package (drain + source) | 7 | TO-247-4 with Kelvin source |
-| C_snub1 ESL (parallel array of 4–8) | 0.2 | 1 nH / 4 parallel = 0.25, use 4 minimum |
-| C_snub2 ESL (parallel pair) | 1.0 | 2 nH / 2 parallel |
-| PCB interconnect (target) | **10** | Traces, vias, pad transitions |
-| **Total** | **~18.2** | |
-
-### 3.3 Voltage Overshoot Calculation
-
-At maximum switching current with the target loop inductance:
-
-| Parameter | Value |
-|-----------|-------|
-| Peak switching current (I_pk) | 60 A |
-| Turn-off dI/dt | 10 A/ns (SiC MOSFET typical) |
-| Total loop inductance (L_total) | 18 nH |
-| Voltage overshoot (V_os = L × dI/dt) | 18 nH × 10 A/ns = **180 V** |
-| DC bus voltage (V_bus) | 460 V (nominal at 260 VAC input) |
-| Peak drain voltage (V_ds_pk) | 460 + 180 = **640 V** |
-| MOSFET rated voltage | 650 V |
-| Safety margin | **10 V (1.5%)** |
-
-> [!warning] Tight Voltage Margin
-> With 650V-rated SiC MOSFETs, the margin at 460V bus + 180V overshoot is only 10V (1.5%). This is unacceptably tight for production.
->
-> **Mitigation options (implement at least two):**
-> 1. Reduce L_PCB to ≤5 nH (aggressive layout optimization) → V_os = 130V, margin = 60V
-> 2. Use 900V or 1200V SiC MOSFETs → margin increases to 260V or 560V
-> 3. Add RC snubber across the MOSFET to slow dI/dt
-> 4. Reduce switching speed via Rg_on increase (increases switching loss)
->
-> The topology selection in [[01-Topology Selection]] should specify the device voltage class. With a 920V DC bus capability, 1200V SiC MOSFETs are likely required regardless.
-
-### 3.4 Revised Budget for 1200V Devices at 920V Bus
-
-| Parameter | Value |
-|-----------|-------|
-| DC bus voltage (V_bus) | 920 V (max, at 530 VAC input) |
-| Total loop inductance (L_total) | 18 nH |
-| dI/dt at turn-off | 10 A/ns |
-| Voltage overshoot | 180 V |
-| Peak drain voltage | 920 + 180 = **1100 V** |
-| MOSFET rated voltage | 1200 V |
-| Safety margin | **100 V (8.3%)** |
-
-With 1200V devices, the 18 nH total budget provides adequate margin. The 10 nH PCB target remains the design goal.
-
-## 4. Decoupling Capacitor Array
-
-### 4.1 Tiered Decoupling Strategy
-
-The decoupling is organized in three tiers, each serving a different frequency range:
-
-```
-    Frequency coverage:
-
-    C_snub1 (100nF C0G)  ──────────────────────────────  >10 MHz
-    C_snub2 (1µF X7R)    ─────────────────────  1–10 MHz
-    C_bus (470µF elec)    ────────────  <1 MHz
-
-    ├──────┼──────┼──────┼──────┼──────┤
-    100Hz  1kHz  10kHz  100kHz 1MHz  10MHz
-```
-
-### 4.2 C_snub1 — First-Tier High-Frequency Decoupling
-
-| Parameter | Specification |
-|-----------|--------------|
-| Capacitance | 100 nF |
-| Dielectric | C0G / NP0 (essential — X7R is too lossy and has voltage derating) |
-| Voltage rating | 630 V minimum (1000V preferred for margin) |
-| Package | 1206 or 1210 |
-| Quantity per MOSFET | 4–8 |
-| Placement | **<5 mm from drain pad** (measured pad-to-pad) |
-| Return path | Direct to source pad or L2 GND via adjacent via |
-| Orientation | Parallel to current flow (minimize loop area) |
-
-**Placement detail:**
-
-```
-    Top view (L1) — one MOSFET
-
-         Drain pad
-    ┌─────────────────┐
-    │    TO-247       │
-    │   ┌─────────┐   │
-    │   │         │   │
-    │   │  Q_hi   │   │  C_snub1 array (4× minimum)
-    │   │         │   │  ┌──┐ ┌──┐ ┌──┐ ┌──┐
-    │   └─────────┘   │  │  │ │  │ │  │ │  │
-    │    Source pad   │  └──┘ └──┘ └──┘ └──┘
-    └─────────────────┘    ↕ <5mm from drain
-                          Return vias to L2 ○ ○ ○ ○
-```
-
-> [!tip] C0G vs X7R for C_snub1
-> C0G (NP0) ceramic capacitors are mandatory for C_snub1. Unlike X7R, C0G has:
-> - No voltage derating (X7R 630V loses 60–80% capacitance at rated voltage)
-> - No temperature derating
-> - Very low ESR (lower losses at switching frequency)
-> - Linear impedance characteristic
->
-> The trade-off is lower volumetric capacitance — hence only 100 nF per cap in 1206/1210. Use 4–8 in parallel to achieve both the required total capacitance and low ESL.
-
-### 4.3 C_snub2 — Second-Tier Decoupling
-
-| Parameter | Specification |
-|-----------|--------------|
-| Capacitance | 1 µF |
-| Dielectric | X7R (acceptable at this frequency range) |
-| Voltage rating | 630 V minimum |
-| Package | 1812 or 2220 |
-| Quantity per MOSFET | 2 |
-| Placement | **<10 mm from drain pad** |
-| Return path | Via to L2 GND or direct to source copper |
-
-### 4.4 C_bus — Bulk DC Bus Capacitors
-
-| Parameter | Specification |
-|-----------|--------------|
-| Capacitance | 470 µF per cap |
-| Type | Electrolytic, low-ESR, high-ripple-current rated |
-| Voltage rating | 450 V (series pairs for 900V bus) |
-| Quantity | 4–6 total (2–3 series pairs) |
-| Placement | Zone C, **<50 mm from the nearest MOSFET** |
-| Ripple current | Size for 3× switching frequency ripple (144–195 kHz) |
-
-> [!warning] Series Electrolytic Capacitors
-> When using two electrolytics in series for 900V bus rating:
-> - Each cap sees nominally V_bus/2, but imbalance can cause one cap to see >450V
-> - **Mandatory:** Add balancing resistors (100 kΩ–470 kΩ) across each capacitor
-> - **Mandatory:** Add balancing/bleeder resistors for safety discharge
-> - Match capacitor values within ±10% (same manufacturer lot preferred)
-> - Verify ripple current rating is adequate for the total bus ripple at 3× fsw
-
-## 5. DC Bus Charge Loop (Loop 2)
-
-The DC bus charge loop extends from the boost inductor through the boost diode to the bulk capacitors and back. This loop carries continuous current (up to 40 A) and must be sized for low resistive loss.
-
-### 5.1 Layout Rules for Loop 2
+### 2.3 Layout Requirements
 
 | Rule | Requirement | Rationale |
 |------|-------------|-----------|
-| Copper pour width | ≥20 mm (L1, 2oz) for 40A | IPC-2152 derating |
-| Via array L1↔L5/L6 | ≥30 vias (0.5 mm drill) | 40A / 1.5A per via |
-| Path length | Minimize — keep C_bus within 50 mm of diodes | Reduce I²R loss |
-| L2 return path | Unbroken ground plane beneath | Low-inductance return |
+| Copper pour width | >=35 mm per phase (L1, 2 oz) | IPC-2152 for 60 A at 30 C rise |
+| NTC pad connections | Direct connect, no thermal relief | Minimize contact resistance |
+| NTC-to-relay trace length | Minimize (<30 mm preferred) | Reduce I squared R during inrush |
+| Phase separation | >=10 mm between phase pours | Creepage to PE (see [[07-PCB-Layout/AC-Entry/06-Creepage and Clearance]]) |
 
-### 5.2 DC Output to LLC Board Connector
+## 3. Current Path 2 — Bypass Relay (Zone P)
 
-The DC bus connects from the bulk capacitors (Zone C) to the output connector (Zone D) that feeds the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]] converter board. This path must handle 40 A continuous:
+### 2.1 Path Description
+
+After the inrush period (state T2), the bypass relays (Panasonic HE1AN or equivalent) close to short across the NTCs, providing a low-resistance AC path:
+
+```
+    P1a input studs
+         |
+         +-- NTC thermistor (bypassed)
+         |       |
+         +-------+-- Bypass relay contacts (closed)
+                 |
+                 +-- To Zone A (EMI filter input)
+```
+
+### 3.2 Electrical Characteristics
+
+| Parameter | Value | Notes |
+|-----------|-------|-------|
+| Steady-state current | Up to 60 A per phase | Continuous during operation |
+| Relay contact resistance | <0.5 m-ohm | Per relay datasheet |
+| Relay coil power | ~1 W per relay (3 W total) | Continuous when energized |
+| Contact I squared R loss | <1.8 W per phase | 60 squared A times 0.5 m-ohm |
+
+### 3.3 Layout Requirements
+
+| Rule | Requirement | Rationale |
+|------|-------------|-----------|
+| Relay pad copper pour | >=35 mm width on L1 | IPC-2152 for 60 A |
+| Relay-to-NTC trace | Short, wide copper pour | Parallel path for bypass |
+| Relay coil traces | L3 signal layer, standard width | Low-current coil drive from S4 connector |
+| Relay mounting | Through-hole pads with solid copper connection | Mechanical stability, low contact R |
+
+## 4. Current Path 3 — EMI Filter (Zone A)
+
+### 4.1 Path Description
+
+Post-relay AC current flows through the EMI filter (CM choke and X/Y capacitor network) before exiting the AC-ENTRY-02 board via the P1b bus bar to the PFC board:
+
+```
+    From Zone P (post-relay)
+         |
+         +-- CM choke (3-phase, wound on common core)
+         |
+         +-- X-caps (phase-to-phase, differential filtering)
+         |
+         +-- Y-caps (phase-to-PE, common-mode filtering)
+         |
+         +-- P1b bus bar pads (output to PFC-01 board)
+```
+
+### 4.2 Electrical Characteristics
+
+| Parameter | Value | Notes |
+|-----------|-------|-------|
+| Current | Up to 60 A per phase | Full load continuous |
+| CM choke impedance | High at switching frequency harmonics | Transparent at 50/60 Hz fundamental |
+| CM choke core loss | ~15 W | Nanocrystalline or ferrite core at PFC switching harmonics |
+| X-cap ESR loss | <1 W total | Low-loss film capacitors |
+| Y-cap leakage | <3.5 mA per IEC 62368-1 | Safety requirement |
+
+### 4.3 Layout Requirements
+
+| Rule | Requirement | Rationale |
+|------|-------------|-----------|
+| CM choke pad connections | >=35 mm pour width on L1/L4 | 60 A per phase |
+| Y-cap return to PE | Short, wide trace to L2 GND plane | Low-impedance CM return |
+| X-cap placement | Adjacent to CM choke output | Short differential path |
+| P1b bus bar pads | >=35 mm pour width, bolted connection | 60 A per phase output to PFC board |
+| CM choke to P1b distance | Minimize (<50 mm) | Reduce post-filter trace length |
+
+## 5. Current Path 4 — MCB Interface (Zone MCB)
+
+### 5.1 Path Description
+
+The miniature circuit breaker (MCB) provides over-current protection. It is in series with the AC path:
+
+```
+    From Zone A (EMI filter output)
+         |
+         +-- MCB terminals (series protection)
+         |
+         +-- P1b bus bar pads (or direct to relay)
+```
+
+### 5.2 Layout Requirements
+
+| Rule | Requirement | Rationale |
+|------|-------------|-----------|
+| MCB terminal pads | >=35 mm pour width | 60 A continuous |
+| MCB contact resistance | Per MCB datasheet | Typically <1 m-ohm |
+| MCB mounting | Through-hole or panel-mount with PCB terminal connections | Mechanical robustness |
+
+## 6. Resistive Loss Budget
+
+All current paths on the AC-ENTRY-02 board are low-frequency (50/60 Hz). The primary concern is resistive (I squared R) loss, not loop inductance:
+
+| Path Segment | Length (mm) | Pour Width (mm) | Cu Weight | Current (A) | Resistance (m-ohm) | Loss (W) |
+|-------------|------------|----------------|-----------|-------------|-------------------|----------|
+| P1a to NTC (L1, Phase A) | ~20 | 35 | 2 oz | 60 | 0.14 | 0.5 |
+| NTC to relay (L1, Phase A) | ~15 | 35 | 2 oz | 60 | 0.11 | 0.4 |
+| Relay to CM choke (L1, Phase A) | ~30 | 35 | 2 oz | 60 | 0.21 | 0.8 |
+| CM choke to P1b pads (L1, Phase A) | ~30 | 35 | 2 oz | 60 | 0.21 | 0.8 |
+| Phase C path (L4) | ~95 | 35 | 2 oz | 60 | 0.67 | 2.4 |
+| **Total per phase (A or B)** | ~95 | — | — | 60 | ~0.67 | ~2.4 |
+| **Total 3-phase** | — | — | — | — | — | **~7.2** |
+
+> [!note] Acceptable Loss
+> The ~7 W total PCB copper loss on the AC-ENTRY-02 board is modest and well within the thermal budget for a vertically mounted board cooled by intake plenum airflow. Using L1 and L4 in parallel for the same phase could halve the loss where board width permits.
+
+## 7. P1b Bus Bar Parasitic Inductance
+
+The P1b bus bar (~80–120 mm) connecting AC-ENTRY-02 to PFC-01 has an estimated parasitic inductance of ~5–8 nH per phase. This is at the EMI filter output (post-CM choke) and affects the filter's output impedance at high frequencies:
 
 | Parameter | Value |
 |-----------|-------|
-| Copper pour width | ≥20 mm (L1 + L6 parallel, 2 oz each) |
-| Via array at connector | ≥30 vias |
-| Connector type | High-current PCB terminal block or bus bar |
-| Rated current | ≥50 A (with derating) |
+| Bus bar length | ~80–120 mm |
+| Estimated inductance | ~5–8 nH per phase |
+| Impact | Adds series impedance at PFC switching frequency harmonics |
+| Mitigation | Acceptable — shorter than original 200 mm P1b harness (~10–15 nH) |
 
-## 6. Layout Rules Summary
+For detailed analysis of the P1b bus bar design, see [[07-PCB-Layout/PFC/__init|PFC Board]].
 
-### 6.1 Power Loop (Loop 1) — Mandatory Rules
+## 8. Vienna PFC Power Loop Analysis
 
-| # | Rule | Target |
-|---|------|--------|
-| 1 | Forward current path on L1, return on L2 (and/or L6) | Overlapping planes |
-| 2 | C_snub1 pad-to-drain-pad distance | <5 mm |
-| 3 | C_snub2 pad-to-drain-pad distance | <10 mm |
-| 4 | Switching node copper area (L1 only) | ≤1 cm² per phase |
-| 5 | Loop area (drain→C_snub→return via→source) | <2 cm² per phase |
-| 6 | No routing on L2 beneath power stage zone | Zero traces on L2 |
-| 7 | MOSFET and snubber caps on same board side | Top side (L1) |
-| 8 | Return vias from C_snub to L2 | <3 mm from cap pad |
-| 9 | Via count for return path | ≥4 vias per cap group |
-| 10 | Total PCB loop inductance | ≤10 nH |
+> [!note] Content Moved
+> The Vienna PFC commutation loop analysis (MOSFET turn-off loops, snubber decoupling, parasitic inductance budgets, voltage overshoot calculations) has moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] documentation. The AC-ENTRY-02 board contains no switching devices and no high dI/dt current paths.
 
-### 6.2 Same-Side Placement Rule
+## 9. Cross-References
 
-All components in the hot commutation loop (MOSFET, snubber caps, boost diode) **must be placed on the same board side** (L1/top). Placing components on opposite sides forces current through vias in the hot loop, adding 0.5–1 nH per via transition and increasing total loop inductance.
-
-Exception: If the boost diode is placed on L6 (bottom), the via transition inductance (~1 nH for a 4-via array) may be acceptable if it enables a shorter overall loop path. Evaluate on a case-by-case basis with field solver simulation.
-
-## 7. Simulation and Verification
-
-### 7.1 Pre-Layout Estimation
-
-Use the following formula for a rough PCB loop inductance estimate:
-
-$$L_{PCB} \approx \mu_0 \cdot \frac{d \cdot l}{w}$$
-
-Where:
-- $d$ = dielectric thickness between forward and return layers (100 µm = 0.1 mm)
-- $l$ = loop path length (target <20 mm)
-- $w$ = overlap width of forward and return copper (target >10 mm)
-
-$$L_{PCB} \approx 4\pi \times 10^{-7} \times \frac{0.0001 \times 0.020}{0.010} = 0.25 \text{ nH}$$
-
-This extremely low value assumes perfect overlap. Real layouts with pad transitions, via transitions, and non-uniform overlap will be 10–40× higher. Use this formula for relative comparison between layout options, not absolute values.
-
-### 7.2 Post-Layout Verification
-
-After completing the layout, extract loop inductance using:
-
-1. **2D field solver** — Cross-section analysis of the stack-up (e.g., Altium PDN Analyzer, Ansys Q3D)
-2. **3D field solver** — Full loop extraction including via transitions (Ansys Q3D Extractor, CST)
-3. **Time-domain simulation** — Import extracted parasitics into a SPICE model and verify V_ds overshoot matches the budget
-
-> [!tip] Loop Inductance Measurement
-> If a prototype board is available, measure the loop inductance by:
-> 1. Shorting the MOSFET drain-source with a low-inductance jumper
-> 2. Measuring impedance from the snubber cap pads using a VNA (vector network analyzer)
-> 3. Extract inductance from the impedance vs. frequency plot (look for the inductive region above the capacitor SRF)
->
-> Target: measured loop inductance should be within 20% of the simulated value.
-
-## Zone P Impact on Power Loops
-
-> [!note] Zone P Does Not Participate in Power Loops
-> The Zone P power entry components (NTCs, bypass relays, contactor) carry 50/60 Hz mains current and DC output current. They do not participate in any high-frequency commutation loops. The PFC switching loops (Loops 1 and 2) are contained entirely within Zones B and C, identical to the original standalone AC-DC board layout.
->
-> The only difference from the standalone AC-DC design is that AC current now reaches Zone A via on-board copper pours (L1 for Phases A/B, L5 for Phase C) instead of the P1b harness connector. This actually improves the EMI filter input impedance by eliminating ~10–15 nH of harness parasitic inductance.
-
-## 8. Cross-References
-
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init]] — Board overview and component list
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment]] — Stack-up that enables low-inductance loops
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout]] — Gate loop (separate inductance budget)
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout]] — MOSFET placement affects loop path
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout]] — Loop area minimization for EMI
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Spacing constraints that may increase loop path
-- [[01-Topology Selection]] — Vienna PFC topology and device selection
-- [[04-SiC Device Thermal Parameters]] — MOSFET package parasitic data
+- [[07-PCB-Layout/AC-Entry/__init]] — Board overview and component list
+- [[07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment]] — Stack-up for AC current paths
+- [[07-PCB-Layout/AC-Entry/04-Thermal Layout]] — Copper pour thermal sizing
+- [[07-PCB-Layout/AC-Entry/06-Creepage and Clearance]] — Phase-to-PE spacing requirements
+- [[07-PCB-Layout/PFC/__init|PFC Board]] — Vienna PFC power loop analysis (moved content)
+- [[08-PowerOn Sequence]] — NTC inrush and relay bypass timing
 
 ## Revision History
 
@@ -321,3 +196,4 @@ After completing the layout, extract loop inductance using:
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to AC-Entry board; added Zone P impact note; updated cross-references |
+| 0.3 | 2026-02-24 | Manas Pradhan | Rewritten for AC-ENTRY-02 scope — removed all Vienna PFC commutation loop analysis (moved to PFC board); retained only 50/60 Hz AC current paths |

@@ -64,5 +64,18 @@ Key technical domains involved:
 - **Controller:** dsPIC33CH512MP506 dual-core DSC — master core (DAB + system) + slave core (PFC), HS-PWM module (PG1–PG8, 250 ps resolution), MPLAB X + MCC toolchain
 - **Control:** Digital control (DSP/MCU), CC/CV charging modes, soft-start via phase-shift ramp, current sharing
 - **Communications:** CAN-FD bus (inter-module), OCPP 1.6 (cloud), ISO 15118 (vehicle)
-- **Thermal:** Forced-air cooling, thermal derating above 55°C
-- **Safety/EMC:** Surge, OVP, OCP, OTP, short-circuit protection; EN 61000-series EMC
+- **Thermal:** Single ~400×280mm heatsink, forced-air cooling, thermal derating above 55°C
+- **Safety/EMC:** Surge, OVP, OCP, OTP, short-circuit protection; EN 61000-series EMC; internal D-curve 63A MCB on AC-Entry board
+
+## Board Architecture (5-Board, 3U Rack)
+
+| Board | Designation | Dimensions | Layers | Mounting | Key Functions |
+|-------|------------|------------|--------|----------|---------------|
+| AC-Entry | AC-ENTRY-02 | ~280×130mm | 4L | Vertical, behind front panel | Power entry, EMI filter (Zone A), MCB, Controller piggyback |
+| PFC | PFC-01 | ~250×180mm | 6L | Heatsink-mounted | Vienna PFC, DC bus caps, output contactor |
+| DC-DC | DAB-01 | 250×180mm | 6L | Heatsink-mounted | 3-phase interleaved DAB converter |
+| Controller | CTRL-01 | 120×100mm | 4L | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC, sensing |
+| Aux PSU | AUX-PSU-02 | ~180×60mm | 4L | Heatsink-mounted | Isolated multi-output flyback, gate drive supplies |
+
+**Enclosure:** 482×320×133.5mm (3U 19" rack-mount)
+**Heatsink:** Single ~400×280mm shared by PFC, DC-DC, and Aux PSU boards

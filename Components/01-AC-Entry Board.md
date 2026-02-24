@@ -1,12 +1,16 @@
 ---
-tags: [pdu-micro, components, ac-entry, pfc, emi]
+tags: [pdu-micro, components, ac-entry, emi, mcb]
 created: 2026-02-23
+updated: 2026-02-24
 ---
 
-# AC-Entry Board Components (AC-ENTRY-01)
+# AC-Entry Board Components (AC-ENTRY-02)
 
-**Board:** 300 × 180 mm, 6-layer, 3 oz outer / 2 oz inner / 1 oz signal, FR4 TG170, ENIG
-**Zones:** P (power entry) → A (EMI filter) → B (Vienna PFC) → C (DC bus) → D (DC output/contactor)
+**Board:** ~280 × 130 mm, 4-layer, 2 oz, FR4 TG170, ENIG, vertical mount
+**Zones:** P (power entry) → A (EMI filter) → MCB (circuit breaker)
+
+> [!note] Scope Reduction
+> AC-ENTRY-02 replaces the former AC-ENTRY-01 (300×180mm, 6L). Zones B (Vienna PFC), C (DC bus caps), and D (DC output/contactor) have migrated to the dedicated PFC board. See [[02-PFC Board]] for those components.
 
 ---
 
@@ -41,74 +45,44 @@ created: 2026-02-23
 
 ---
 
-## 3. Zone B — Vienna PFC
+## 3. Zone MCB — Circuit Breaker
 
 | # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|-------------------|-----|-----------|----------|-------|
-| 11 | SiC Vienna module | **MSCSM120VR1M16CTPAG** (Microchip) | 1 | $250.00 | $250.00 | 1200 V, 171 A, 16 mΩ/pos, 62 mm SP6-P |
-| 12 | PFC gate drivers | **MCP14700** isolated SiC-compatible | 3 | $2.50 | $7.50 | One per half-bridge leg |
+| 11 | D-curve MCB | 63A 3-pole DIN-rail (e.g., Schneider iC60N D63A) | 1 | $18.00 | $18.00 | Rides through 75A inrush |
+| 12 | DIN rail segment | 35 mm steel, 100 mm length | 1 | $1.50 | $1.50 | Standard mounting rail |
+| 13 | P1b output connector | High-current terminal block, 3-phase | 1 | $10.00 | $10.00 | Bus bar landing to PFC board |
 
-**Zone B subtotal: $257.50 @100**
-
-> [!warning] Supply Risk
-> MSCSM120VR1M16CTPAG is **single-source** (Microchip only), 12–18 week lead time. Fallback: 18 discrete devices (6× MOSFETs + 12× SiC Schottky diodes) at +$30–50.
+**Zone MCB subtotal: $29.50 @100**
 
 ---
 
-## 4. Zone C — DC Bus Capacitors
+## 4. Component Count Summary
 
-| # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
-|---|-----------|-------------------|-----|-----------|----------|-------|
-| 13 | Main bus electrolytic | Nichicon UBY 450 V 470 µF **125 °C** | 4 | $12.00 | $48.00 | 2 series per rail, split bus 700–920 VDC |
-| 14 | Film snubber | EPCOS B32778 500 V 20 µF polypropylene | 2 | $15.00 | $30.00 | Low-ESR, high-frequency bypass |
-| 15 | Bus midpoint balance | 100 µF 450 V electrolytic 125 °C | 2 | $6.00 | $12.00 | Voltage balancing |
-
-**Zone C subtotal: $90.00 @100**
-
-> [!note] Why 125 °C?
-> PFC heatsink reaches 95–99 °C worst case. Standard 105 °C electrolytics fail the 120,000-hour MTBF target at that ambient. Alt: Nippon Chemi-con KMZ 450 V 125 °C (pin-compatible).
-
----
-
-## 5. Zone D — DC Output / Contactor
-
-| # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
-|---|-----------|-------------------|-----|-----------|----------|-------|
-| 16 | Output contactor | TE EV200HAANA, 1000 VDC, 200 A, 24 VDC coil | 1 | $45.00 | $45.00 | Pre-charge via firmware-controlled ramp |
-| 17 | Output current sensor | LEM HTFS 200-P or shunt + isolator | 1 | $10.00 | $10.00 | Feedback for CC/CV control |
-
-**Zone D subtotal: $55.00 @100**
-
----
-
-## 6. Component Count Summary
-
-| Category | Unique Parts | Total Qty | Cost @100 |
-|----------|-------------|-----------|-----------|
-| Power entry (Zone P) | 2 | 4 | $21.00 |
-| EMI filter (Zone A) | 8 | 28 | $110.10 |
-| Vienna PFC (Zone B) | 2 | 4 | $257.50 |
-| DC bus caps (Zone C) | 3 | 8 | $90.00 |
-| DC output (Zone D) | 2 | 2 | $55.00 |
-| **AC-Entry Total** | **17** | **46** | **$533.60** |
+| Category | Unique Parts | Cost @100 |
+|----------|-------------|-----------|
+| Power entry (Zone P) | 2 | $21.00 |
+| EMI filter (Zone A) | 8 | $110.10 |
+| Circuit breaker (Zone MCB) | 3 | $29.50 |
+| **AC-Entry Total** | **~13** | **$160.60** |
 
 | Volume | Board Cost |
 |--------|-----------|
-| @100 | $533.60 |
-| @500 | $428.00 |
+| @100 | $160.60 |
+| @500 | ~$130.00 |
 
 ---
 
-## 7. PCB Cost
+## 5. PCB Cost
 
 | Item | @100 | @500 |
 |------|------|------|
-| AC-Entry PCB fab (6L, 3 oz, 300×180 mm) | $135.00 | $95.00 |
+| AC-Entry PCB fab (4L, 2 oz, ~280×130 mm) | $45.00 | $32.00 |
 
 ---
 
-## 8. Related Notes
+## 6. Related Notes
 
-- [[03-Microchip SiC Device Selection]] — PFC module trade study
+- [[02-PFC Board]] — Vienna PFC, DC bus caps, and DC output components (migrated from former Zones B/C/D)
 - [[05-EMI Filter Design]] — Filter design calculations
 - [[02-DC-DC Board]] — Downstream DAB converter

@@ -4,27 +4,28 @@ Design documentation for a **30 kW DC fast-charging power module** intended for 
 
 ## Key Specifications
 
-| Parameter | Value |
-|-----------|-------|
-| Input | 3-phase 260–530 VAC, up to 60 A, PF ≥ 0.99 |
-| Output | 150–1000 VDC, 0–100 A, 30 kW constant power |
-| Efficiency | > 96% peak (SiC-based, targeting > 98%) |
-| Topology | Vienna Rectifier PFC + 3-phase interleaved DAB DC-DC |
-| Controller | dsPIC33CH512MP506 (dual-core, 200 MHz, HS-PWM) |
-| Stacking | 5 modules via CAN bus → 150 kW |
-| Form factor | ~455 × 300 × 94 mm, fan-cooled, < 17 kg |
-| Standards | IEC 61851-23, IEC 62368-1, UL 2202, CE, OCPP 1.6, ISO 15118 |
+| Parameter   | Value                                                       |
+| ----------- | ----------------------------------------------------------- |
+| Input       | 3-phase 260–530 VAC, up to 60 A, PF ≥ 0.99                  |
+| Output      | 150–1000 VDC, 0–100 A, 30 kW constant power                 |
+| Efficiency  | > 96% peak (SiC-based, targeting > 98%)                     |
+| Topology    | Vienna Rectifier PFC + 3-phase interleaved DAB DC-DC        |
+| Controller  | dsPIC33CH512MP506 (dual-core, 200 MHz, HS-PWM)              |
+| Stacking    | 5 modules via CAN bus → 150 kW                              |
+| Form factor | 482 × 320 × 133.5 mm (3U 19" rack), fan-cooled, ~18 kg     |
+| Standards   | IEC 61851-23, IEC 62368-1, UL 2202, CE, OCPP 1.6, ISO 15118 |
 
 ## Multi-Board Architecture
 
-The PDU is split into 4 separate PCBs interconnected by power bus bars and signal harnesses:
+The PDU is split into 5 separate PCBs interconnected by power bus bars and signal harnesses, housed in a 3U 19" rack enclosure with a single shared heatsink:
 
-| Board | Function | Layers | Size |
-|-------|----------|--------|------|
-| **AC-Entry** | AC input protection, EMI filter, Vienna PFC, DC bus caps, DC output contactor | 6 | 300 × 180 mm |
-| **DC-DC** | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm |
-| **Controller** | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm |
-| **Aux PSU** | Isolated supplies — gate drive (+18 V/−5 V), logic (3.3/5 V), fan (12 V) | 4 | 100 × 80 mm |
+| Board | Designation | Function | Layers | Size | Mount |
+|-------|-------------|----------|--------|------|-------|
+| **AC-Entry** | AC-ENTRY-02 | AC input protection, EMI filter, DIN-rail MCB; Controller piggyback | 4 | ~280 × 130 mm | Vertical, front panel |
+| **PFC** | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 × 180 mm | Heatsink, horizontal |
+| **DC-DC** | DAB-01 | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm | Heatsink, horizontal |
+| **Controller** | CTRL-01 | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm | Piggyback on AC-Entry |
+| **Aux PSU** | AUX-PSU-02 | Isolated supplies — gate drive (+18 V/−5 V), logic (3.3/5 V), fan (12 V) | 4 | ~180 × 60 mm | Heatsink, horizontal |
 
 ## Repository Structure
 
@@ -55,17 +56,19 @@ pdu-docs/
 │   ├── 10-Mechanical Integration.md  # Enclosure,heatsink,fans,bus bars,assembly
 │   │
 │   └── 07-PCB-Layout/                # Multi-board PCB layout documentation
-│       ├── __init.md                  # 4-board overview and design targets
+│       ├── __init.md                  # 5-board overview and design targets
 │       ├── 00-Board Partitioning.md   # Inter-board interfaces, connectors, grounding
-│       ├── AC-Entry/                  # Merged AC-Entry board (8 docs)
+│       ├── AC-Entry/                  # AC input + EMI filter + MCB (8 docs)
 │       │   ├── __init.md
 │       │   ├── 00-Merger Rationale.md
 │       │   ├── 01-Stack-Up and Layer Assignment.md
 │       │   ├── 02-Power Loop Analysis.md
-│       │   ├── 03-Gate Driver Layout.md
+│       │   ├── 03-Gate Driver Layout.md  (redirect → PFC board)
 │       │   ├── 04-Thermal Layout.md
 │       │   ├── 05-EMI-Aware Layout.md
 │       │   └── 06-Creepage and Clearance.md
+│       ├── PFC/                       # Vienna PFC + DC bus + contactor (new)
+│       │   └── __init.md
 │       ├── DC-DC/                     # DAB converter board (7 docs)
 │       │   ├── __init.md
 │       │   ├── 01-Stack-Up and Layer Assignment.md
@@ -88,7 +91,7 @@ pdu-docs/
 │       │   ├── 03-Thermal Layout.md
 │       │   ├── 04-Output Filtering and Regulation.md
 │       │   └── 05-Safety and Isolation.md
-│       └── (Power-Entry/ and AC-DC/ removed — merged into AC-Entry)
+│       └── (Power-Entry/ and AC-DC/ deprecated — content split across AC-Entry + PFC)
 │
 │   └── 12-Project-Management/            # Consolidated project management
 │       ├── __init.md                     # Epic overview, Gantt, milestones, gate reviews
@@ -139,7 +142,7 @@ pdu-docs/
 | 06 | **Firmware Architecture** — dsPIC33CH512MP506 HS-PWM, control loops, CAN | Draft |
 | 06 | **Firmware Design** — Implementation details: state machine, ramps, faults, light-load mode, CAN master, ADC/DMA, NP balance (8 sub-documents) | Draft |
 | 07 | **BOM and Cost Analysis** — Component selection, cost at volume | Draft |
-| 07 | **PCB Layout** — Multi-board layout across 4 PCBs (30 sub-documents) | Draft |
+| 07 | **PCB Layout** — Multi-board layout across 5 PCBs (~35 sub-documents) | Draft |
 | 08 | **Power-On Sequence** — Startup/shutdown, inrush, pre-charge | Draft |
 | 09 | **Protection and Safety** — OVP/OCP/OTP, insulation, hipot, compliance | Draft |
 | 10 | **Mechanical Integration** — Enclosure, heatsink, fans, bus bars | Draft |
@@ -147,12 +150,13 @@ pdu-docs/
 
 ### PCB Layout (`docs/07-PCB-Layout/`)
 
-The PCB layout section contains **30 documents** organized by board:
+The PCB layout section contains **~35 documents** organized by board:
 
-- **AC-Entry Board** (8 docs) — 6-layer 3oz outer, EMI filter, Vienna PFC, NTC/relay, DC output contactor, 4 voltage domains, 2 PCB slots
+- **AC-Entry Board** (8 docs) — 4-layer 2oz, ~280×130mm vertical, EMI filter, NTC/relay, DIN-rail MCB, Controller piggyback
+- **PFC Board** (1 doc) — 6-layer 3oz outer, ~250×180mm, Vienna PFC, DC bus caps, DC output contactor, heatsink-mounted
 - **DC-DC Board** (7 docs) — 6-layer, DAB primary loop (≤8 nH, critical margin), 4 kV primary-secondary isolation
 - **Controller Board** (6 docs) — 4-layer digital, signal integrity, CAN/OCPP/ISO 15118 interfaces
-- **Aux PSU Board** (6 docs) — 4-layer, flyback converter, reinforced isolation from 920 VDC bus
+- **Aux PSU Board** (6 docs) — 4-layer, ~180×60mm elongated, flyback converter, reinforced isolation from 920 VDC bus
 
 ### Research Notes (`research/`)
 

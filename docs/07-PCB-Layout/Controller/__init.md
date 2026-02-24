@@ -7,7 +7,10 @@ aliases: [Controller Board, Control PCB]
 
 # Controller Board — Overview
 
-This document describes the **Controller Board** for the 30 kW EV Charger PDU. The board hosts the central MCU and all supervisory, sensing, and communication electronics. It is physically separated from the power stages by a minimum of 50 mm and connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry (Vienna PFC)]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC (DAB)]] boards via signal harness cables.
+This document describes the **Controller Board** for the 30 kW EV Charger PDU. The board hosts the central MCU and all supervisory, sensing, and communication electronics. It is physically separated from the power stages and connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC (DAB)]] boards via signal harness cables.
+
+> [!note] Controller Mounting
+> The Controller board mounts on the back face of the vertical AC-Entry board via 4x M3 nylon standoffs (12mm height). This places the Controller in the cool intake plenum between the AC-Entry board and the front panel, at near-ambient temperature. The S4 harness (relay drives) connects directly to the AC-Entry board (~50mm). The S1 (PFC PWM) and S5 (contactor drive) harnesses route to the PFC board on the heatsink (~150-200mm).
 
 ## 1. Board Summary
 
@@ -61,11 +64,11 @@ The dsPIC33CH512MP506 HS-PWM peripheral generates all gate-drive PWM signals:
 | Channel group | Destination | Signals | Switching freq |
 |---|---|---|---|
 | HS-PWM A/B/C | Vienna PFC (3-phase) | 6 complementary outputs | up to 100 kHz |
-| HS-PWM D/E/F | LLC DC-DC (3-phase) | 6 complementary outputs | up to 500 kHz |
+| HS-PWM D/E/F | DAB DC-DC (3-phase) | 6 complementary outputs | up to 200 kHz |
 
 - Resolution: 184 ps (5.44 GHz equivalent counter clock)
 - Dead-time insertion handled in hardware
-- Outputs routed to P1 (PFC) and P2 (LLC) harness connectors
+- Outputs routed to P1 (PFC) and P2 (DAB) harness connectors
 
 ### 3.2 Analog Sensing
 
@@ -142,7 +145,7 @@ The 120 x 100 mm board area is divided into functional zones:
 | Gerber release | Not started |
 
 > [!warning] Clearance requirement
-> The controller board must maintain a minimum **50 mm physical separation** from all power-stage PCBs. Harness cables between boards should be shielded twisted-pair where carrying analog sense signals.
+> The controller board is physically separated from all power-stage PCBs by the vertical AC-Entry board, which acts as a barrier between the cool intake plenum (Controller side) and the heatsink compartment (PFC/DC-DC side). Harness cables between boards should be shielded twisted-pair where carrying analog sense signals.
 
 ## Revision History
 
@@ -150,3 +153,4 @@ The 120 x 100 mm board area is divided into functional zones:
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506: updated MCU references, debug interface, peripheral names |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated for 5-board / 3U rack restructure: piggyback mounting on AC-Entry back face, DAB PWM references (was LLC), clearance via AC-Entry board barrier |

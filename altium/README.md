@@ -4,25 +4,32 @@ Multi-board Altium Designer workspace for the 30 kW PDU-Micro power delivery uni
 
 ## Workspace Structure
 
-Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 board projects.
+Open `PDU-Micro.DsnWrk` in Altium Designer to load all 5 board projects.
 
 | Project | Board | Description |
 |---------|-------|-------------|
-| `PDU-AC-Entry.PrjPcb` | AC-ENTRY-01 | EMI filter + surge/inrush + Vienna PFC + DC bus caps |
-| `PDU-DC-DC.PrjPcb` | DC-DC-01 | 3-phase interleaved DAB with 24× SiC MOSFETs |
-| `PDU-Control.PrjPcb` | CTRL-01 | dsPIC33CH512MP506, sensing, gate driver interfaces |
-| `PDU-Interface.PrjPcb` | IF-01 | CAN-FD, OCPP/Ethernet, status LEDs, aux PSU |
+| `PDU-AC-Entry.PrjPcb` | AC-ENTRY-02 | EMI filter + surge/inrush + DIN-rail MCB (~280×130mm, 4L, vertical) |
+| `PDU-PFC.PrjPcb` | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG) + DC bus caps + contactor (~250×180mm, 6L) |
+| `PDU-DC-DC.PrjPcb` | DAB-01 | 3-phase interleaved DAB with 24× SiC MOSFETs (250×180mm, 6L) |
+| `PDU-Control.PrjPcb` | CTRL-01 | dsPIC33CH512MP506, sensing, gate driver interfaces (120×100mm, 4L) |
+| `PDU-Aux-PSU.PrjPcb` | AUX-PSU-02 | Isolated supplies — gate drive, logic, fan, standby (~180×60mm, 4L) |
 
 ## Schematic Sheets
 
-### AC-Entry (7 sheets)
+### AC-Entry (5 sheets)
 - `AC-Entry-Top` — Top-level block diagram
 - `EMI-Filter` — Common-mode + differential-mode EMI filter
-- `Surge-Inrush` — MOV surge protection, NTC inrush limiter, precharge relay
+- `Surge-Inrush` — MOV surge protection, NTC inrush limiter, bypass relay
+- `MCB-Zone` — D-curve 63A 3-pole DIN-rail MCB, DIN rail segment
+- `Connectors-AC-Entry` — P1a (AC input), P1b (bus bar to PFC), S4 (Controller relay drives)
+
+### PFC (7 sheets)
+- `PFC-Top` — Top-level block diagram
 - `Vienna-PFC` — MSCSM120VR1M16CTPAG SiC module, PFC power stage
 - `DC-Bus-Capacitors` — DC bus capacitor bank (800V nominal)
 - `Gate-Drivers-PFC` — Isolated gate drivers for Vienna rectifier
-- `Connectors-AC-Entry` — Board-to-board power connectors, harness interface
+- `DC-Output-Contactor` — 60A contactor, pre-charge resistor, voltage dividers
+- `Connectors-PFC` — P1b (from AC-Entry), P2 (to DC-DC), P3a/P3b (DC output), S1/S5 (Controller)
 
 ### DC-DC (8 sheets)
 - `DC-DC-Top` — Top-level block diagram
@@ -43,13 +50,12 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 board projects.
 - `Debug-UART-SWD` — UART header, PICkit 5 debug connector
 - `Connectors-Control` — Board-to-board signal connectors
 
-### Interface (6 sheets)
-- `Interface-Top` — Top-level block diagram
-- `CAN-FD-Bus` — External CAN-FD for 5-module stacking
-- `OCPP-Ethernet` — Ethernet PHY, RJ45, OCPP 1.6 interface
-- `Status-LEDs` — System status, fault indicators
-- `External-Connectors` — DC output terminals, AC input terminals, PE
-- `Aux-PSU` — Auxiliary power supply (standby, fan, relay drivers)
+### Aux PSU (5 sheets)
+- `Aux-PSU-Top` — Top-level block diagram
+- `Primary-Flyback` — Isolated flyback converter from DC bus
+- `Gate-Drive-Rails` — +18V/−5V × 15 outputs (6 PFC + 9 DAB)
+- `Logic-Fan-Standby` — +3.3V, +5V, +12V fan, +24V contactor coil
+- `Connectors-Aux-PSU` — P4a/P4b (gate drive), F1–F3 (fans)
 
 ## Libraries
 
