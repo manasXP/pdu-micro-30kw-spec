@@ -16,7 +16,7 @@ This document describes the power distribution network (PDN) for the Controller 
 | 5 V isolated | 5.0 V ±3% | On-board isolated DC-DC (Mornsun B2405S-2WR3), 24V→5V | 400 mA | CAN transceiver (MCP2562FD), digital ICs |
 | 3.3 V digital (VDD) | 3.3 V ±3% | LDO from 5 V (TPS7A2033) | 300 mA | MCU, W5500, QCA7000, EEPROM |
 | 3.3 V analog (AVDD) | 3.3 V ±1% | LDO from 5 V (TPS7A20, existing) | 50 mA | ADC VREF, op-amps (OPA2376) |
-| 12 V | 12.0 V ±5% | On-board buck converter (Mornsun K7812MT-500R3), 24V→12V | 1.5 A | Fan supply (3× rear exhaust fans only) |
+| 12 V | 12.0 V ±5% | On-board buck converter (Mornsun K7812MT-500R3), 24V→12V | 1.5 A | Fan supply (3× front exhaust fans only) |
 
 ## 2. P6 Power Input Connector (24V DC Bus)
 
@@ -326,7 +326,7 @@ L3 Power Plane Map
 | MCP2562FD CAN transceiver | 5 V | 70 | 350 |
 | Misc (LEDs, pull-ups, EEPROM) | 3.3 V | 30 | 99 |
 | **Total (excl. fans/relays)** | — | **658** | **2,291** |
-| Fans (3× rear exhaust, from K7812MT buck) | 12 V | 1500 | 18,000 |
+| Fans (3× front exhaust, from K7812MT buck) | 12 V | 1500 | 18,000 |
 
 > [!tip] Thermal note
 > Total board dissipation (excluding fan pass-through) is approximately 2.3 W. This is easily handled by natural convection in an enclosed PDU, but the board will also benefit from forced airflow from the fans it controls. No heatsinks are required on any controller board component.

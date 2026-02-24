@@ -9,7 +9,7 @@ status: draft
 > [!summary] Overview
 > The 30 kW PDU is split into **4 PCBs plus a DIN-rail industrial PSU** (Meanwell WDR-120-24, replacing the former Aux PSU board) interconnected by power bus bars, signal harnesses, and a 24 VDC distribution bus. This document defines the rationale for the split, the physical interfaces between boards, and the connector/harness specifications.
 >
-> The AC-Entry board (formerly AC-ENTRY-01) has been partially un-merged: the Vienna PFC stage (Zone B), DC bus capacitors (Zone C), and DC output contactor (Zone D) have moved to a new dedicated **PFC board** (PFC-01). The AC-Entry board (AC-ENTRY-02) retains only Zones P+A — AC input protection (NTC, bypass relay) and EMI filter. This split is driven by the Option A 3U rack layout where the AC-Entry board mounts vertically as a front-panel air baffle and cannot carry heavy power components requiring heatsink contact.
+> The AC-Entry board (formerly AC-ENTRY-01) has been partially un-merged: the Vienna PFC stage (Zone B), DC bus capacitors (Zone C), and DC output contactor (Zone D) have moved to a new dedicated **PFC board** (PFC-01). The AC-Entry board (AC-ENTRY-02) retains only Zones P+A — AC input protection (NTC, bypass relay) and EMI filter. This split is driven by the Option A 3U rack layout where the AC-Entry board mounts vertically as a rear-panel air baffle and cannot carry heavy power components requiring heatsink contact.
 
 ## 1. Rationale for Multi-Board Architecture
 
@@ -20,10 +20,10 @@ status: draft
 | Voltage domain separation | AC input (530 VAC), DC bus (920 VDC), and output (1000 VDC) require careful creepage management | PFC board uses PCB slots between voltage domains; DC-DC board handles primary-secondary isolation |
 | Serviceability | A single large board is expensive to rework or replace | Individual boards can be swapped independently |
 | Stacking modularity | 5-module 150 kW system needs identical power stages | Power boards are standardized; controller can vary per application |
-| Vertical AC-Entry mounting | Option A 3U rack layout mounts AC-Entry vertically as an air baffle — board cannot carry heavy PFC components or contact a heatsink | PFC stage moved to a dedicated horizontal board on the heatsink; AC-Entry carries only low-power EMI filter and protection |
+| Vertical AC-Entry mounting | Option A 3U rack layout mounts AC-Entry vertically as an air baffle on the rear panel — board cannot carry heavy PFC components or contact a heatsink | PFC stage moved to a dedicated horizontal board on the heatsink; AC-Entry carries only low-power EMI filter and protection |
 
 > [!note] Partial Un-Merger of AC-Entry Board
-> Rev 0.3 merged the Power Entry and AC-DC boards into a single AC-Entry board (AC-ENTRY-01) to eliminate the P1b harness. The Option A 3U rack layout (see [[10-Mechanical Integration - Layout Options]]) mounts AC-Entry vertically on the front panel as an air baffle, which precludes heatsink mounting for the Vienna PFC module. Zones B/C/D have therefore been split off to a new PFC board (PFC-01) that mounts horizontally on the shared heatsink alongside the DC-DC board.
+> Rev 0.3 merged the Power Entry and AC-DC boards into a single AC-Entry board (AC-ENTRY-01) to eliminate the P1b harness. The Option A 3U rack layout (see [[10-Mechanical Integration - Layout Options]]) mounts AC-Entry vertically on the rear panel as an air baffle, which precludes heatsink mounting for the Vienna PFC module. Zones B/C/D have therefore been split off to a new PFC board (PFC-01) that mounts horizontally on the shared heatsink alongside the DC-DC board.
 >
 > The P1b harness **returns** in a shorter form (~80–120 mm bus bar vs. the original ~200 mm), with lower parasitic inductance (~5–8 nH vs. ~12 nH original). The net cost increase of the shorter bus bar (~$8–12) is offset by the mechanical simplicity of the vertical AC-Entry mounting and improved thermal performance.
 
@@ -45,33 +45,33 @@ status: draft
 │                                                                     │
 │  FRONT PANEL                                              REAR PANEL│
 │  ┌───────────┐                                         ┌───────────┐│
-│  │ AC-Entry  │     ┌─────────────────────────────┐     │ Exhaust   ││
-│  │ (vertical │     │   SHARED HEATSINK            │     │ Fans      ││
-│  │  280×130) │ P1b │   (~400 × 280 mm)            │     │           ││
-│  │           │═══> │                               │     │ DC Output ││
-│  │ AC In ──> │     │  ┌──────────┐ ┌──────────┐  │     │ (P3b)     ││
-│  │ [NTC]     │     │  │ PFC Board│ │ DC-DC    │  │     │           ││
-│  │ [EMI Filt]│     │  │ PFC-01   │ │ Board    │  │     │           ││
-│  │           │     │  │ 250×180  │ │ DAB-01   │  │     │           ││
-│  │ Controller│     │  │          │ │ 250×180  │  │     │           ││
-│  │ (piggyback│     │  │ [Vienna] │ │ [DAB]    │  │     │           ││
-│  │  on back  │     │  │ [DC Caps]│ │ [Xfmrs]  │  │     │           ││
-│  │  face)    │     │  │ [Contctr]│ │          │  │     │           ││
+│  │ Exhaust   │     ┌─────────────────────────────┐     │ AC-Entry  ││
+│  │ Fans      │     │   SHARED HEATSINK            │     │ (vertical ││
+│  │           │     │   (~400 × 280 mm)            │     │  280×130) ││
+│  │ DC Output │     │                               │ P1b │           ││
+│  │ (P3b)     │     │  ┌──────────┐ ┌──────────┐  │<═══│ AC In ──> ││
+│  │           │     │  │ DC-DC    │ │ PFC Board│  │     │ [NTC]     ││
+│  │           │     │  │ Board    │ │ PFC-01   │  │     │ [EMI Filt]││
+│  │           │     │  │ DAB-01   │ │ 250×180  │  │     │           ││
+│  │           │     │  │ 250×180  │ │          │  │     │ Controller││
+│  │           │     │  │ [DAB]    │ │ [Vienna] │  │     │ (piggyback││
+│  │           │     │  │ [Xfmrs]  │ │ [DC Caps]│  │     │  on back  ││
+│  │           │     │  │          │ │ [Contctr]│  │     │  face)    ││
 │  │           │     │  └──────────┘ └──────────┘  │     │           ││
-│  │ CTRL-01   │     │                               │     │           ││
-│  │ 120×100   │     └─────────────────────────────┘     └───────────┘│
-│  │           │                                                       │
-│  │ [DIN Rail]│  ← DIN-rail PSU: Meanwell WDR-120-24                 │
-│  │ [WDR-120 ]│    (24V/5A, 120W) — 24V bus to all boards            │
-│  │ [  -24   ]│                                                       │
-│  └───────────┘                                                       │
+│  │           │     │                               │     │ CTRL-01   ││
+│  └───────────┘     └─────────────────────────────┘     │ 120×100   ││
+│                                                         │           ││
+│                  DIN-rail PSU: Meanwell WDR-120-24 →   │ [DIN Rail]││
+│                    (24V/5A, 120W) — 24V bus to all →   │ [WDR-120 ]││
+│                                          boards    →   │ [  -24   ]││
+│                                                         └───────────┘│
 │                                                                     │
-│  ← Airflow direction (front intake, rear exhaust)                   │
+│  Airflow direction (rear intake, front exhaust) →                   │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 > [!note] AC-Entry as Air Baffle
-> The AC-Entry board mounts vertically on the front panel, spanning the enclosure width. It acts as an air baffle, directing intake airflow over the heatsink. The Controller board (CTRL-01) piggybacks on the rear face of the AC-Entry board, keeping signal harnesses short. The PFC and DC-DC boards mount horizontally on the shared heatsink (~400 x 280 mm) behind the AC-Entry board. The Meanwell WDR-120-24 DIN-rail PSU mounts on a short DIN rail section near the front panel / MCB area, in the cool intake plenum. DC output exits through the rear panel.
+> The AC-Entry board mounts vertically on the rear panel, spanning the enclosure width. It acts as an air baffle, directing intake airflow over the heatsink. The Controller board (CTRL-01) piggybacks on the front face of the AC-Entry board (facing the enclosure interior), keeping signal harnesses short. The PFC and DC-DC boards mount horizontally on the shared heatsink (~400 x 280 mm) in front of the AC-Entry board. The PFC board is positioned at the rear half of the heatsink (near AC-Entry / P1b bus bar) and the DC-DC board at the front half (near the front panel). The Meanwell WDR-120-24 DIN-rail PSU mounts on a short DIN rail section near the rear panel / MCB area, in the cool intake plenum. DC output exits through the front panel.
 
 ## 4. Power Interfaces
 
@@ -100,7 +100,7 @@ status: draft
 - Material: Copper, 1.5 mm thick, tin-plated
 - Width: >=15 mm per phase (for 60 A with <30 deg C rise)
 - 3-phase laminated stack with 0.2 mm Kapton insulation between phases
-- Length: ~80–120 mm (AC-Entry front panel to PFC board on heatsink)
+- Length: ~80–120 mm (AC-Entry rear panel to PFC board on heatsink)
 - Parasitic inductance: ~5–8 nH (improved from ~12 nH in original 200 mm design)
 
 ### 4.3 P2: PFC Board --> DC-DC Board (DC Bus)
@@ -131,7 +131,7 @@ DC-DC output returns to the PFC board where the output contactor (TE EV200) resi
 
 ### 4.5 P3b: PFC Board --> DC Output (External)
 
-DC output is routed through the output contactor (TE EV200) on the PFC board before reaching the external connector on the rear panel.
+DC output is routed through the output contactor (TE EV200) on the PFC board before reaching the external connector on the front panel.
 
 | Pin | Signal | Rating | Connector |
 |-----|--------|--------|-----------|
@@ -155,7 +155,7 @@ The Meanwell WDR-120-24 DIN-rail PSU provides a centralized 24 VDC / 5 A (120 W)
 - Wire gauge: 20 AWG (2.7 A max at 65 W / 24 V)
 - Connector: Molex Micro-Fit 3.0 2-pin (43025-0200 / 43020-0201)
 - Total load: ~72 W (well within 120 W capacity)
-- Harness routing: from DIN rail near front panel, along enclosure sidewall to heatsink-mounted boards
+- Harness routing: from DIN rail near rear panel, along enclosure sidewall to heatsink-mounted boards
 
 > [!tip] SELV Voltage
 > The 24 VDC bus is Safety Extra-Low Voltage (SELV) per IEC 62368-1. No creepage/clearance concerns between 24V conductors and accessible parts. This simplifies receiving board layout — no isolation barriers needed for 24V input.
@@ -182,7 +182,7 @@ The Meanwell WDR-120-24 DIN-rail PSU provides a centralized 24 VDC / 5 A (120 W)
 | 12 | GND_SENSE | Analog ground reference | -- |
 
 > [!note] S1 Routing
-> The S1 harness routes from the Controller board (piggyback on AC-Entry back face at the front panel) through the enclosure to the PFC board on the heatsink. Maximum harness length <=200 mm.
+> The S1 harness routes from the Controller board (piggyback on AC-Entry at the rear panel) to the PFC board on the rear half of the heatsink. Both boards are at the rear of the enclosure, so the harness is short — ~100–150 mm.
 
 ### 5.2 S2: Controller --> DC-DC Board (DAB Control Harness)
 
@@ -207,8 +207,10 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 | 15 | FAULT_DAB | Open-drain, active low | -- |
 | 16 | GND_SENSE | Analog ground reference | -- |
 
-> [!note] S2 Pin Count
+> [!note] S2 Pin Count and Routing
 > The DAB converter requires active switches on both primary and secondary bridges (12 PWM signals total), compared to 6 for the former LLC topology (3 primary half-bridges + 3 synchronous rectifier drives). The harness uses a 16-pin Pico-Lock. If routing becomes congested, a secondary harness S2b may be introduced to split primary and secondary PWM groups.
+>
+> The S2 harness routes from the Controller board (rear panel) to the DC-DC board on the front half of the heatsink. This is the longest signal harness in the enclosure — ~200–250 mm.
 
 ### 5.3 S3: Controller --> CAN Bus (External)
 
@@ -246,7 +248,7 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 | 4 | GND | Signal ground reference | -- |
 
 > [!note] S5 Routing
-> The S5 harness routes from the Controller board (piggyback on AC-Entry back face) through the enclosure to the PFC board on the heatsink. Maximum harness length <=200 mm. The contactor coil driver MOSFET resides on the PFC board, keeping high-current coil wiring local.
+> The S5 harness routes from the Controller board (piggyback on AC-Entry at the rear panel) to the PFC board on the rear half of the heatsink. Both boards are at the rear of the enclosure, so the harness is short — ~100–150 mm. The contactor coil driver MOSFET resides on the PFC board, keeping high-current coil wiring local.
 
 ## 6. Harness Design Rules
 
@@ -256,12 +258,12 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 1. **PWM signals:** Use twisted pairs (signal + ground return) — impedance ~100 ohm
 2. **Analog sense signals:** Use shielded twisted pairs with shield grounded at controller end only (avoids ground loops)
 3. **Power harness cables:** 20 AWG for 24V DC distribution bus (2.7 A max per drop); >=12 AWG for fan/relay feeds from Controller board
-4. **Harness length:** <=200 mm between any two boards (minimize propagation delay and EMI pickup)
+4. **Harness length:** <=250 mm between any two boards (minimize propagation delay and EMI pickup)
 5. **Separation:** Maintain >=20 mm between power bus bar and signal harness bundles
 6. **Connector keying:** Each harness uses a unique connector keying to prevent mis-mating
 
-> [!note] S1 and S5 Harness Routing
-> The S1 (PFC control) and S5 (contactor control) harnesses route from the Controller board on the AC-Entry back face at the front panel, through the enclosure interior, to the PFC board on the shared heatsink. Despite this longer path, both harnesses remain within the 200 mm maximum. S4 (relay control) is the shortest harness — Controller to AC-Entry is a direct piggyback connection or <=50 mm jumper.
+> [!note] Harness Routing Summary
+> The S1 (PFC control) and S5 (contactor control) harnesses route from the Controller board on the AC-Entry back face at the rear panel to the PFC board on the rear half of the heatsink — both are short (~100–150 mm). S2 (DAB control) is the longest harness, routing from the Controller at the rear to the DC-DC board at the front half of the heatsink (~200–250 mm). S4 (relay control) is the shortest harness — Controller to AC-Entry is a direct piggyback connection or <=50 mm jumper.
 
 ## 7. Grounding Strategy
 
@@ -300,7 +302,7 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 - [ ] Bus bar inductance P1b measured or simulated <8 nH
 - [ ] Bus bar inductance P2 measured or simulated <5 nH
 - [ ] All connector voltage ratings exceed working voltage + 20% margin
-- [ ] Harness length <=200 mm for S1, S2, S5; separation from bus bar >=20 mm
+- [ ] Harness length <=150 mm for S1, S5; <=250 mm for S2; separation from bus bar >=20 mm
 - [ ] S4 harness length <=50 mm (piggyback connection Controller to AC-Entry)
 - [ ] Each isolation domain independently tested (hipot per IEC 62368-1)
 - [ ] Connector keying prevents all possible mis-mating scenarios
@@ -335,3 +337,4 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 | 0.5 | 2026-02-24 | Manas Pradhan | Partial un-merger: 4-->5 board architecture for Option A 3U rack layout. AC-Entry (AC-ENTRY-02) retains Zones P+A only; new PFC board (PFC-01) carries Zones B/C/D. P1b bus bar returns (shorter, ~5–8 nH). New S5 harness for contactor control. S4 reduced to 6-pin (relay only). Controller piggyback on AC-Entry back face. Updated mechanical diagram, grounding (PFC PE bond), all interfaces and cross-references. |
 | 0.6 | 2026-02-24 | Manas Pradhan | Aux PSU elimination: replaced AUX-PSU-02 with Meanwell WDR-120-24 DIN-rail PSU + 24V DC bus. Removed P4/P5 connectors, added 24V distribution bus (S4.6). S4 pin 4 changed to +12V_COIL. Updated grounding, mechanical diagram, harness rules, and cross-references. |
 | 0.7 | 2026-02-24 | Manas Pradhan | Reverted relay coils to 24V (HE1AN-Q-DC24V): AC-Entry gets its own P6 24V bus drop (Drop 4), relay coils powered locally. S4 pin 4 changed from +12V_COIL to NC (spare). Controller 12V buck now fans only. Total 24V load updated to ~72W. |
+| 0.8 | 2026-02-24 | Manas Pradhan | Reversed panel layout to industry-standard AC-rear/DC-front: AC-Entry + DIN-rail PSU move to rear panel (intake side), DC output + exhaust fans move to front panel. Airflow changed to rear-intake/front-exhaust. S1 and S5 harnesses shortened to ~100–150 mm (Controller and PFC both at rear). S2 harness lengthened to ~200–250 mm (Controller at rear → DC-DC at front). Max harness rule updated to <=250 mm. |

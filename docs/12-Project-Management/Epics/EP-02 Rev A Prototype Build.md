@@ -12,7 +12,7 @@ created: 2026-02-22
 
 ## Epic Summary
 
-This epic covers receiving bare PCBs and components, assembling 5 Rev A prototype units across 5 boards each, performing board-level verification (smoke test, rail checks, MCU boot), and preparing units for firmware bring-up. Power devices and custom magnetics are hand-soldered; SMT passives are placed by PCBA service.
+This epic covers receiving bare PCBs and components, assembling 5 Rev A prototype units across 4 boards each (plus DIN-rail PSU), performing board-level verification (smoke test, rail checks, MCU boot), and preparing units for firmware bring-up. Power devices and custom magnetics are hand-soldered; SMT passives are placed by PCBA service.
 
 **Entry criteria:** Gerbers sent, component POs placed (EP-01 complete).
 **Exit criteria:** 5 units pass board-level test checklist; MCU runs blinky on target board.
@@ -35,7 +35,7 @@ This epic covers receiving bare PCBs and components, assembling 5 Rev A prototyp
 **Description:** Receive bare boards from fabricator. Perform incoming inspection: verify layer count, copper weight, surface finish (ENIG), board thickness, drill accuracy, impedance coupon test results (if ordered).
 
 **Acceptance criteria:**
-- [ ] All 5 board types received (6 sets each)
+- [ ] All 4 board types received (6 sets each) + DIN-rail PSUs (6 units)
 - [ ] Visual inspection: no delamination, scratches, or solder mask defects
 - [ ] Impedance test coupon within ±10% of target (Controller board: 50 ohm single-ended)
 - [ ] Stack-up cross-section matches specification (if ordered)
@@ -72,7 +72,7 @@ This epic covers receiving bare PCBs and components, assembling 5 Rev A prototyp
 
 **Description:** Hand-solder SiC MOSFETs (D2PAK-7L package), SiC Schottky diodes, gate driver ICs (Microchip-compatible isolated gate driver), EMI filter chokes, LLC transformer, resonant inductors, and bus bar connections. Apply thermal interface material under power devices.
 
-**Per unit (5 boards):**
+**Per unit (4 boards):**
 | Board | Hand-solder items |
 |-------|-------------------|
 | AC-DC | 6× SiC MOSFETs, 12× SiC diodes, EMI chokes, boost inductors |

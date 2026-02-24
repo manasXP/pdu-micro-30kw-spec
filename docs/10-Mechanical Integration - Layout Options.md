@@ -12,7 +12,7 @@ aliases: [Layout Options, Enclosure Layout Analysis]
 The original 4-board + dual-heatsink design (Option C, tiered shelf-bracket in a 455 x 300 x 106 mm enclosure) has been superseded by a 5-board + single-heatsink design (Option A) targeting a standard 3U 19" rack enclosure. The key architectural changes driving this revision are:
 
 1. **Single heatsink** (~400 x 280 mm) replaces the former dual PFC + DAB heatsinks, simplifying thermal management and assembly.
-2. **Vertical AC-Entry board** on the front panel acts as a natural air baffle, separating the cool intake plenum from the power zone.
+2. **Vertical AC-Entry board** on the rear panel acts as a natural air baffle, separating the cool intake plenum from the power zone.
 3. **5-board architecture** — the old AC-Entry board splits into a smaller AC-Entry (zones P + A + MCB) and a new PFC board (zones B/C/D), replacing the former 4-board design.
 4. **D-curve 63 A MCB** integrated on the AC-Entry board provides DIN-rail-mounted overcurrent protection and eliminates the need for an external breaker.
 
@@ -50,47 +50,48 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 
 ## 2. Option A: 3U 19" Rack — Single Heatsink + 5-Board Architecture — RECOMMENDED
 
-**Approach:** Adopt a standard 3U 19" rack enclosure. Replace the dual PFC + DAB heatsinks with a single combined heatsink (~400 x 280 mm). Split the old AC-Entry board into a vertical front-panel AC-Entry (zones P + A + MCB, ~280 x 130 mm) and a new heatsink-mounted PFC board (~250 x 180 mm, zones B/C/D). Controller piggybacks on the back of the vertical AC-Entry board in the cool intake plenum.
+**Approach:** Adopt a standard 3U 19" rack enclosure. Replace the dual PFC + DAB heatsinks with a single combined heatsink (~400 x 280 mm). Split the old AC-Entry board into a vertical rear-panel AC-Entry (zones P + A + MCB, ~280 x 130 mm) and a new heatsink-mounted PFC board (~250 x 180 mm, zones B/C/D). Controller piggybacks on the back of the vertical AC-Entry board in the cool intake plenum.
 
 ### 2.1 Board Architecture (5 Boards)
 
 | Board | Dimensions | Location | Content |
 |-------|-----------|----------|---------|
-| AC-Entry | ~280 x 130 mm | Vertical, front panel | Zone P (power entry), Zone A (EMI filter), D-curve 63 A 3-pole MCB |
+| AC-Entry | ~280 x 130 mm | Vertical, rear panel | Zone P (power entry), Zone A (EMI filter), D-curve 63 A 3-pole MCB |
 | PFC | ~250 x 180 mm | Heatsink-mounted (PFC zone) | Zone B (Vienna PFC), Zone C (DC bus), Zone D (DC output/contactor) |
 | DC-DC | 250 x 180 mm | Heatsink-mounted (DAB zone) | DAB converter (unchanged) |
 | Controller | 120 x 100 mm | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC (unchanged) |
-| DIN-Rail PSU | ~40 x 125 x 114 mm | DIN rail, near front panel | Meanwell WDR-120-24, 24V/5A SELV supply (replaces former Aux PSU board) |
+| DIN-Rail PSU | ~40 x 125 x 114 mm | DIN rail, near rear panel | Meanwell WDR-120-24, 24V/5A SELV supply (replaces former Aux PSU board) |
 
 ### 2.2 Layout (Top View)
 
 ```
     <──────────────────── 479 mm (internal) ────────────────────>
 
-    FRONT PANEL [AC IN] [CAN] [ETH] [LEDs]
+    FRONT PANEL [DC+] [DC−] [PE] [LEDs]        exhaust fans →
     ┌────────────────────────────────────────────────────────────┐ ^
-    │  ║ AC-Entry (vertical, 280×130)  ║   ← front panel plane  │ |
-    │  ║ P │ A │ MCB (DIN rail)        ║                         │ |
-    │  ║ Controller on back face       ║                         │ |
+    │  │                                                         │ |
+    │  │  ═══════ Single Heatsink (~400 × 280 mm) ═══════       │ |
+    │  │                                                         │ |
+    │  │  ┌──DC-DC Board──────────┐  P2   ┌──PFC Board──┐       │ |
+    │  │  │  250 × 180            │ bus   │  250 × 180  │       │ |
+    │  │  │  DAB converter        │ bar   │  Vienna PFC │       │ |
+    │  │  │                       │       │  Zones B/C/D│       │ |
+    │  │  │                       │       │             │       │ | 317
+    │  │  └───────────────────────┘       └─────────────┘       │ | mm
+    │  │                                         P1b bus bar     │ |
+    │  │                                         80-120mm        │ |
     │  ╠═══════════════════════════════╣                         │ |
     │  │   COOL INTAKE PLENUM          │                         │ |
     │  │   ←── airflow direction ──→   │                         │ |
     │  ╠═══════════════════════════════╣                         │ |
-    │  │                               │                         │ | 317
-    │  │  ┌──PFC Board──┐  P1b  ┌──DC-DC Board──────────┐       │ | mm
-    │  │  │  250 × 180  │ bus   │  250 × 180            │       │ |
-    │  │  │  Vienna PFC │ bar   │  DAB converter        │       │ |
-    │  │  │  Zones B/C/D│ 80-   │                       │       │ |
-    │  │  │             │ 120mm │                       │       │ |
-    │  │  └─────────────┘       └───────────────────────┘       │ |
-    │  │                                                         │ |
-    │  │  ═══════ Single Heatsink (~400 × 280 mm) ═══════       │ |
+    │  ║ AC-Entry (vertical, 280×130)  ║   ← rear panel plane   │ |
+    │  ║ P │ A │ MCB (DIN rail)        ║                         │ |
+    │  ║ Controller on back face       ║                         │ |
     │  │                                 ┌──────────────┐     │ |
     │  │                                 │ WDR-120-24   │     │ |
-    │  │                                 │ DIN-rail PSU │     │ |
-    │  │                                 └──────────────┘     │ v
+    │  │                                 │ DIN-rail PSU │     │ v
     └────────────────────────────────────────────────────────────┘
-    REAR PANEL        [DC+] [DC−] [PE]       airflow exhaust →
+    REAR PANEL  [AC IN] [CAN] [ETH]         ← intake air
 ```
 
 ### 2.3 Cross-Section (Side View)
@@ -100,21 +101,21 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 
     FRONT                                        REAR
     ┌─────────────────────────────────────────────┐  ^ 130 mm
-    │  ║AC-Entry║                                 │  | internal
-    │  ║vert.  ║    ← cool intake plenum →        │  |
-    │  ║130mm  ║                                  │  |
-    │  ║+Ctrl  ║                                  │  |
-    │  ║on back║                                  │  |
-    │  ╠═══════╣──────────────────────────────────│  |
-    │           ┌─ Power comps (15 mm) ─────────┐ │  |
-    │           │══ PFC/DC-DC PCBs (1.8 mm) ════│ │  |
-    │           │── TIM (0.25 mm) ──────────────│ │  |
-    │           │## HS BASE (8 mm) #############│ │  |
-    │           │|| HS FINS (40 mm) ||||||||||||│ │  |
-    │           └───────────────────────────────┘ │  |
+    │                                 ║AC-Entry║  │  | internal
+    │        ← cool intake plenum →   ║vert.  ║  │  |
+    │                                 ║130mm  ║  │  |
+    │                                 ║+Ctrl  ║  │  |
+    │                                 ║on back║  │  |
+    │──────────────────────────────────╠═══════╣  │  |
+    │ ┌─ Power comps (15 mm) ─────────┐           │  |
+    │ │══ PFC/DC-DC PCBs (1.8 mm) ════│           │  |
+    │ │── TIM (0.25 mm) ──────────────│           │  |
+    │ │## HS BASE (8 mm) #############│           │  |
+    │ │|| HS FINS (40 mm) ||||||||||||│           │  |
+    │ └───────────────────────────────┘           │  |
     │  ── BASEPLATE (1.6 mm) ───────────────────  │  v
     └─────────────────────────────────────────────┘
-              ↑ airflow front-to-rear ↑
+              ↑ airflow rear-to-front ↑
 ```
 
 ### 2.4 Parameters
@@ -136,11 +137,11 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 
 **Pros:**
 - **Single heatsink simplicity** — one heatsink replaces two, reducing BOM count, assembly steps, and thermal interface complexity
-- **Vertical AC-Entry as natural air baffle** — separates the cool front plenum from the hot power zone without a dedicated baffle part
+- **Vertical AC-Entry as natural air baffle** — separates the cool rear plenum from the hot power zone without a dedicated baffle part
 - **MCB integration** — D-curve 63 A 3-pole DIN-rail MCB on the AC-Entry board provides overcurrent protection and rides through 75 A inrush (1.2x rated)
 - **Standard 3U rack format** — widely available enclosure vendors, standard rack rails and mounting
 - **Controller in cool zone** — piggyback on AC-Entry back face keeps the dsPIC33CH512MP506 in the ambient-temperature intake plenum
-- **Front-to-rear airflow** — clean unidirectional airflow path from intake plenum through heatsink fins to rear exhaust
+- **Rear-to-front airflow** — clean unidirectional airflow path from rear intake plenum through heatsink fins to front exhaust; follows industry-standard AC-rear/DC-front convention for rack-mounted power equipment
 - 43 mm top clearance provides ample thermal and wiring margin
 - Room for future board expansion or additional filtering
 
@@ -290,7 +291,7 @@ Keeping full-size heatsinks (150 x 280 + 280 x 280 = 430 mm along x, 280 mm alon
 | Per-unit cost delta | +$10-20 | +$15-25 | **+$8-13** |
 | 5-module stack height | 15U | ~11U | **~12U** |
 | Thermal integrity | **Preserved (single HS)** | **Compromised** | Preserved (dual HS) |
-| Airflow architecture | **Front-to-rear, natural baffle** | Cross-flow | Cross-flow + air baffle |
+| Airflow architecture | **Rear-to-front, natural baffle** | Cross-flow | Cross-flow + air baffle |
 | Controller thermal zone | **Cool (intake plenum)** | Floor-mounted | Warm (above DC-DC) |
 | MCB integration | **Yes (DIN-rail on AC-Entry)** | No | No |
 | Serviceability | **Good** | Good | Acceptable (+5 min) |
@@ -324,16 +325,16 @@ At Ths ~ 92 C and 55 C ambient, the heatsink temperature is well within limits. 
 
 ### 6.2 Vertical AC-Entry as Air Baffle
 
-The AC-Entry board (~280 x 130 mm) mounts vertically on the front panel, oriented perpendicular to the heatsink-mounted power boards. This serves a dual purpose:
+The AC-Entry board (~280 x 130 mm) mounts vertically on the rear panel, oriented perpendicular to the heatsink-mounted power boards. This serves a dual purpose:
 
-1. **Air baffle** — physically separates the cool intake plenum (front) from the hot power zone (rear), forcing front-to-rear airflow through the heatsink fin channels
+1. **Air baffle** — physically separates the cool intake plenum (rear) from the hot power zone (front), forcing rear-to-front airflow through the heatsink fin channels
 2. **EMI filter plane** — Zone A (EMI filter components) sits between the AC input and the power section, providing a natural EMI boundary
 
 The vertical mounting eliminates the need for a dedicated air baffle part (previously required in Option C between PFC and DAB zones). The AC-Entry board itself is the baffle.
 
 ### 6.3 Controller on AC-Entry Back Face
 
-The Controller board (120 x 100 mm) piggybacks on the back face of the vertical AC-Entry board, facing into the cool intake plenum. This placement provides:
+The Controller board (120 x 100 mm) piggybacks on the back face of the vertical AC-Entry board, facing into the cool rear intake plenum. This placement provides:
 
 - **Ambient temperature operation** — the Controller sits in the intake airstream at near-ambient temperature, not in the 70-85 C warm zone above the DC-DC board (as in Option C)
 - **Short S1 harness** — direct connection to AC-Entry board (PFC PWM signals) with ~50 mm flex cable or board-to-board connector
@@ -435,9 +436,9 @@ Replaces the custom 455 x 300 x 106 mm enclosure (~$75-85). **Net enclosure delt
 |---|------|----------|------------|
 | R1 | **Single heatsink thermal coupling** — PFC and DAB share a heatsink; one subsystem's fault could thermally stress the other | Medium | Independent thermal zones on heatsink (PFC left, DAB right); per-zone NTC monitoring; firmware thermal derating acts per-zone independently |
 | R2 | **P1b bus bar inductance** — 5-8 nH adds loop inductance to the PFC input path | Low | 80-120 mm rigid bus bar is well within acceptable range for 66 kHz Vienna rectifier; snubber network on PFC board input if ringing observed |
-| R3 | **Vertical AC-Entry board vibration** — front-panel vertical mounting may see vibration from fan motors | Low | Board secured at top and bottom with edge-card guides; mass < 200 g; natural frequency > 150 Hz |
+| R3 | **Vertical AC-Entry board vibration** — rear-panel vertical mounting may see vibration from fan motors | Low | Board secured at top and bottom with edge-card guides; mass < 200 g; natural frequency > 150 Hz |
 | R4 | **Controller thermal coupling to AC-Entry** — piggyback mounting conducts heat from AC-Entry through standoffs | Low | Nylon standoffs (low thermal conductivity); AC-Entry Zone P/A dissipation < 5 W; Controller in intake plenum airstream |
-| R5 | **MCB mechanical stress** — DIN-rail MCB adds ~250 g cantilevered mass to vertical AC-Entry board | Medium | DIN rail bolted to front panel frame (not just PCB); MCB center of gravity within 40 mm of board plane; vibration test per IEC 60068-2-6 |
+| R5 | **MCB mechanical stress** — DIN-rail MCB adds ~250 g cantilevered mass to vertical AC-Entry board | Medium | DIN rail bolted to rear panel frame (not just PCB); MCB center of gravity within 40 mm of board plane; vibration test per IEC 60068-2-6 |
 | R6 | **15U stack height** — 3U more than Option C per 5-module stack | Low | Standard 20U-24U cabinets accommodate 15U stack with margin; for space-constrained sites, 4-module (12U, 120 kW) stacks available |
 
 ---
@@ -452,15 +453,15 @@ Replaces the custom 455 x 300 x 106 mm enclosure (~$75-85). **Net enclosure delt
 | 4 | Apply TIM to DAB zone of heatsink | Right side (~250 x 280 mm area) |
 | 5 | Mount DC-DC board on heatsink | 4x M3 standoffs + screws; MOSFET thermal pads on TIM |
 | 6 | Install P1b bus bar | Bolt AC-Entry output studs to PFC board input studs; torque to 1.5 Nm |
-| 7 | Install DIN rail on front panel | 2x M4 bolts to front panel frame |
+| 7 | Install DIN rail on rear panel | 2x M4 bolts to rear panel frame |
 | 8 | Snap MCB onto DIN rail | D-curve 63 A, 3-pole |
-| 9 | Mount AC-Entry board on front panel | Vertical, edge-card guides top and bottom; connect AC input terminals to MCB output |
+| 9 | Mount AC-Entry board on rear panel | Vertical, edge-card guides top and bottom; connect AC input terminals to MCB output |
 | 10 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs; board-to-board connector or flex cable for S1 harness |
-| 11 | Install WDR-120-24 DIN-rail PSU | Snap onto DIN rail near front panel; connect 24V DC bus harness to PFC, DC-DC, and Controller boards |
+| 11 | Install WDR-120-24 DIN-rail PSU | Snap onto DIN rail near rear panel; connect 24V DC bus harness to PFC, DC-DC, and Controller boards |
 | 12 | Connect S2 harness (Controller to DC-DC) | ~150-200 mm routed along heatsink edge |
 | 13 | Connect P2 bus bar (PFC DC output to DC-DC input) | ~22 mm direct connection between adjacent boards |
-| 14 | Connect fan power and PWM cables | Route to rear fan mounts |
-| 15 | Connect CAN bus and output terminals | Rear panel connectors |
+| 14 | Connect fan power and PWM cables | Route to front fan mounts |
+| 15 | Connect CAN bus, AC input, and DC output terminals | CAN and AC input on rear panel; DC output on front panel |
 | 16 | Install top cover | 6x M3 screws |
 
 ---
@@ -481,3 +482,4 @@ Replaces the custom 455 x 300 x 106 mm enclosure (~$75-85). **Net enclosure delt
 |-----|------|--------|---------|
 | 0.1 | 2026-02-24 | Manas Pradhan | Initial draft — dimensional conflict analysis, 3 layout options, Option C recommendation with shelf-bracket design |
 | 0.2 | 2026-02-24 | Manas Pradhan | Recommendation changed to Option A (3U rack, single heatsink, 5-board architecture); Option C marked as superseded; added detailed Option A justification, BOM, risk register, and assembly sequence |
+| 0.3 | 2026-02-24 | Manas Pradhan | Reversed panel layout to industry-standard AC-rear/DC-front convention; AC-Entry and DIN-rail PSU moved to rear panel; DC output and exhaust fans moved to front panel; airflow direction changed to rear-to-front; updated diagrams, assembly sequence, and risk register |

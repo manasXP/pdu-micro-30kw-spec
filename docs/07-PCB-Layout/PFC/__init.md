@@ -86,7 +86,7 @@ Three zones with PCB slots between voltage domains:
 ## 6. Thermal Considerations
 
 - Module baseplate bolts directly to heatsink via 4x M4 through PCB
-- Shared single heatsink with DC-DC and Aux PSU boards
+- Shared single heatsink with DC-DC board
 - Heatsink Rth_sa approximately 0.035 C/W (combined 400 x 280 mm)
 - PFC zone heat load: ~363 W
 - Combined heatsink temperature: Ths approximately 55 + 1054 x 0.035 = 91.9 C
@@ -97,7 +97,7 @@ Three zones with PCB slots between voltage domains:
 
 - PCB Slot 1 required between Zone B (AC switching) and Zone C (DC bus)
 - MSCSM120VR1M16CTPAG module requires cutout or edge-mount with 62 mm baseplate clearance
-- P1b input from AC-Entry board enters from board edge nearest to front panel
+- P1b input from AC-Entry board enters from board edge nearest to rear panel (AC-Entry is at rear)
 - Output contactor (TE EV200) requires ≥15 mm creepage from DC output copper to PE
 
 ## 8. Document Index

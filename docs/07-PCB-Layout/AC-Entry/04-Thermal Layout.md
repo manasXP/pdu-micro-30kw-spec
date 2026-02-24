@@ -43,10 +43,10 @@ All PFC power stage thermal management (MSCSM120VR1M16CTPAG module heatsink moun
 
 ### 3.1 Board Position and Airflow
 
-The AC-ENTRY-02 board is mounted **vertically** in the intake plenum of the 3U rack enclosure. Cool ambient air enters through the front panel ventilation slots and passes across the AC-Entry board before reaching the PFC and DC-DC heatsinks.
+The AC-ENTRY-02 board is mounted **vertically** in the intake plenum of the 3U rack enclosure. Cool ambient air enters through the rear panel ventilation slots and passes across the AC-Entry board before reaching the PFC and DC-DC heatsinks.
 
 ```
-    Front panel (cool air intake)
+    Rear panel (cool air intake)
          |
          |     AC-ENTRY-02 (vertical)
          |     ┌──────────────┐
@@ -116,7 +116,7 @@ The NTC transient is self-limiting. The NTC disc absorbs the heat within its own
 | PCB thermal path | Relay solder pins + 15×15 mm Cu pour on L1/L4 around each relay pad |
 
 > [!warning] Relay Thermal Margin with 24V Coils
-> The 24V relay coils dissipate 2.5 W each (vs. 1 W at 12V). Natural convection alone would exceed the 105 C coil temperature rating at elevated ambient. **Forced airflow in the intake plenum is required** — the front-to-rear fan system provides incidental airflow across the AC-Entry board, reducing Rth to ~15–25 C/W. With forced air at 40 C ambient, coil temperature is ~78–103 C (2–27 C margin to 105 C limit).
+> The 24V relay coils dissipate 2.5 W each (vs. 1 W at 12V). Natural convection alone would exceed the 105 C coil temperature rating at elevated ambient. **Forced airflow in the intake plenum is required** — the rear-to-front fan system provides incidental airflow across the AC-Entry board, reducing Rth to ~15–25 C/W. With forced air at 40 C ambient, coil temperature is ~78–103 C (2–27 C margin to 105 C limit).
 
 > [!tip] Thermal Mitigation
 > Recommend 15×15 mm copper pour on L1 and L4 around each relay pad (connected by thermal vias) to improve heat spreading. This reduces local Rth by ~30% and provides additional margin at worst-case ambient.

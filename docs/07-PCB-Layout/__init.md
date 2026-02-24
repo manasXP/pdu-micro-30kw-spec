@@ -7,7 +7,7 @@ status: draft
 # 07 – PCB Layout: Multi-Board Architecture for 30 kW PDU
 
 > [!summary] Overview
-> PCB layout documentation for the 30 kW PDU, organized as a **4-board architecture plus a DIN-rail industrial PSU (Meanwell WDR-120-24)**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The AC-Entry board (AC-ENTRY-02) is a compact ~280x130 mm vertical front-panel board carrying AC input protection, EMI filtering, and a DIN-rail MCB, with the Controller board piggyback-mounted on its rear. The PFC board (PFC-01) is a new ~250x180 mm heatsink-mounted board carrying the Vienna PFC (MSCSM120VR1M16CTPAG), DC bus capacitors, and DC output contactor — a partial un-merger of the former AC-ENTRY-01 that separates the high-power PFC stage from the AC-entry/EMI section. Layout guidelines address SiC switching transients (20–35 kV/us dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
+> PCB layout documentation for the 30 kW PDU, organized as a **4-board architecture plus a DIN-rail industrial PSU (Meanwell WDR-120-24)**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The AC-Entry board (AC-ENTRY-02) is a compact ~280x130 mm vertical rear-panel board carrying AC input protection, EMI filtering, and a DIN-rail MCB, with the Controller board piggyback-mounted on its rear. The PFC board (PFC-01) is a new ~250x180 mm heatsink-mounted board carrying the Vienna PFC (MSCSM120VR1M16CTPAG), DC bus capacitors, and DC output contactor — a partial un-merger of the former AC-ENTRY-01 that separates the high-power PFC stage from the AC-entry/EMI section. Layout guidelines address SiC switching transients (20–35 kV/us dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
 
 ## 1. Board Architecture
 
@@ -27,7 +27,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
   AC Input       ┌──────────────────────────┐  P1b (Bus Bar)  ┌───────────────────┐
   3ph 530 VAC ──→│      AC-Entry Board      │ ===530VAC====→  │     PFC Board     │
   60 A      P1a  │  AC-ENTRY-02 (~280x130)  │     60 A        │  PFC-01 (~250x180)│
-                 │  Vertical, front panel    │                 │  Heatsink-mounted │
+                 │  Vertical, rear panel     │                 │  Heatsink-mounted │
                  │                           │                 │                   │
                  │  [NTC/Relay] [EMI] [MCB]  │                 │  [Vienna PFC]     │
                  └──────┬───────────────────┘                 │  [DC Bus Caps]    │
@@ -66,7 +66,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 
 | Doc | Title | Key Focus |
 |-----|-------|-----------|
-| [[07-PCB-Layout/AC-Entry/__init\|AC-Entry Overview]] | Board overview | ~280x130 mm, 4-layer, 2 oz; 3 zones (Power Entry, EMI, MCB); vertical front-panel orientation |
+| [[07-PCB-Layout/AC-Entry/__init\|AC-Entry Overview]] | Board overview | ~280x130 mm, 4-layer, 2 oz; 3 zones (Power Entry, EMI, MCB); vertical rear-panel orientation |
 | [[07-PCB-Layout/AC-Entry/00-Merger Rationale\|Merger Rationale]] | Trade-off analysis | Original Power Entry + AC-DC merger; un-merger addendum explaining PFC split-off |
 | [[07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment\|AC-Entry Stack-Up]] | Stack-up and layer assignment | 4-layer, 2 oz, simplified for EMI filter and protection only |
 | [[07-PCB-Layout/AC-Entry/05-EMI-Aware Layout\|AC-Entry EMI]] | EMI-aware layout | CM current, filter separation, MCB placement |
@@ -119,7 +119,7 @@ The centralized AUX-PSU-02 board has been **eliminated** and replaced with:
 
 | Component | Location | Function |
 |-----------|----------|----------|
-| Meanwell WDR-120-24 | DIN rail in enclosure (near front panel) | 180–550 VAC → 24 VDC / 5 A (120 W) centralized SELV supply |
+| Meanwell WDR-120-24 | DIN rail in enclosure (near rear panel) | 180–550 VAC → 24 VDC / 5 A (120 W) centralized SELV supply |
 | Mornsun QA2403C-R3S (×1) | PFC board | 24V → +18V/−5V isolated gate drive for 3× MCP14700 |
 | Mornsun QA2403C-R3S (×3) | DC-DC board (one per phase) | 24V → +18V/−5V isolated gate drive for 4× MCP14700 per phase |
 | Isolated DC-DC 24V→5V | Controller board | Logic supply; LDO derives +3.3V digital |
@@ -174,5 +174,5 @@ See [[00-Board Partitioning]] §4.6 for the 24V DC bus harness specification. Se
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: updated board descriptions, signal harnesses, design targets; removed LLC/STM32/HRTIM references |
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC -> AC-Entry (AC-ENTRY-01): 5->4 board architecture, replaced Power Entry + AC-DC sections with AC-Entry, updated block diagram, design targets, and cross-references |
-| 0.4 | 2026-02-24 | Manas Pradhan | Partial un-merger: AC-ENTRY-01 split into AC-Entry (AC-ENTRY-02, 4L, ~280x130mm, vertical front-panel) + PFC (PFC-01, 6L, ~250x180mm, heatsink-mounted); 4->5 board architecture; Aux-PSU elongated to ~180x60mm heatsink-mounted; Controller piggyback on AC-Entry; added P1b parasitic inductance target; updated block diagram, design targets, and cross-references |
+| 0.4 | 2026-02-24 | Manas Pradhan | Partial un-merger: AC-ENTRY-01 split into AC-Entry (AC-ENTRY-02, 4L, ~280x130mm, vertical rear-panel) + PFC (PFC-01, 6L, ~250x180mm, heatsink-mounted); 4->5 board architecture; Aux-PSU elongated to ~180x60mm heatsink-mounted; Controller piggyback on AC-Entry; added P1b parasitic inductance target; updated block diagram, design targets, and cross-references |
 | 0.5 | 2026-02-24 | Manas Pradhan | Aux PSU elimination: replaced AUX-PSU-02 board with Meanwell WDR-120-24 DIN-rail PSU + 24V DC bus + per-board isolated DC-DC modules. Updated board table, block diagram, §3.6, design targets. Removed P4/P5 from cross-references. |

@@ -8,7 +8,7 @@ status: draft
 # BOM and Cost Analysis — 30 kW PDU
 
 > [!summary] Key Results
-> Per-module BOM cost: **~$1,833 @qty 100** (production pilot), **~$1,455 @qty 500** (volume). Semiconductors (SiC + ICs) dominate at 37% of total. Five-module 150 kW system: ~$9,816 @100, ~$7,796 @500. Primary cost reduction levers: Chinese SiC alternates for 24 DAB MOSFETs (-20-30%), nanocrystalline core sourcing (-40%), and OEM fan sourcing (-30%).
+> Per-module BOM cost: **~$1,815 @qty 100** (production pilot), **~$1,440 @qty 500** (volume). Semiconductors (SiC + ICs) dominate at ~40% of total. Five-module 150 kW system: ~$9,726 @100, ~$7,721 @500. Primary cost reduction levers: Chinese SiC alternates for 24 DAB MOSFETs (-20-30%), nanocrystalline core sourcing (-40%), and OEM fan sourcing (-30%).
 
 ## 1. Scope and Assumptions
 
@@ -208,20 +208,16 @@ From [[11-Test-Plan/__init]] physical specifications: 455 x 300 x 94 mm.
 
 **Enclosure + mechanical: $122.00 @100, $98.00 @500**
 
-## 9. Auxiliary Power Supply and Sensors
+## 9. Sensors and Misc Passives
 
 | Component | Specification | Qty | Unit @100 | Extended @100 | Notes |
 |-----------|--------------|-----|-----------|---------------|-------|
-| Aux SMPS module | 12 V / 24 V, 35 W, enclosed | 1 | $18.00 | $18.00 | Fans, 15 gate drivers, MCU; upsized from 30 W for higher gate driver count |
 | Current sensor (AC input) | LEM LTSR 25-NP or Allegro ACS770, Hall effect | 3 | $8.00 | $24.00 | PFC phase current sensing |
 | Output current sensor | LEM HTFS 200-P or shunt + isolator | 1 | $10.00 | $10.00 | CC feedback for DAB |
 | Miscellaneous passives | Decoupling caps, pull-ups, LEDs, crystal, etc. | 1 lot | $8.00 | $8.00 | |
-| **Auxiliary total** | | | | **$60.00** | |
+| **Sensors + passives total** | | | | **$42.00** | |
 
-**Auxiliary: $60.00 @100, $48.00 @500**
-
-> [!note] Aux PSU upsize
-> The auxiliary supply is increased from 30 W to 35 W to accommodate 15 isolated gate driver outputs (vs. 6 in the LLC design). The additional ~$3 covers the extra gate driver power budget (~5 W additional at 0.3 W per driver).
+**Sensors + passives: $42.00 @100, $33.00 @500**
 
 ## 10. Cost Summary
 
@@ -236,27 +232,27 @@ From [[11-Test-Plan/__init]] physical specifications: 455 x 300 x 94 mm.
 | Thermal + Fans | $312.00 | $254.00 | 17.0% |
 | PCB + Assembly | $214.00 | $155.50 | 12.0% |
 | Enclosure + Mechanical | $122.00 | $98.00 | 6.8% |
-| Auxiliary + Sensors | $60.00 | $48.00 | 3.4% |
+| Sensors + Passives | $42.00 | $33.00 | 2.4% |
 | Miscellaneous / margin (5%) | -4.00 | -5.40 | — |
-| **Per-Module Total** | **$1,833.20** | **$1,455.20** | **100%** |
+| **Per-Module Total** | **$1,815.20** | **$1,440.20** | **100%** |
 
 > [!info] Cost comparison vs. original ST/LLC design
-> Per-module cost increased from $1,725.80 to $1,833.20 (+$107.40, +6.2%) at qty 100. The increase is driven by:
+> Per-module cost increased from $1,725.80 to $1,815.20 (+$89.40, +5.2%) at qty 100. The increase is driven by:
 > - Semiconductors: +$128.70 (24 DAB MOSFETs + 15 gate drivers vs. 6+9 + 6 drivers)
 > - Gate drivers/ICs: +$21.20 (15 drivers vs. 6, dsPIC vs. STM32)
-> - Aux PSU: +$3.00 (higher gate driver power budget)
 > - PCB/assembly: +$15.00 (controller board, more placements)
 > - Offset by magnetics savings: -$75.30 (no resonant capacitor bank, smaller series inductor)
+> - Offset by Aux PSU elimination: -$18.00 (Meanwell WDR-120-24 replaces custom flyback; cost in Thermal/Mechanical)
 > - Offset by thermal pad savings: +$4.00 (more pads for 24 discrete MOSFETs)
 
 ### 10.2 System-Level Cost (5-Module 150 kW Stack)
 
 | Configuration | @100 | @500 |
 |---------------|------|------|
-| 5 x 30 kW modules | $8,946 | $7,096 |
+| 5 x 30 kW modules | $9,076 | $7,201 |
 | System CAN-FD bus + wiring harness | ~$150 | ~$120 |
 | System enclosure / rack | ~$500 | ~$400 |
-| **150 kW system total** | **~$9,596** | **~$7,616** |
+| **150 kW system total** | **~$9,726** | **~$7,721** |
 
 ### 10.3 Cost Breakdown (Visual)
 
@@ -268,7 +264,7 @@ Magnetics       ██████████                                10
 EMI Filter      ███████                                    7%
 Enclosure       ███████                                    7%
 DC Bus Caps     █████                                      5%
-Auxiliary       ███                                        3%
+Sensors+Misc    ██                                         2%
 ```
 
 ## 11. Cost Drivers and Optimization Opportunities

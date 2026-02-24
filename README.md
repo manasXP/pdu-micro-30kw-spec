@@ -21,11 +21,11 @@ The PDU is split into 4 PCBs + a DIN-rail PSU, interconnected by power bus bars,
 
 | Board | Designation | Function | Layers | Size | Mount |
 |-------|-------------|----------|--------|------|-------|
-| **AC-Entry** | AC-ENTRY-02 | AC input protection, EMI filter, DIN-rail MCB; Controller piggyback | 4 | ~280 × 130 mm | Vertical, front panel |
+| **AC-Entry** | AC-ENTRY-02 | AC input protection, EMI filter, DIN-rail MCB; Controller piggyback | 4 | ~280 × 130 mm | Vertical, rear panel |
 | **PFC** | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 × 180 mm | Heatsink, horizontal |
 | **DC-DC** | DAB-01 | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm | Heatsink, horizontal |
 | **Controller** | CTRL-01 | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm | Piggyback on AC-Entry |
-| **DIN-Rail PSU** | WDR-120-24 | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to per-board isolated DC-DC modules | — | ~40 × 125 × 114 mm | DIN rail, near front panel |
+| **DIN-Rail PSU** | WDR-120-24 | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to per-board isolated DC-DC modules | — | ~40 × 125 × 114 mm | DIN rail, near rear panel |
 
 ## Repository Structure
 

@@ -87,10 +87,9 @@ This document provides both a high-level budget summary and detailed line-item e
 | **Rev A — Power board** (6-layer, 2 oz, 200×150 mm) | 8 | $80–150 | $640–1,200 | 5 + 3 spares; prototype pricing |
 | **Rev A — Control board** (4-layer, 1 oz, 100×80 mm) | 8 | $30–60 | $240–480 | |
 | **Rev A — Gate driver boards** (4-layer, 100×60 mm) | 16 | $20–40 | $320–640 | 2 boards × 5 + spares |
-| **Rev A — Auxiliary PSU board** (4-layer, 80×60 mm) | 8 | $20–35 | $160–280 | |
-| Solder paste stencils (Rev A) | 4 | $50–80 | $200–320 | 1 per board type |
-| **Rev B — Same board set** (10 units) | — | — | $2,500–5,000 | 10 units + spares, all 4 boards |
-| Solder paste stencils (Rev B) | 4 | $50–80 | $200–320 | |
+| Solder paste stencils (Rev A) | 3 | $50–80 | $150–240 | 1 per board type (power, control, gate driver) |
+| **Rev B — Same board set** (10 units) | — | — | $2,500–5,000 | 10 units + spares, all 3 board types |
+| Solder paste stencils (Rev B) | 3 | $50–80 | $150–240 | |
 | **PCB Fabrication Total** | | | **$4,260–8,240** | |
 
 ### 4. PCB Assembly Services

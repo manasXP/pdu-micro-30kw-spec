@@ -188,7 +188,7 @@ Additionally measure partial discharge at 1.5× working voltage (< 10 pC).
 | **Blocks** | EP-08-001 |
 
 **Description:** Prepare complete documentation package for accredited test lab:
-- Circuit descriptions (all 5 boards)
+- Circuit descriptions (all 4 boards + DIN-rail PSU)
 - Safety critical component list (insulation, Y-caps, fuses, MOVs)
 - Creepage/clearance analysis
 - Thermal derating analysis

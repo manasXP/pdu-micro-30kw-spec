@@ -71,11 +71,11 @@ Key technical domains involved:
 
 | Board | Designation | Dimensions | Layers | Mounting | Key Functions |
 |-------|------------|------------|--------|----------|---------------|
-| AC-Entry | AC-ENTRY-02 | ~280×130mm | 4L | Vertical, behind front panel | Power entry (3× HE1AN-Q-DC24V relays, local P6 24V bus), EMI filter (Zone A), MCB, Controller piggyback |
+| AC-Entry | AC-ENTRY-02 | ~280×130mm | 4L | Vertical, behind rear panel | Power entry (3× HE1AN-Q-DC24V relays, local P6 24V bus), EMI filter (Zone A), MCB, Controller piggyback |
 | PFC | PFC-01 | ~250×180mm | 6L | Heatsink-mounted | Vienna PFC, DC bus caps, output contactor |
 | DC-DC | DAB-01 | 250×180mm | 6L | Heatsink-mounted | 3-phase interleaved DAB converter |
 | Controller | CTRL-01 | 120×100mm | 4L | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC, sensing |
-| DIN-Rail PSU | WDR-120-24 | ~40×125×114mm | — | DIN rail, near front panel | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to all 4 boards |
+| DIN-Rail PSU | WDR-120-24 | ~40×125×114mm | — | DIN rail, near rear panel | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to all 4 boards |
 
 **Enclosure:** 482×320×133.5mm (3U 19" rack-mount)
 **Heatsink:** Single ~400×280mm shared by PFC and DC-DC boards

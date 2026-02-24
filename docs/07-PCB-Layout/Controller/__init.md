@@ -10,7 +10,7 @@ aliases: [Controller Board, Control PCB]
 This document describes the **Controller Board** for the 30 kW EV Charger PDU. The board hosts the central MCU and all supervisory, sensing, and communication electronics. It is physically separated from the power stages and connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] and [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC (DAB)]] boards via signal harness cables.
 
 > [!note] Controller Mounting
-> The Controller board mounts on the back face of the vertical AC-Entry board via 4x M3 nylon standoffs (12mm height). This places the Controller in the cool intake plenum between the AC-Entry board and the front panel, at near-ambient temperature. The S4 harness (relay drives) connects directly to the AC-Entry board (~50mm). The S1 (PFC PWM) and S5 (contactor drive) harnesses route to the PFC board on the heatsink (~150-200mm).
+> The Controller board mounts on the back face of the vertical AC-Entry board via 4x M3 nylon standoffs (12mm height). This places the Controller in the cool intake plenum between the AC-Entry board and the rear panel, at near-ambient temperature. The S4 harness (relay drives) connects directly to the AC-Entry board (~50mm). The S1 (PFC PWM) and S5 (contactor drive) harnesses route to the PFC board on the heatsink (~100-150mm, both at rear half of enclosure). The S2 (DAB PWM) harness is the longest at ~200-250mm, routing from the Controller at the rear to the DC-DC board on the front half of the heatsink.
 
 ## 1. Board Summary
 

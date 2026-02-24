@@ -176,11 +176,11 @@ This epic closes the design phase and initiates procurement of long-lead items. 
 | **Depends on** | EP-01-001, EP-01-002 |
 | **Blocks** | EP-02-001 |
 
-**Description:** Consolidate complete BOM across all 5 boards (Power Entry, AC-DC, DC-DC, Controller, Aux PSU) per [[07-BOM and Cost Analysis]]. Verify all line items have part numbers, quantities for 5+1 units, and at least one alternate for critical parts. Generate POs for remaining components (passives, connectors, MCU, misc).
+**Description:** Consolidate complete BOM across all 4 boards + DIN-rail PSU (AC-Entry, PFC, DC-DC, Controller) per [[07-BOM and Cost Analysis]]. Verify all line items have part numbers, quantities for 5+1 units, and at least one alternate for critical parts. Generate POs for remaining components (passives, connectors, MCU, misc).
 
 **Acceptance criteria:**
 - [ ] BOM exported as CSV with columns: RefDes, MPN, Qty, Unit Cost, Vendor, Lead Time, Alternate
-- [ ] Total Rev A build cost calculated (target: 6 × $1,726 = ~$10,350)
+- [ ] Total Rev A build cost calculated (target: 6 × ~$1,815 = ~$10,890)
 - [ ] All POs placed or distribution cart submitted
 - [ ] Long-lead items flagged and tracked on procurement dashboard
 
@@ -237,7 +237,7 @@ This epic closes the design phase and initiates procurement of long-lead items. 
 | **Depends on** | EP-01-010 |
 | **Blocks** | EP-02-001 |
 
-**Description:** Generate Gerber files (RS-274X), drill files (Excellon), pick-and-place centroid files, assembly drawings, and fabrication notes for all 5 boards. Include stack-up specifications per board documentation.
+**Description:** Generate Gerber files (RS-274X), drill files (Excellon), pick-and-place centroid files, assembly drawings, and fabrication notes for all 4 boards. Include stack-up specifications per board documentation.
 
 **Acceptance criteria:**
 - [ ] Gerber output verified in CAM viewer (no missing layers, correct layer mapping)

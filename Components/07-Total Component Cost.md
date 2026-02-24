@@ -54,7 +54,7 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 | 4    | DC-DC PCB                  | 6L, 2 oz              | 1   | $120.00  | 6.4%     |
 | 5    | Single heatsink            | Al 6063-T5            | 1   | $90.00   | 4.8%     |
 | 6    | Sheet metal enclosure      | 3U rack               | 1   | $90.00   | 4.8%     |
-| 7    | Cooling fans               | 80/92 mm rear exhaust | 3   | $90.00   | 4.8%     |
+| 7    | Cooling fans               | 80/92 mm front exhaust | 3   | $90.00   | 4.8%     |
 | 8    | CM choke (nanocrystalline) | VITROPERM W914        | 1   | $60.00   | 3.2%     |
 | 9    | SMD assembly               | ~440 placements       | 1   | $50.00   | 2.7%     |
 | 10   | DC bus electrolytics       | Nichicon UBY 125°C    | 4   | $48.00   | 2.6%     |

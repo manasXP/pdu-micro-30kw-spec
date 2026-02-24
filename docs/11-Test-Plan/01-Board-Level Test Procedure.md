@@ -170,10 +170,10 @@ status: draft
                      ┌──────────────────────────────────────┐
                      │       CONTROLLER BOARD (DUT)         │
                      │                                      │
-  Bench Supply  ────▶│ P5 pin 1 (+5V, 1A limit)             │
-  Ch1: +5V           │ P5 pin 2 (+3.3V, 0.5A limit)         │
-  Ch2: +3.3V         │ P5 pin 3 (GND)                       │
-                     │ P5 pin 4 (+12V, via separate supply) │
+  24V Bench     ────▶│ P6 pin 1 (+24V, 0.5A limit)           │
+  Supply              │ P6 pin 2 (GND)                       │
+                     │  On-board DC-DC modules generate:     │
+                     │  +5V, +3.3V, +12V locally             │
                      │                                      │
   PICkit 5 /   ─────▶│ ICSP header (PGD, PGC, MCLR, VDD, GND) │
   ICD 4              │                                      │
@@ -200,8 +200,8 @@ status: draft
                      │ (L1_FILT, L2_FILT, L3_FILT)           │
   Source             │  via 80A fuses (per phase)           │
   (260–530 VAC)      │                                      │
-                     │ Gate Drive Supply (+18V/−5V) ◀────── Aux PSU or
-                     │  P4 pins 1–4                         │  bench supply
+                     │ Gate Drive Supply (+18V/−5V) ◀────── On-board QA2403C-R3S
+                     │  P6 (24V DC input)                   │  (from 24V bus)
                      │                                      │
                      │ Control Harness S1 ◀──────────────── Controller or
                      │  (12-pin: 6 PWM + 3 I_SENSE +        │  function gen
@@ -229,8 +229,8 @@ status: draft
   HV DC Supply  ────▶│ P2 (DC_BUS+, DC_BUS−)                │
   (0–920 VDC)        │  via bus bar + fuse                  │
   or DC load on      │                                      │
-  AC-Entry output    │ Gate Drive Supply (+18V/−5V) ◀────── Aux PSU or
-                     │  P4 pins 5–8                         │  bench supply
+  AC-Entry output    │ Gate Drive Supply (+18V/−5V) ◀────── 3× on-board QA2403C-R3S
+                     │  P6 (24V DC input)                   │  (from 24V bus)
                      │                                      │
                      │ Control Harness S2 ◀──────────────── Controller or
                      │  (16-pin: 12 DAB PWM + V_OUT_SENSE + │  function gen
@@ -263,10 +263,11 @@ status: draft
  │  P1a ◀── AC   │  on-board  │            └────┬─────┘
  └──┬───┬────────┴────┬───────┘                 │
     │   │              │                    ┌────┴─────┐
-    │   │         ┌────┴─────┐              │Controller│
-    │   │         │ Aux PSU  │◀─────────────│  Board   │
-    │   │         │  Board   │  P5          └────┬─────┘
-    │   │         └──────────┘                   │ S3
+    │   │                                  ┌────┴─────┐
+    │   │   WDR-120-24 DIN-Rail PSU ──────│Controller│
+    │   │   (24V bus to all boards via P6) │  Board   │
+    │   │                                  └────┬─────┘
+    │   │                                       │ S3
     │   └──── P3b ──▶ DC Electronic Load (30kW)  │
     │         (via contactor)   1200V / 100A      ▼
     │                                        PCAN-USB (PC)
@@ -466,7 +467,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| CT-P01 | Apply +5V (1A limit) and +3.3V (0.5A limit) via P5. Measure quiescent current | Bench supply | +3.3V: 20–60 mA (MCU idle); +5V: <50 mA (CAN transceiver idle) | 3.3V: ___ mA, 5V: ___ mA |
+| CT-P01 | Apply 24V (0.5A limit) via P6. Verify on-board converters produce +5V, +3.3V, +12V. Measure quiescent current | Bench supply, DMM | +24V draw: <150 mA total (MCU + CAN idle); +5V: 4.9–5.1 V; +3.3V: 3.2–3.4 V; +12V: 11.4–12.6 V | 24V: ___ mA, 5V: ___ V, 3.3V: ___ V, 12V: ___ V |
 | CT-P02 | Connect PICkit 5 / ICD 4. Verify ICSP connection and device ID read | MPLAB IPE | Device ID matches dsPIC33CH512MP506 | ☐ P / ☐ F |
 | CT-P03 | Flash test firmware (LED blink + UART "Hello" message) | PICkit + terminal | LED blinks, UART output confirmed | ☐ P / ☐ F |
 | CT-P04 | Verify 200 MHz system clock (100 MIPS per core): toggle GPIO at max rate, measure on oscilloscope | Oscilloscope | GPIO toggle ≈ 50 MHz (100 MIPS / 2) ±1% | ___ MHz |
@@ -535,7 +536,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Boa
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AC-P01 | Apply gate drive supply (+18V / −5V) from Aux PSU or bench supply. Measure quiescent current | Bench supply, DMM | Each gate driver draws ~10–20 mA quiescent; total ~60–120 mA | ___ mA |
+| AC-P01 | Apply 24V via P6 (or bench supply). On-board QA2403C-R3S generates +18V/−5V. Measure quiescent current | Bench supply, DMM | Each gate driver draws ~10–20 mA quiescent; total ~60–120 mA | ___ mA |
 | AC-P02 | Verify gate driver UVLO release: ramp +18V slowly from 0. Gate output should enable at ~13 V | Oscilloscope on gate output, ramp supply | Gate output active above UVLO threshold (~13 V); inactive below | UVLO: ___ V |
 | AC-P03 | Apply 3.3V PWM signal (140 kHz, 50%) to one gate driver input. Verify +18V/−5V gate output swing | Oscilloscope: Ch1 input, Ch2 gate output | V_GS swings from −5V to +18V, rise/fall <50 ns, correct dead-time | V_high: ___ V, V_low: ___ V |
 | AC-P04 | Repeat AC-P03 for all gate drivers | Same | All drivers produce correct gate waveform | ☐ P / ☐ F (per driver) |
@@ -833,7 +834,7 @@ Before touching any board or conductor after power-off:
 
 | Document | Relevance |
 |----------|-----------|
-| [[00-Board Partitioning]] | Connector pinouts P1a–P5, S1–S4; 4-board architecture |
+| [[00-Board Partitioning]] | Connector pinouts P1a–P3b, P6, S1–S5; 4-board architecture |
 | [[09-Protection and Safety]] | All protection thresholds and hipot requirements |
 | [[08-Power-On Sequence and Inrush Management]] | Startup timing, NTC/relay/contactor specs, discharge |
 | [[06-Firmware Architecture]] | HS-PWM map, ADC channels, CAN frames, fault inputs |

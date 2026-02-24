@@ -12,7 +12,7 @@ aliases: [DC-DC Board Layout, DAB Board]
 This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|PFC board]]) down to the 150–1000 VDC output required for EV battery charging.
 
 > [!note] Single Heatsink Mounting
-> The DC-DC board shares a single ~400x280mm heatsink with the PFC and Aux PSU boards. The P2 bus bar from the PFC board (DC bus) connects at the board input zone, replacing the former connection from the AC-Entry board.
+> The DC-DC board shares a single ~400x280mm heatsink with the PFC board. The P2 bus bar from the PFC board (DC bus) connects at the board input zone, replacing the former connection from the AC-Entry board.
 
 > [!note] Per-Phase Gate Drive Power
 > Each DAB phase has its own Mornsun QA2403C-R3S isolated DC-DC module (24V → +18V/−5V, 3W) powering 4× MCP14700 gate drivers. This provides per-phase fault isolation — one module failure only affects one phase. An LM393 UV comparator on each +18V rail feeds the FAULT_DAB line (S2 pin 15).

@@ -34,7 +34,7 @@ Components not specific to a single PCB — heatsink, fans, enclosure, connector
 
 | # | Component | Specification | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|--------------|-----|-----------|----------|-------|
-| 4 | Rear exhaust fan | 80×80×25mm or 92×92×25mm, 12V PWM, ball bearing | 3 | $30.00 | $90.00 | Front-to-rear airflow |
+| 4 | Front exhaust fan | 80×80×25mm or 92×92×25mm, 12V PWM, ball bearing | 3 | $30.00 | $90.00 | Rear-to-front airflow |
 | 5 | NTC temperature sensor | 10 kΩ NTC + signal conditioning | 2 | $2.00 | $4.00 | Heatsink + ambient |
 
 > [!tip] Cost Optimization

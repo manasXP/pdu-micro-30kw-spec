@@ -10,7 +10,7 @@ status: draft
 > Two-stage LC filter: CM choke 1 (3.3 mH nanocrystalline) + CM choke 2 (1.0 mH MnZn ferrite) + DM capacitors (2.2 uF X2 per phase) + Y-caps (10 nF Y2 per line). Total filter attenuation >50 dB at 150 kHz. Estimated filter volume ~0.8 L, mass ~2.5 kg. Meets EN 55032 Class B with >=6 dB design margin. The 140 kHz PFC switching frequency pushes effective ripple to 280 kHz (above the critical 150 kHz band start), relaxing DM filter requirements compared to a lower-frequency design.
 
 > [!note] AC-Entry Board Orientation
-> The AC-Entry board (AC-ENTRY-02) mounts vertically behind the front panel in the 3U rack enclosure. The EMI filter (Zone A) sits on this vertical board, with the P1b bus bar (~80-120mm) connecting to the PFC board on the heatsink. The vertical orientation and P1b interconnect should be considered for EMI current path analysis -- the bus bar adds ~5-8 nH parasitic inductance between the filter output and the PFC switching stage.
+> The AC-Entry board (AC-ENTRY-02) mounts vertically behind the rear panel in the 3U rack enclosure. The EMI filter (Zone A) sits on this vertical board, with the P1b bus bar (~80-120mm) connecting to the PFC board on the heatsink. The vertical orientation and P1b interconnect should be considered for EMI current path analysis -- the bus bar adds ~5-8 nH parasitic inductance between the filter output and the PFC switching stage.
 
 ## 1. EMC Requirements
 

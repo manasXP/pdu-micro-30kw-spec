@@ -48,7 +48,7 @@ This epic incorporates all Rev A lessons into a revised PCB design, orders new b
 | **Depends on** | EP-05-001, EP-04-006, EP-04-007, EP-04-013 |
 | **Blocks** | EP-05-003 |
 
-**Description:** Implement schematic fixes. Update PCB layout for all 5 boards. Incorporate thermal improvements (if any: larger copper pours, additional thermal vias, adjusted TIM pad area). Incorporate EMI layout improvements (if any from EP-04 observations). Re-run DRC and ERC. Regenerate manufacturing outputs.
+**Description:** Implement schematic fixes. Update PCB layout for all 4 boards. Incorporate thermal improvements (if any: larger copper pours, additional thermal vias, adjusted TIM pad area). Incorporate EMI layout improvements (if any from EP-04 observations). Re-run DRC and ERC. Regenerate manufacturing outputs.
 
 **Acceptance criteria:**
 - [ ] All critical and major Rev A fixes implemented

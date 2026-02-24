@@ -7,7 +7,7 @@ status: draft
 # Thermal Budget — 30 kW PDU
 
 > [!summary] Key Results
-> Total system loss at 30 kW: **~1114 W** (96.3% system efficiency). Heat is distributed evenly across 24 DAB MOSFETs — no single-component hotspot. Forced-air cooling with a **single aluminum extrusion heatsink** (~400 x 280 mm) carrying the combined 1054 W semiconductor heat load, and 2-3 rear exhaust fans provides adequate margin at 55 deg C ambient. Single heatsink base temperature: **Ths = 91.9 deg C**. The PFC module benefits from the larger shared heatsink (Tj = 100.4 deg C, improved from former 107 deg C on smaller dedicated heatsink). DAB MOSFETs see a small +2.3 deg C penalty from the shared base temperature (Tj = 109.4 deg C vs former 107 deg C), but retain excellent margin (90.6 deg C to Tj_max = 200 deg C). Hottest junction: **DAB MOSFET at ~109 deg C** or PFC module switch position at ~100 deg C. Thermal derating begins at 55 deg C ambient — system maintains full 30 kW output with fan speed boost.
+> Total system loss at 30 kW: **~1114 W** (96.3% system efficiency). Heat is distributed evenly across 24 DAB MOSFETs — no single-component hotspot. Forced-air cooling with a **single aluminum extrusion heatsink** (~400 x 280 mm) carrying the combined 1054 W semiconductor heat load, and 2-3 front exhaust fans provides adequate margin at 55 deg C ambient. Single heatsink base temperature: **Ths = 91.9 deg C**. The PFC module benefits from the larger shared heatsink (Tj = 100.4 deg C, improved from former 107 deg C on smaller dedicated heatsink). DAB MOSFETs see a small +2.3 deg C penalty from the shared base temperature (Tj = 109.4 deg C vs former 107 deg C), but retain excellent margin (90.6 deg C to Tj_max = 200 deg C). Hottest junction: **DAB MOSFET at ~109 deg C** or PFC module switch position at ~100 deg C. Thermal derating begins at 55 deg C ambient — system maintains full 30 kW output with fan speed boost.
 
 ## 1. Design Constraints
 
@@ -19,7 +19,7 @@ From [[__Workspaces/PDU-ST/docs/11-Test-Plan/__init]] and [[01-Topology Selectio
 | Enclosure dimensions | 482 x 320 x 133.5 mm (3U rack) |
 | Enclosure volume | 20.6 L |
 | Max ambient temperature | 55 deg C (full load) |
-| Cooling method | Forced air, front-to-rear |
+| Cooling method | Forced air, rear-to-front |
 | Fan noise limit | <=65 dB |
 | Weight target | ~17 kg |
 | System efficiency spec | >96% |
@@ -84,7 +84,7 @@ Per-phase breakdown (x3 phases, 10 kW each):
 
 | Component | Loss (W) | Notes |
 |-----------|----------|-------|
-| Fans (2-3 x 80-92 mm rear exhaust) | 20 | 2-3 x 7-10 W at full speed |
+| Fans (2-3 x 80-92 mm front exhaust) | 20 | 2-3 x 7-10 W at full speed |
 | Auxiliary power supply | 10 | Standby + housekeeping |
 | CAN transceiver + interface | 2 | SN65HVD230 + opto-isolation |
 | Inrush limiter relay | 3 | Coil power when energized |
@@ -131,20 +131,22 @@ Per-phase breakdown (x3 phases, 10 kW each):
 
 ### 3.2 Heatsink Architecture
 
-The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** carrying the combined PFC and DAB semiconductor heat loads. Front-to-rear forced air passes through the heatsink fin channels and exhausts via rear-mounted fans.
+The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** carrying the combined PFC and DAB semiconductor heat loads. Rear-to-front forced air passes through the heatsink fin channels and exhausts via front-mounted fans.
 
 ```
             482 mm (enclosure width)
 +------------------------------------------------------------------+
 |                                                                    |
-|  FRONT PANEL (vented intake)                                       |
-|  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ambient air in              |
-|                                                                    |
-|  ┌── AC-Entry Board (vertical, acts as air baffle) ──┐             |
-|  │  EMI filter, Vienna PFC, DC bus, contactor         │             |
-|  └────────────────────────────────────────────────────┘             |
+|  FRONT PANEL                                                       |
+|  [FAN] [FAN] [FAN]  ◄── 2-3 x 80-92 mm front exhaust fans        |
+|  ░░░░░░░░░░░░░░░░░░  hot air out                                  |
+|                          │                                         |
+|                          ▲                                         |
+|  ┌── Controller Board (piggyback on AC-Entry back face) ──┐        |
+|  │  dsPIC33CH512MP506, CAN, diagnostics (cool plenum)     │        |
+|  └────────────────────────────────────────────────────────┘        |
 |                          │ airflow                                  |
-|                          ▼                                         |
+|                          ▲                                         |
 |  ╔══════════════════════════════════════════════════╗               |
 |  ║        SINGLE HEATSINK (~400 x 280 mm)          ║               |
 |  ║                                                  ║               |
@@ -155,18 +157,16 @@ The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** c
 |  ║   363 W           691 W                          ║               |
 |  ║               1054 W combined                    ║               |
 |  ║                                                  ║               |
-|  ║   ─── front-to-rear airflow through fins ───►    ║               |
+|  ║   ◄── rear-to-front airflow through fins ───     ║               |
 |  ╚══════════════════════════════════════════════════╝               |
 |                          │                                         |
-|                          ▼                                         |
-|  ┌── Controller Board (piggyback on AC-Entry back face) ──┐        |
-|  │  dsPIC33CH512MP506, CAN, diagnostics (cool plenum)     │        |
-|  └────────────────────────────────────────────────────────┘        |
-|                          │                                         |
-|                          ▼                                         |
-|  REAR PANEL                                                        |
-|  [FAN] [FAN] [FAN]  ◄── 2-3 x 80-92 mm rear exhaust fans         |
-|  ░░░░░░░░░░░░░░░░░░  hot air out                                  |
+|                          ▲                                         |
+|  ┌── AC-Entry Board (vertical, acts as air baffle) ──┐             |
+|  │  EMI filter, Vienna PFC, DC bus, contactor         │             |
+|  └────────────────────────────────────────────────────┘             |
+|                                                                    |
+|  REAR PANEL (vented intake)                                        |
+|  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ambient air in                                  |
 +------------------------------------------------------------------+
 ```
 
@@ -189,14 +189,14 @@ The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** c
 
 ### 3.3 Fan Selection
 
-**Rear exhaust fans (2-3 x 80-92 mm) — front-to-rear through enclosure:**
+**Front exhaust fans (2-3 x 80-92 mm) — rear-to-front through enclosure:**
 
 | Parameter | Value |
 |-----------|-------|
 | Fan type | 2-3 x 80 x 80 x 25 mm or 92 x 92 x 25 mm axial, 12 V PWM |
 | Airflow per fan | ~60-80 CFM at free air |
-| System airflow (with backpressure) | ~80-120 CFM total front-to-rear |
-| Airflow path | ~320 mm (enclosure depth, front to rear) |
+| System airflow (with backpressure) | ~80-120 CFM total rear-to-front |
+| Airflow path | ~320 mm (enclosure depth, rear to front) |
 | Noise at full speed | ~50-52 dBA (per fan) |
 | Power per fan | ~7-10 W |
 | Speed control | PWM via dsPIC33CH, temperature-proportional |
@@ -326,73 +326,73 @@ The spec requires full 30 kW at 55 deg C. The analysis shows this is achievable 
 
 ## 6. Airflow Design
 
-### 6.1 Front-to-Rear Single-Zone Architecture
+### 6.1 Rear-to-Front Single-Zone Architecture
 
-The cooling system uses a single front-to-rear airflow path through the entire enclosure:
+The cooling system uses a single rear-to-front airflow path through the entire enclosure:
 
 ```
         482 mm (enclosure width)
 +------------------------------------------------------------------+
 |                                                                    |
-|  FRONT PANEL (vented intake grille)                                |
-|  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ambient air in         |
+|  FRONT PANEL                                                       |
+|  [FAN 1] [FAN 2] [FAN 3]  ◄── 2-3 x 80-92 mm exhaust fans        |
+|  ░░░░░░░░░░░░░░░░░░░░░░░  hot air out                             |
 |                          │                                         |
-|                          ▼                                         |
-|  ┌── AC-Entry Board (vertical, air baffle function) ──┐            |
-|  │  Components face airflow; convective pre-cooling    │            |
-|  │  EMI filter → Vienna PFC → DC bus → contactor       │            |
-|  └────────────────────────────────────────────────────┘            |
+|                          ▲                                         |
+|  (Aux PSU eliminated — WDR-120-24 DIN-rail PSU near rear panel)    |
 |                          │                                         |
-|                          ▼ (air slightly warmed, ~2-3 deg C)       |
+|                          ▲                                         |
 |  ╔══════════════════════════════════════════════════════╗           |
 |  ║                                                      ║           |
 |  ║        SINGLE HEATSINK (~400 x 280 mm)               ║           |
 |  ║        1054 W combined heat load                     ║           |
 |  ║        Rth_sa = 0.035 deg C/W                        ║           |
 |  ║                                                      ║           |
-|  ║   ─── airflow through fin channels (280 mm) ───►    ║           |
+|  ║   ◄── airflow through fin channels (280 mm) ───     ║           |
 |  ║                                                      ║           |
 |  ╚══════════════════════════════════════════════════════╝           |
 |                          │                                         |
-|                          ▼                                         |
-|  (Aux PSU eliminated — WDR-120-24 DIN-rail PSU near front panel)   |
+|                          ▲ (air slightly warmed, ~2-3 deg C)       |
+|  ┌── AC-Entry Board (vertical, air baffle function) ──┐            |
+|  │  Components face airflow; convective pre-cooling    │            |
+|  │  EMI filter → Vienna PFC → DC bus → contactor       │            |
+|  └────────────────────────────────────────────────────┘            |
 |                          │                                         |
-|                          ▼                                         |
-|  REAR PANEL                                                        |
-|  [FAN 1] [FAN 2] [FAN 3]  ◄── 2-3 x 80-92 mm exhaust fans        |
-|  ░░░░░░░░░░░░░░░░░░░░░░░  hot air out                             |
+|                          ▲                                         |
+|  REAR PANEL (vented intake grille)                                 |
+|  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ambient air in                             |
 +------------------------------------------------------------------+
 ```
 
-Air enters through the front panel vented grille, passes over the vertically-mounted AC-Entry board (which acts as a natural air baffle separating the intake plenum from the heatsink zone), flows through the heatsink fin channels, and exits through the rear-mounted exhaust fans.
+Air enters through the rear panel vented grille, passes over the vertically-mounted AC-Entry board (which acts as a natural air baffle separating the intake plenum from the heatsink zone), flows through the heatsink fin channels, and exits through the front-mounted exhaust fans.
 
 ### 6.2 Pressure Drop Budget
 
-**Front-to-rear path (320 mm total depth):**
+**Rear-to-front path (320 mm total depth):**
 
 ```
 Component                  Pressure Drop (mm H2O)
 -----------------------    ----------------------
-Front panel grille                0.3
+Rear panel grille                 0.3
 AC-Entry board obstruction        0.8
 Heatsink fins (~65 fins,          3.5
   40 mm tall, 6 mm pitch,
   280 mm long, at 3 m/s)
 Controller shelf gap              0.3
-Rear fan grille                   0.3
+Front fan grille                  0.3
 ----------------------------------------------
 Total                             5.2 mm H2O
 ```
 
-At 5.2 mm H2O backpressure, 80-92 mm rear fans deliver ~35-45 CFM each. With 2-3 fans: ~80-120 CFM total, corresponding to ~3 m/s average velocity through heatsink fin channels.
+At 5.2 mm H2O backpressure, 80-92 mm front fans deliver ~35-45 CFM each. With 2-3 fans: ~80-120 CFM total, corresponding to ~3 m/s average velocity through heatsink fin channels.
 
 ### 6.3 Single-Zone Benefits
 
 1. **Simplified mechanical design** — no internal air baffle, no sidewall fan cutouts, no fin-channel fans
-2. **Standard 3U rack cooling** — front-to-rear airflow is the industry standard for rack-mounted equipment, ensuring compatibility with server rack ventilation
-3. **Fewer fans** — 2-3 rear fans vs former 6 fans (4 sidewall + 2 fin-channel), reducing cost, wiring, and failure modes
+2. **Industry-standard panel layout** — AC-rear/DC-front follows the convention for EV charging power modules, with rear-to-front airflow ensuring DC output connectors are on the accessible front panel
+3. **Fewer fans** — 2-3 front fans vs former 6 fans (4 sidewall + 2 fin-channel), reducing cost, wiring, and failure modes
 4. **Lower noise** — ~55 dBA max vs former ~59 dBA, with 10 dBA margin to spec
-5. **Natural air staging** — AC-Entry board provides convective pre-cooling of EMI filter and PFC passives before air reaches the main heatsink
+5. **Natural air staging** — AC-Entry board at the rear provides convective pre-cooling of EMI filter and PFC passives before air reaches the main heatsink
 
 ## 7. Component-Level Thermal Summary
 
@@ -433,7 +433,7 @@ At full speed continuous: typical fan MTBF = 70,000 hours (ball bearing) to 100,
 
 All SiC devices operate well within their Tj_max limits. The worst-case junction temperature is 109.4 deg C (DAB MOSFET), which is 90.6 deg C below Tj_max = 200 deg C. At these temperatures, SiC MOSFETs have effectively unlimited life with no significant wear-out mechanism for at least 20 years.
 
-> [!success] The migration from LLC passive diodes to DAB active MOSFETs, combined with the single-heatsink front-to-rear cooling architecture, provides excellent semiconductor reliability margins. The former 42 deg C margin (LLC diode at 133 deg C) is now 90.6 deg C (DAB MOSFET at 109.4 deg C). The PFC module margin improves to 74.6 deg C (was 68 deg C with dedicated heatsink).
+> [!success] The migration from LLC passive diodes to DAB active MOSFETs, combined with the single-heatsink rear-to-front cooling architecture, provides excellent semiconductor reliability margins. The former 42 deg C margin (LLC diode at 133 deg C) is now 90.6 deg C (DAB MOSFET at 109.4 deg C). The PFC module margin improves to 74.6 deg C (was 68 deg C with dedicated heatsink).
 
 ## 9. Design Risks and Open Items
 
@@ -443,19 +443,19 @@ All SiC devices operate well within their Tj_max limits. The worst-case junction
 | PFC module thermal interface reliability | Medium | Open | Validate baseplate-to-heatsink interface with thermal cycling; torque spec for mounting screws |
 | Heatsink temperature vs. bus caps | Medium | Watchlist | Use 125 deg C electrolytics; thermal isolation between heatsink and caps; lower Ths (91.9 vs 98.6 deg C) reduces risk vs former design |
 | Single heatsink thermal coupling | Medium | Open | PFC and DAB share heatsink base temperature — localized hot zones on heatsink could cause cross-stage thermal influence; validate with CFD that heatsink spreading resistance keeps temperature gradients <5 deg C across surface |
-| Rear fan redundancy | Medium | Planned | With 2-3 fans, loss of one fan reduces airflow by 33-50%; specify N+1 (3 fans) and include tach monitoring with automatic derating on fan failure |
+| Front fan redundancy | Medium | Planned | With 2-3 fans, loss of one fan reduces airflow by 33-50%; specify N+1 (3 fans) and include tach monitoring with automatic derating on fan failure |
 | Altitude derating (air density drops) | Low | Open | Add altitude-aware derating table if deployed above 2000 m |
 | Transformer core temperature measurement | Low | Open | Add NTC on one transformer per module for OTP |
 | DAB higher total loss vs LLC | Low | Accepted | 1114 W vs 941 W (+18%); offset by much better thermal distribution and elimination of hotspot |
-| Front-to-rear air path obstruction | Low | Open | AC-Entry board acts as partial obstruction; ensure adequate vent area (>60% open) in board mounting to maintain airflow |
+| Rear-to-front air path obstruction | Low | Open | AC-Entry board acts as partial obstruction; ensure adequate vent area (>60% open) in board mounting to maintain airflow |
 
 ## 10. Next Steps
 
-- [ ] CFD simulation of enclosure airflow — validate front-to-rear single heatsink, 3 m/s through fin channels, temperature gradients across heatsink surface
+- [ ] CFD simulation of enclosure airflow — validate rear-to-front single heatsink, 3 m/s through fin channels, temperature gradients across heatsink surface
 - [ ] Prototype heatsink procurement (~400 x 280 mm extrusion) and thermal impedance measurement
 - [ ] Validate TO-263-7 PCB thermal via design (target Rth_cs <= 0.20 deg C/W)
 - [ ] PFC module mounting and thermal interface validation on shared heatsink
-- [ ] Rear fan curve characterization at system backpressure (5.2 mm H2O)
+- [ ] Front fan curve characterization at system backpressure (5.2 mm H2O)
 - [ ] Select specific 125 deg C electrolytic capacitors for DC bus (BOM update)
 - [ ] Heatsink spreading resistance measurement — verify <5 deg C gradient between PFC and DAB mounting zones
 - [ ] Add NTC placement for OTP sensing (heatsink center, heatsink edges, transformer, ambient)
@@ -482,4 +482,4 @@ All SiC devices operate well within their Tj_max limits. The worst-case junction
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (ST/LLC design) |
 | 1.0 | 2026-02-23 | Manas Pradhan | Major revision: migrate from ST/LLC to Microchip/DAB — replace SCTWA90N65G2V-4 + STPSC40H12C with MSCSM120VR1M16CTPAG module, replace LLC (SCTW100N120G2AG + STPSC20H065CW diodes) with DAB (24x MSC080SMA120B), replace STM32G474RE with dsPIC33CH512MP506, eliminate 133 deg C diode hotspot, update all thermal calculations |
 | 1.1 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual heatsink + 6-fan push-pull cross-flow architecture — replace 3x92mm series-flow fans with 4x80mm sidewall + 2 fin-channel fans, add air baffle, eliminate +5.3 deg C pre-heating penalty, DAB Tj reduced from 113 to 107 deg C, fan power 15W→30W, updated airflow design and pressure drop budgets |
-| 1.2 | 2026-02-24 | Manas Pradhan | Single-heatsink redesign for 3U rack enclosure (482x320x133.5mm): replace dual heatsinks + air baffle with single ~400x280mm shared heatsink (Rth_sa=0.035 deg C/W), front-to-rear airflow with 2-3 rear exhaust fans replacing 6-fan cross-flow, Ths=91.9 deg C shared — PFC Tj improved 107→100.4 deg C, DAB Tj slightly higher 107→109.4 deg C, fan power 30W→20W, noise 59→55 dBA |
+| 1.2 | 2026-02-24 | Manas Pradhan | Single-heatsink redesign for 3U rack enclosure (482x320x133.5mm): replace dual heatsinks + air baffle with single ~400x280mm shared heatsink (Rth_sa=0.035 deg C/W), rear-to-front airflow with 2-3 front exhaust fans replacing 6-fan cross-flow, Ths=91.9 deg C shared — PFC Tj improved 107→100.4 deg C, DAB Tj slightly higher 107→109.4 deg C, fan power 30W→20W, noise 59→55 dBA |

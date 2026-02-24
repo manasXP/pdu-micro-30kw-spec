@@ -11,7 +11,7 @@ aliases: [AC-Entry Board, AC-ENTRY-02]
 
 The AC-Entry board (AC-ENTRY-02) handles the AC-side front-end: mains entry, inrush protection (NTC + bypass relay), two-stage EMI filtering, and a DIN-rail miniature circuit breaker (MCB). It is a reduced-scope redesign of the former AC-ENTRY-01, which also carried the Vienna PFC, DC bus, and DC output contactor — those functions (zones B, C, D) have moved to the new **[[07-PCB-Layout/PFC/__init|PFC Board (PFC-01)]]**.
 
-The board mounts vertically behind the front panel and doubles as an **air baffle** separating the cool intake plenum from the power zone. The **[[07-PCB-Layout/Controller/__init|Controller board (CTRL-01)]]** piggybacks on the back face via M3 nylon standoffs, keeping it in the intake plenum for passive cooling.
+The board mounts vertically behind the rear panel and doubles as an **air baffle** separating the cool intake plenum from the power zone. The **[[07-PCB-Layout/Controller/__init|Controller board (CTRL-01)]]** piggybacks on the back face via M3 nylon standoffs, keeping it in the intake plenum for passive cooling.
 
 See [[07-PCB-Layout/AC-Entry/00-Merger Rationale|00-Merger Rationale]] (with un-merger addendum) for the full trade-off history.
 
@@ -29,7 +29,7 @@ See [[07-PCB-Layout/AC-Entry/00-Merger Rationale|00-Merger Rationale]] (with un-
 | Surface finish | ENIG |
 | Board thickness | ~1.6 mm (4-layer, 2 oz outer) |
 | Material | FR-4 Tg 170 minimum |
-| Mounting | Vertical, behind front panel |
+| Mounting | Vertical, behind rear panel |
 
 ## 3. Functional Zones
 
@@ -116,7 +116,7 @@ The Controller board (CTRL-01) mounts on the **back face** (power-zone side) of 
 | Mounting hardware | 4x M3 nylon standoffs |
 | Standoff height | 8 mm (component clearance) |
 | S4 harness length | ~50 mm (direct backplane connection) |
-| Thermal environment | Intake plenum (cool air between AC-Entry and front panel) |
+| Thermal environment | Intake plenum (cool air between AC-Entry and rear panel) |
 
 This arrangement keeps the controller in the coolest zone of the enclosure while minimizing harness length. The AC-Entry board itself acts as an air baffle, preventing hot air from the power zone from reaching the controller.
 

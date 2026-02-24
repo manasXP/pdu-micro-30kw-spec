@@ -26,9 +26,9 @@ DC fast chargers connect to **3-phase 380–480 VAC** commercial feeds (IEC) or 
 - IEC 60364 TN-S/TN-C-S systems provide neutral at the distribution board, but balanced 3-phase equipment typically does not require it
 - US 480V delta services do not include a neutral at all
 
-### 4. Auxiliary Power From DC Bus
+### 4. Auxiliary Power From 3-Phase AC (DIN-Rail PSU)
 
-The [[05-Aux PSU Board|Aux PSU]] derives its input from the **800 VDC bus** (post-PFC), not from an AC line-to-neutral tap. This eliminates the last potential need for a neutral conductor inside the power module.
+The Meanwell WDR-120-24 DIN-rail PSU takes **3-phase AC input directly** (180–550 VAC, no neutral required), producing a 24V DC bus that feeds all boards via per-board isolated DC-DC modules. This eliminates the last potential need for a neutral conductor inside the power module — the auxiliary supply does not require a line-to-neutral tap.
 
 ## Commercial Precedent
 

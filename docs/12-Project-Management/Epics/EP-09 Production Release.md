@@ -49,7 +49,7 @@ This epic finalizes all deliverables for volume manufacturing. The BOM is frozen
 | **Depends on** | EP-09-001 |
 | **Blocks** | EP-09-004 |
 
-**Description:** Generate final production Gerbers for all 5 boards. Include: panelization for volume production (if applicable), fiducial marks for automated placement, impedance-controlled traces (Controller board), and V-score / tab routing specifications.
+**Description:** Generate final production Gerbers for all 4 boards. Include: panelization for volume production (if applicable), fiducial marks for automated placement, impedance-controlled traces (Controller board), and V-score / tab routing specifications.
 
 **Acceptance criteria:**
 - [ ] Gerbers generated from frozen schematic/layout
@@ -222,7 +222,7 @@ This epic finalizes all deliverables for volume manufacturing. The BOM is frozen
 **Acceptance criteria:**
 - [ ] Release sign-off document signed by all stakeholders
 - [ ] Manufacturing package delivered to production:
-  - Gerbers (all 5 boards)
+  - Gerbers (all 4 boards)
   - BOM (frozen, with alternates)
   - Assembly procedure
   - Test procedure and fixture
