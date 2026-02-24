@@ -111,31 +111,31 @@ The mechanical design addresses:
 
 ```
 +-------------------------------------------------------------+
-| FRONT PANEL  [AC IN]  [CAN] [ETH] [LEDs]  [HANDLE/LATCH]   |
-| [fin fan PFC]                               [fin fan DAB]    |
+| FRONT PANEL  [AC IN]  [CAN] [ETH] [LEDs]  [HANDLE/LATCH]    |
+| [fin fan PFC]                               [fin fan DAB]   |
 +-------------------------------------------------------------+
-|                                                              |
+|                                                             |
 |  +-------------------------------+  +----------------------+|
 |  |                               |  |                      ||
 | ►|   AC-Entry Board              |  |     DC-DC Board      ||◄
 | ►|   AC-ENTRY-01                 |P2|     250 x 180 mm     ||◄
-|  |   300 x 180 mm               |<>|                      ||
+|  |   300 x 180 mm                |<>|                      ||
 |  |                               |bb| [Pri] [Xfmr] [Sec]   ||
 L  | [NTC][EMI][PFC][Caps][EV200]  |  |                      ||  R
 E  |                               |  +----------+-----------+|  I
 F  +---------- PFC ZONE ----------+             |             |  G
-T  ┄┄┄┄┄┄┄┄┄ AIR BAFFLE (1mm Al) ┄┄┄┄┄┄┄┄┄┄┄┄┄┄             |  H
+T  ┄┄┄┄┄┄┄┄┄ AIR BAFFLE (1mm Al) ┄┄┄┄┄┄┄┄┄┄┄┄┄┄               |  H
    +---------- DAB ZONE ----------+             |             |  T
-W  |                                  |             |
-A  |       +-----+------+  +------------+    output bus bar    |  W
-L  |       |  Aux PSU   |  | Controller |    to rear panel     |  A
-L  |       |  100 x 80  |  | 120 x 100  |    v                 |  L
-   |       +------------+  +------------+  [DC OUT STUDS]      |  L
-| ►|                                                           |◄
+W  |                               |            |
+A  |       +-----+------+  +------------+    output bus bar   |  W
+L  |       |  Aux PSU   |  | Controller |    to rear panel    |  A
+L  |       |  100 x 80  |  | 120 x 100  |       v             |  L
+   |       +------------+  +------------+  [DC OUT STUDS]     |  L
+| ►|                                                          |◄
 | ►|  ◄── CROSS-FLOW (sidewall push/pull, 300 mm path) ──►    |◄
-|  |                                                           |
+|  |                                                          |
 +-------------------------------------------------------------+
-| REAR PANEL      [DC+] [DC-] [PE]                             |
+| REAR PANEL      [DC+] [DC-] [PE]                            |
 +-------------------------------------------------------------+
 
 ► = 80mm sidewall fan (push on left, pull on right)
@@ -806,6 +806,7 @@ Estimated field replacement time: < 15 minutes per board.
 - [[09-Protection and Safety]] — Fan failure detection logic, OTP thresholds, fault response matrix
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, pre-charge contactor mechanical placement
 - [[04-SiC Device Thermal Parameters]] — Package thermal resistance data (Rth_jc, Rth_jb) for MSC080SMA120B and MSCSM120VR1M16CTPAG
+- [[10-Mechanical Integration - Layout Options]] — Layout options analysis resolving the dimensional conflict between 4 PCBs, 2 heatsinks, and the enclosure; recommends tiered shelf-bracket arrangement (Option C, 455 × 300 × 106 mm)
 
 ---
 
@@ -817,3 +818,4 @@ Estimated field replacement time: < 15 minutes per board.
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to Microchip SiC + DAB topology: updated PFC to module-based MSCSM120VR1M16CTPAG mounting, DAB 24-MOSFET heatsink layout, S2 connector expanded to 16-pin, controller updated to dsPIC33CH512MP506, dual-sided DC-DC board notes, updated thermal resistance budget with new part numbers, revised cross-references |
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry: updated from 5 to 4 boards, revised layout diagram, board placement, airflow path, connector table, mounting summary, assembly/disassembly sequence, cross-references |
 | 0.4 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual separate heatsinks with air baffle, 6-fan push-pull cross-flow (4x80mm sidewall + 2 fin-channel), per-zone thermal management, updated panel layout, layout diagram, airflow path, heatsink spec, fan system, connector table (F1-F7), pressure drop budget, assembly sequence |
+| 0.5 | 2026-02-24 | Manas Pradhan | Added cross-reference to [[10-Mechanical Integration - Layout Options]] for enclosure dimensional conflict resolution |

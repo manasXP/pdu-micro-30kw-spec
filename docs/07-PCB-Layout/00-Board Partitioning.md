@@ -253,6 +253,9 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 - [ ] Connector keying prevents all possible mis-mating scenarios
 - [ ] Thermal interface between boards and chassis validated (no air gaps)
 
+> [!warning] Dimensional Conflict
+> The board sizes listed in Section 2 (AC-Entry 300 × 180, DC-DC 250 × 180) exceed the 455 × 300 × 94 mm enclosure in all single-tier arrangements. A layout options analysis in [[10-Mechanical Integration - Layout Options]] evaluates 3 solutions and recommends a tiered shelf-bracket design (Option C): minor board trims (AC-Entry → 295 × 177, DC-DC → 247 × 180), 12 mm height increase (to 106 mm), and Controller/Aux PSU mounted on a shelf bracket above the DC-DC board.
+
 ## 9. Related Documents
 
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] — Merged board: AC input protection + EMI filter + Vienna PFC + DC bus + DC output contactor
@@ -263,6 +266,7 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 - [[05-EMI Filter Design]] — EMI filter on AC-Entry board, separation rules
 - [[06-Firmware Architecture]] — Control signals mapped to harness pinouts
 - [[08-Power-On Sequence and Inrush Management]] — Startup sequence, NTC/relay/contactor specifications
+- [[10-Mechanical Integration - Layout Options]] — Enclosure dimensional conflict analysis and resolution (tiered shelf-bracket layout)
 
 ---
 
@@ -273,3 +277,4 @@ The DAB topology requires PWM control for both primary and secondary full-bridge
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: DC-DC changed from LLC to DAB, S2 harness expanded to 16-pin for 12 DAB PWM signals, HRTIM references replaced with HS-PWM |
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry (AC-ENTRY-01): 5→4 board architecture, eliminated P1b harness, updated diagrams, grounding, connector numbering, and cross-references |
+| 0.4 | 2026-02-24 | Manas Pradhan | Added dimensional conflict callout and cross-reference to [[10-Mechanical Integration - Layout Options]] |
