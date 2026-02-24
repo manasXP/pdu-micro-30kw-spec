@@ -19,9 +19,10 @@ updated: 2026-02-24
 | # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|-------------------|-----|-----------|----------|-------|
 | 1 | NTC inrush limiter | 10 Ω cold, 60 A rated | 3 | $2.00 | $6.00 | One per phase, bypassed after soft-start |
-| 2 | Bypass relay | 60 A, 600 VAC, N.O. (Panasonic HE1AN) | 1 | $15.00 | $15.00 | Shorts NTCs after inrush |
+| 2 | Bypass relay | Panasonic HE1AN-Q-DC24V, 60 A, 600 VAC, N.O., 24 VDC coil | 3 | $15.00 | $45.00 | One per phase; shorts NTCs after inrush |
+| 2a | P6 connector | Molex Micro-Fit 3.0 2-pin (43025-0200) | 1 | $0.50 | $0.50 | 24V bus input for relay coil power |
 
-**Zone P subtotal: $21.00 @100**
+**Zone P subtotal: $51.50 @100**
 
 ---
 
@@ -61,15 +62,15 @@ updated: 2026-02-24
 
 | Category | Unique Parts | Cost @100 |
 |----------|-------------|-----------|
-| Power entry (Zone P) | 2 | $21.00 |
+| Power entry (Zone P) | 3 | $51.50 |
 | EMI filter (Zone A) | 8 | $110.10 |
 | Circuit breaker (Zone MCB) | 3 | $29.50 |
-| **AC-Entry Total** | **~13** | **$160.60** |
+| **AC-Entry Total** | **~14** | **$191.10** |
 
 | Volume | Board Cost |
 |--------|-----------|
-| @100 | $160.60 |
-| @500 | ~$130.00 |
+| @100 | $191.10 |
+| @500 | ~$155.00 |
 
 ---
 

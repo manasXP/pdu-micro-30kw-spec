@@ -95,7 +95,7 @@ Each OPA2376 op-amp has a GND guard ring surrounding its footprint:
 - The ring connects to the analog ground region of L2
 
 > [!tip] Star-ground for analog reference
-> The AVDD / bandgap reference pin of the dsPIC connects to the analog 3.3 V supply (3.3VA) through a dedicated trace. The GND return for VREF is routed as a separate trace from the VSSA pin back to the analog ground star point — the single point where analog and digital ground domains meet on L2. This star point should be located near the Aux PSU power entry connector P5.
+> The AVDD / bandgap reference pin of the dsPIC connects to the analog 3.3 V supply (3.3VA) through a dedicated trace. The GND return for VREF is routed as a separate trace from the VSSA pin back to the analog ground star point — the single point where analog and digital ground domains meet on L2. This star point should be located near the on-board isolated DC-DC output (B2405S-2WR3), where the isolated 5V secondary ground establishes the board's ground reference, close to the P6 power entry connector.
 
 ## 2. HS-PWM PWM Output Routing
 
@@ -258,3 +258,4 @@ The dsPIC33CH512MP506 uses an 8 MHz crystal (primary oscillator) with a PLL to g
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506: updated MCU references, debug interface, peripheral names |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated power references: P5 → P6, star-point ground reference now at on-board isolated DC-DC output. |

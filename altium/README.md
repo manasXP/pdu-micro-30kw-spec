@@ -4,7 +4,7 @@ Multi-board Altium Designer workspace for the 30 kW PDU-Micro power delivery uni
 
 ## Workspace Structure
 
-Open `PDU-Micro.DsnWrk` in Altium Designer to load all 5 board projects.
+Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 active board projects (Aux PSU eliminated).
 
 | Project | Board | Description |
 |---------|-------|-------------|
@@ -12,7 +12,7 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 5 board projects.
 | `PDU-PFC.PrjPcb` | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG) + DC bus caps + contactor (~250×180mm, 6L) |
 | `PDU-DC-DC.PrjPcb` | DAB-01 | 3-phase interleaved DAB with 24× SiC MOSFETs (250×180mm, 6L) |
 | `PDU-Control.PrjPcb` | CTRL-01 | dsPIC33CH512MP506, sensing, gate driver interfaces (120×100mm, 4L) |
-| `PDU-Aux-PSU.PrjPcb` | AUX-PSU-02 | Isolated supplies — gate drive, logic, fan, standby (~180×60mm, 4L) |
+| ~~`PDU-Aux-PSU.PrjPcb`~~ | ~~AUX-PSU-02~~ | **ELIMINATED** — Replaced by distributed power architecture (WDR-120-24 + COTS modules) |
 
 ## Schematic Sheets
 
@@ -50,12 +50,8 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 5 board projects.
 - `Debug-UART-SWD` — UART header, PICkit 5 debug connector
 - `Connectors-Control` — Board-to-board signal connectors
 
-### Aux PSU (5 sheets)
-- `Aux-PSU-Top` — Top-level block diagram
-- `Primary-Flyback` — Isolated flyback converter from DC bus
-- `Gate-Drive-Rails` — +18V/−5V × 15 outputs (6 PFC + 9 DAB)
-- `Logic-Fan-Standby` — +3.3V, +5V, +12V fan, +24V contactor coil
-- `Connectors-Aux-PSU` — P4a/P4b (gate drive), F1–F3 (fans)
+### ~~Aux PSU (5 sheets)~~ — ELIMINATED
+~~The AUX-PSU-02 board and its schematic sheets have been eliminated as of 2026-02-24. Replaced by distributed power architecture (Meanwell WDR-120-24 + Mornsun QA2403C-R3S gate drive modules).~~
 
 ## Libraries
 

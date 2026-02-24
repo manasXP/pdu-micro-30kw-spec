@@ -26,7 +26,7 @@ Instead of splitting the ground plane, analog and digital sections are separated
 | Analog zone | West side | OPA2376, RC filters, LDO | Low-frequency, low-amplitude return currents |
 | Digital zone | Center and east | dsPIC33CH, W5500, QCA7000, EEPROM | Higher-frequency, pulsed return currents |
 | Communication zone | North edge | MCP2562FD, connectors | Mixed, with external cable coupling |
-| Power entry | Southeast | P5 connector, bulk caps | High-di/dt transients from supply |
+| Power entry | Southeast | P6 connector (24V DC), on-board DC-DC/LDO/buck, bulk caps | High-di/dt transients from on-board converters |
 
 The continuous L2 plane allows return currents to flow directly under their source traces. Since analog components are grouped on the west side and digital components on the east side, their return currents naturally stay in separate regions of the plane without a physical cut forcing them elsewhere.
 
@@ -34,10 +34,11 @@ The continuous L2 plane allows return currents to flow directly under their sour
 
 The analog ground star point is the **single location** where the analog ground region (under the op-amps and LDO) and digital ground region (under the MCU) are defined to have equal potential. In practice, with a continuous plane, the star point is simply the location where the analog supply return (AGND from the LDO) connects to L2.
 
-Location: near the P5 power entry connector, where the main GND from the Aux PSU enters the board.
+Location: near the on-board isolated DC-DC output (B2405S-2WR3), where the isolated 5V secondary ground establishes the board's ground reference, close to the P6 power entry connector.
 
 ```
-                    P5 Connector (GND pins)
+                    On-board DC-DC output (B2405S-2WR3)
+                    + P6 Connector (24V DC GND)
                          │
                          ▼
               ┌──── Star Ground Point ────┐
@@ -48,7 +49,7 @@ Location: near the P5 power entry connector, where the main GND from the Aux PSU
 ```
 
 > [!tip] Star-ground implementation
-> On a continuous plane, the "star point" is implemented by ensuring that the high-current digital return and the sensitive analog return both reach the P5 GND pins through low-impedance paths. Place the P5 connector at the boundary between analog and digital zones so that neither return current must cross the other zone to reach the connector.
+> On a continuous plane, the "star point" is implemented by ensuring that the high-current digital return and the sensitive analog return both reach the on-board DC-DC output GND through low-impedance paths. Place the P6 connector and on-board DC-DC modules at the boundary between analog and digital zones so that neither return current must cross the other zone to reach the ground reference.
 
 ## 2. Board Edge Stitching Vias
 
@@ -107,7 +108,7 @@ P4 pin ──┬── TVS ──┬── CMC ──── MCP2562FD
          GND      GND
 ```
 
-### 3.2 P6 — OCPP Ethernet (RJ45)
+### 3.2 P7 — OCPP Ethernet (RJ45)
 
 | Protection | Component | Placement |
 |---|---|---|
@@ -122,7 +123,8 @@ The RJ45 connector shield is connected to **chassis ground** (not signal ground)
 | R_shield | 1 Mohm | DC bleed for static charge |
 | C_shield | 4.7 nF / 2 kV | AC coupling for HF noise to chassis |
 
-### 3.3 P7 — ISO 15118 PLC (Coax)
+### 3.3 P8 — ISO 15118 PLC (Coax)
+
 
 | Protection | Component | Placement |
 |---|---|---|
@@ -151,13 +153,13 @@ The coupling transformer provides inherent galvanic isolation. The GDT (gas disc
 | TVS diode array | TPD6E05U06 (6-ch, 5 V clamp) | At connector pins |
 | Bypass capacitor | 100 pF to GND | At each connector pin |
 
-### 3.6 P5 — Power Entry Connector
+### 3.6 P6 — 24V DC Power Entry Connector (Micro-Fit 3.0 2-pin)
 
 | Protection | Component | Placement |
 |---|---|---|
-| Ferrite beads | Per rail (see [[04-Power Distribution]]) | Between connector and plane |
-| Bulk bypass | 100 µF + 4.7 µF per rail | At connector |
-| TVS on PGOOD | PESD5V0S1BL (5 V clamp) | At PGOOD pin |
+| Input ferrite bead | BLM18PG221 (220 ohm @ 100 MHz) | Between P6 and on-board DC-DC/buck inputs |
+| Bulk bypass | 100 µF electrolytic + 4.7 µF MLCC | At P6 connector, 24V rail |
+| 24V bus monitoring | Resistor divider to AN12 (ADC) | Near P6 connector |
 
 ## 4. ESD Protection Strategy
 
@@ -215,8 +217,8 @@ All shielded cables entering the board (CAN, Ethernet, PLC, analog sense) must h
 | Cable | Shield termination | Method |
 |---|---|---|
 | CAN (P4) | Chassis GND via connector shell | 360-degree shield clamp at connector |
-| Ethernet (P6) | Chassis GND via RJ45 shell | RC to chassis (1M // 4.7 nF) |
-| PLC coax (P7) | Chassis GND via SMA/BNC shell | Direct contact to connector body |
+| Ethernet (P7) | Chassis GND via RJ45 shell | RC to chassis (1M // 4.7 nF) |
+| PLC coax (P8) | Chassis GND via SMA/BNC shell | Direct contact to connector body |
 | Analog sense (P3) | Signal GND on L2 plane | Shield drain wire to GND via at connector |
 
 > [!tip] 360-degree shield termination
@@ -233,9 +235,9 @@ Every connector pin that enters or exits the board has a bypass capacitor to GND
 | P1, P2 | PWM outputs | COG MLCC | 100 pF |
 | P3 | Analog inputs | COG MLCC | 100 pF |
 | P4 | CAN differential | COG MLCC | 100 pF (CANH-CANL) |
-| P5 | Power | MLCC + Electrolytic | 100 nF + 100 µF per rail |
-| P6 | Ethernet | Via magnetics | — (magnetics provide isolation) |
-| P7 | PLC coax | Via transformer | — (transformer provides isolation) |
+| P6 | 24V DC Power | MLCC + Electrolytic | 4.7 µF + 100 µF on 24V input |
+| P7 | Ethernet | Via magnetics | — (magnetics provide isolation) |
+| P8 | PLC coax | Via transformer | — (transformer provides isolation) |
 
 ### 6.2 Ferrite Bead Placement
 
@@ -243,8 +245,8 @@ Ferrite beads are used at three locations:
 
 | Location | Part | Impedance | Purpose |
 |---|---|---|---|
-| 3.3 V power entry (FB1) | BLM18PG221 | 220 ohm @ 100 MHz | Reject Aux PSU HF noise |
-| 5 V power entry (FB2) | BLM18PG331 | 330 ohm @ 100 MHz | Reject Aux PSU HF noise |
+| 3.3 V post-LDO (FB1) | BLM18PG221 | 220 ohm @ 100 MHz | Reject on-board LDO switching noise |
+| 5 V post-DC-DC (FB2) | BLM18PG331 | 330 ohm @ 100 MHz | Reject on-board DC-DC switching noise |
 | Analog 3.3 V isolation (FB3) | BLM18PG221 | 220 ohm @ 100 MHz | Isolate analog from digital noise |
 
 ### 6.3 Trace Routing for EMC
@@ -317,3 +319,4 @@ The assembled controller board should be evaluated for EMC compliance before int
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506: updated MCU references, debug interface, peripheral names |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated P5 → P6 references, removed PGOOD, updated grounding reference from Aux PSU to on-board isolated DC-DC. Renumbered P6→P7, P7→P8 for OCPP/PLC connectors. |

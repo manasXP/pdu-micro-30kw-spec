@@ -7,11 +7,11 @@ status: draft
 # 00 – Board Partitioning: Multi-Board Architecture
 
 > [!summary] Overview
-> The 30 kW PDU is split into **5 separate PCBs** interconnected by power bus bars and signal harnesses. This document defines the rationale for the split, the physical interfaces between boards, and the connector/harness specifications.
+> The 30 kW PDU is split into **4 PCBs plus a DIN-rail industrial PSU** (Meanwell WDR-120-24, replacing the former Aux PSU board) interconnected by power bus bars, signal harnesses, and a 24 VDC distribution bus. This document defines the rationale for the split, the physical interfaces between boards, and the connector/harness specifications.
 >
 > The AC-Entry board (formerly AC-ENTRY-01) has been partially un-merged: the Vienna PFC stage (Zone B), DC bus capacitors (Zone C), and DC output contactor (Zone D) have moved to a new dedicated **PFC board** (PFC-01). The AC-Entry board (AC-ENTRY-02) retains only Zones P+A — AC input protection (NTC, bypass relay) and EMI filter. This split is driven by the Option A 3U rack layout where the AC-Entry board mounts vertically as a front-panel air baffle and cannot carry heavy power components requiring heatsink contact.
 
-## 1. Rationale for 5-Board Architecture
+## 1. Rationale for Multi-Board Architecture
 
 | Driver | Single-Board Problem | Multi-Board Solution |
 |--------|----------------------|----------------------|
@@ -35,7 +35,7 @@ status: draft
 | **PFC** (PFC-01) | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 x 180 | 3 oz outer, 2 oz inner power, 1 oz signal |
 | **DC-DC** (DAB-01) | DAB DC-DC converter — primary bridges, transformers, secondary bridges, output caps | 6 | 250 x 180 | 2 oz (4 oz power layers optional) |
 | **[[07-PCB-Layout/Controller/__init\|Controller]]** (CTRL-01) | dsPIC33CH512MP506, CAN bus, analog signal conditioning, OCPP/ISO 15118 | 4 | 120 x 100 | 1 oz |
-| **[[07-PCB-Layout/Aux-PSU/__init\|Aux PSU]]** (AUX-PSU-02) | Isolated supplies — gate drives, logic, fan, standby; elongated form factor | 4 | ~180 x 60 | 2 oz |
+| **DIN-Rail PSU** (WDR-120-24) | Meanwell 24 VDC / 5 A (120 W) centralized SELV supply, mounted on DIN rail inside enclosure | — | ~40 x 125 x 114 | — |
 
 ## 3. Mechanical Arrangement
 
@@ -59,18 +59,19 @@ status: draft
 │  │  face)    │     │  │ [Contctr]│ │          │  │     │           ││
 │  │           │     │  └──────────┘ └──────────┘  │     │           ││
 │  │ CTRL-01   │     │                               │     │           ││
-│  │ 120×100   │     │  ┌──────────────────────┐    │     │           ││
-│  └───────────┘     │  │ Aux PSU (elongated)  │    │     │           ││
-│                    │  │ AUX-PSU-02  180×60   │    │     │           ││
-│                    │  └──────────────────────┘    │     │           ││
-│                    └─────────────────────────────┘     └───────────┘│
+│  │ 120×100   │     └─────────────────────────────┘     └───────────┘│
+│  │           │                                                       │
+│  │ [DIN Rail]│  ← DIN-rail PSU: Meanwell WDR-120-24                 │
+│  │ [WDR-120 ]│    (24V/5A, 120W) — 24V bus to all boards            │
+│  │ [  -24   ]│                                                       │
+│  └───────────┘                                                       │
 │                                                                     │
 │  ← Airflow direction (front intake, rear exhaust)                   │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 > [!note] AC-Entry as Air Baffle
-> The AC-Entry board mounts vertically on the front panel, spanning the enclosure width. It acts as an air baffle, directing intake airflow over the heatsink. The Controller board (CTRL-01) piggybacks on the rear face of the AC-Entry board, keeping signal harnesses short. The PFC board, DC-DC board, and elongated Aux PSU mount horizontally on the shared heatsink (~400 x 280 mm) behind the AC-Entry board. DC output exits through the rear panel.
+> The AC-Entry board mounts vertically on the front panel, spanning the enclosure width. It acts as an air baffle, directing intake airflow over the heatsink. The Controller board (CTRL-01) piggybacks on the rear face of the AC-Entry board, keeping signal harnesses short. The PFC and DC-DC boards mount horizontally on the shared heatsink (~400 x 280 mm) behind the AC-Entry board. The Meanwell WDR-120-24 DIN-rail PSU mounts on a short DIN rail section near the front panel / MCB area, in the cool intake plenum. DC output exits through the rear panel.
 
 ## 4. Power Interfaces
 
@@ -138,32 +139,26 @@ DC output is routed through the output contactor (TE EV200) on the PFC board bef
 | 2 | DC_OUT- | 150–1000 VDC, 100 A | M8 stud or Anderson SB175 |
 | 3 | PE | Safety ground | M6 stud |
 
-### 4.6 P4: Aux PSU Board --> Power Boards (Gate Drive Power)
+### 4.6 24V DC Bus: DIN-Rail PSU --> All Boards
 
-The Aux PSU supplies isolated gate drive power to both the PFC board and the DC-DC board.
+The Meanwell WDR-120-24 DIN-rail PSU provides a centralized 24 VDC / 5 A (120 W) SELV output. A single 24V DC harness distributes power to all boards via 2-pin Molex Micro-Fit 3.0 connectors.
 
-| Pin | Signal | Rating | Connector |
-|-----|--------|--------|-----------|
-| 1 | VDRV_PFC+ | +18 V, 0.5 A (PFC board) | Molex Micro-Fit 3.0, 4-pin |
-| 2 | VNEG_PFC | -5 V, 0.2 A (PFC board) | -- |
-| 3 | VDRV_PFC_RTN | Isolated return | -- |
-| 4 | Shield | Cable shield to PE | -- |
-| 5 | VDRV_DC+ | +18 V, 0.5 A (DC-DC board) | Molex Micro-Fit 3.0, 4-pin |
-| 6 | VNEG_DC | -5 V, 0.2 A (DC-DC board) | -- |
-| 7 | VDRV_DC_RTN | Isolated return | -- |
-| 8 | Shield | Cable shield to PE | -- |
+| Drop | From | To | Connector | Notes |
+|------|------|----|-----------|-------|
+| 1 | WDR-120-24 | PFC board | Micro-Fit 3.0 2-pin | 1x Mornsun QA2403C-R3S on-board (gate drive +18V/-5V) |
+| 2 | WDR-120-24 | DC-DC board | Micro-Fit 3.0 2-pin | 3x Mornsun QA2403C-R3S on-board (per-phase gate drive) |
+| 3 | WDR-120-24 | Controller board | Micro-Fit 3.0 2-pin | Isolated DC-DC 24V→5V + LDO 5V→3.3V; Buck 24V→12V (fans only) |
+| 4 | WDR-120-24 | AC-Entry board | Micro-Fit 3.0 2-pin (P6) | Bypass relay coil power (3× HE1AN-Q-DC24V, ~7.5 W) |
+| 5 | WDR-120-24 | PFC board (contactor) | Via S5 +24V_COIL pin | Contactor coil power (unchanged) |
 
-> [!tip] Isolation Domains
-> Each gate drive supply pair (VDRV/VNEG) is independently isolated from logic ground and from each other. The Aux PSU provides 2 isolated gate drive channels — one per power board (PFC and DC-DC).
+**Harness specification:**
+- Wire gauge: 20 AWG (2.7 A max at 65 W / 24 V)
+- Connector: Molex Micro-Fit 3.0 2-pin (43025-0200 / 43020-0201)
+- Total load: ~72 W (well within 120 W capacity)
+- Harness routing: from DIN rail near front panel, along enclosure sidewall to heatsink-mounted boards
 
-### 4.7 P5: Aux PSU Board --> Controller Board (Logic Power)
-
-| Pin | Signal | Rating | Connector |
-|-----|--------|--------|-----------|
-| 1 | +5 V | 5 V, 1 A | Molex Micro-Fit 3.0, 4-pin |
-| 2 | +3.3 V | 3.3 V, 0.5 A | -- |
-| 3 | GND | Logic ground | -- |
-| 4 | +12 V_FAN | 12 V, 3.5 A (fan supply) | -- |
+> [!tip] SELV Voltage
+> The 24 VDC bus is Safety Extra-Low Voltage (SELV) per IEC 62368-1. No creepage/clearance concerns between 24V conductors and accessible parts. This simplifies receiving board layout — no isolation barriers needed for 24V input.
 
 ## 5. Signal Interfaces
 
@@ -233,11 +228,11 @@ With the contactor moved to the PFC board, S4 now carries only relay drive signa
 | 1 | RELAY_A_DRV | 3.3 V logic (relay coil drive) | Molex Micro-Fit 3.0, 6-pin |
 | 2 | RELAY_B_DRV | 3.3 V logic (relay coil drive) | -- |
 | 3 | RELAY_C_DRV | 3.3 V logic (relay coil drive) | -- |
-| 4 | +24V_COIL | 24 VDC coil power from Aux PSU | -- |
+| 4 | NC (spare) | Reserved — formerly +12V_COIL | -- |
 | 5 | PE_STATUS | Digital output (board health, optional) | -- |
 | 6 | GND | Signal ground reference | -- |
 
-> [!note] S4 now uses a 6-pin Micro-Fit 3.0 (down from 8-pin). The N-channel MOSFET coil drivers for the bypass relays remain on the AC-Entry board. Contactor drive has moved to S5.
+> [!note] S4 now uses a 6-pin Micro-Fit 3.0 (down from 8-pin). The N-channel MOSFET coil drivers for the bypass relays remain on the AC-Entry board. Relay coil power is 24 VDC, supplied locally from the AC-Entry board's P6 connector (24V bus drop). Pin 4 is NC (spare). Contactor drive has moved to S5.
 
 ### 5.5 S5: Controller --> PFC Board (Contactor Control)
 
@@ -247,7 +242,7 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 |-----|--------|------|-----------|
 | 1 | CONT_DRV | 3.3 V logic (contactor coil drive) | Molex Micro-Fit 3.0, 4-pin |
 | 2 | CONT_AUX_FB | Digital input (contactor aux contact feedback) | -- |
-| 3 | +24V_COIL | 24 VDC coil power from Aux PSU | -- |
+| 3 | +24V_COIL | 24 VDC coil power from 24V bus (via Controller board) | -- |
 | 4 | GND | Signal ground reference | -- |
 
 > [!note] S5 Routing
@@ -260,7 +255,7 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 
 1. **PWM signals:** Use twisted pairs (signal + ground return) — impedance ~100 ohm
 2. **Analog sense signals:** Use shielded twisted pairs with shield grounded at controller end only (avoids ground loops)
-3. **Power harness cables:** >=16 AWG for gate drive supplies, >=12 AWG for fan/logic
+3. **Power harness cables:** 20 AWG for 24V DC distribution bus (2.7 A max per drop); >=12 AWG for fan/relay feeds from Controller board
 4. **Harness length:** <=200 mm between any two boards (minimize propagation delay and EMI pickup)
 5. **Separation:** Maintain >=20 mm between power bus bar and signal harness bundles
 6. **Connector keying:** Each harness uses a unique connector keying to prevent mis-mating
@@ -278,21 +273,25 @@ New harness for DC output contactor drive and feedback, routed from the Controll
      ┌──────────┬──────────┼──────────┬───────────┐
      │          │          │          │           │
 ┌────┴────┐ ┌──┴───────┐ ┌┴────────┐ ┌┴─────────┐
-│AC-Entry │ │ PFC      │ │ DC-DC   │ │ Aux PSU  │
-│Power GND│ │ Power GND│ │ Power   │ │ Safety   │
-│(PE bond │ │ (PE bond │ │ GND     │ │ GND      │
-│ stud)   │ │  stud)   │ └─────────┘ └──────────┘
-└─────────┘ └──────────┘                   │
+│AC-Entry │ │ PFC      │ │ DC-DC   │ │DIN-Rail  │
+│Power GND│ │ Power GND│ │ Power   │ │PSU       │
+│(PE bond │ │ (PE bond │ │ GND     │ │WDR-120-24│
+│ stud)   │ │  stud)   │ └─────────┘ │(PE term) │
+└─────────┘ └──────────┘             └──────────┘
+                                           │ 24V SELV bus
                                      ┌─────┴──────┐
                                      │ Controller │
                                      │ Logic GND  │
+                                     │ (isolated  │
+                                     │  DC-DC ref)│
                                      └────────────┘
 ```
 
 - The AC-Entry board has its own PE bond stud for the AC input safety earth
 - The PFC board has its own PE bond stud — required because it carries the Vienna PFC high-current ground and DC output contactor
 - Each power board has its own ground plane, bonded to chassis PE via a single low-impedance point (M4 stud)
-- Controller logic GND connects to chassis through the Aux PSU board (single reference)
+- The DIN-rail PSU (WDR-120-24) PE terminal connects to chassis; its 24 VDC output is SELV-isolated
+- Controller logic GND connects to chassis through the 24V DC bus isolated DC-DC module (single reference point)
 - No ground loops between boards — star topology from chassis PE
 - Analog sense returns routed as dedicated wires in signal harness (not through power ground)
 
@@ -315,7 +314,6 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 - [[07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] — Original merger analysis (now partially reversed)
 - [[07-PCB-Layout/DC-DC/__init|DC-DC Board]] — DAB DC-DC converter layout
 - [[07-PCB-Layout/Controller/__init|Controller Board]] — dsPIC33CH512MP506 signal conditioning
-- [[07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]] — Isolated power supplies
 - [[01-Topology Selection]] — Circuit topology that defines the power stages
 - [[02-Magnetics Design]] — Transformer and inductor specs for DC-DC board
 - [[04-Thermal Budget]] — Loss allocation per board, cooling requirements
@@ -335,3 +333,5 @@ New harness for DC output contactor drive and feedback, routed from the Controll
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC --> AC-Entry (AC-ENTRY-01): 5-->4 board architecture, eliminated P1b harness, updated diagrams, grounding, connector numbering, and cross-references |
 | 0.4 | 2026-02-24 | Manas Pradhan | Added dimensional conflict callout and cross-reference to [[10-Mechanical Integration - Layout Options]] |
 | 0.5 | 2026-02-24 | Manas Pradhan | Partial un-merger: 4-->5 board architecture for Option A 3U rack layout. AC-Entry (AC-ENTRY-02) retains Zones P+A only; new PFC board (PFC-01) carries Zones B/C/D. P1b bus bar returns (shorter, ~5–8 nH). New S5 harness for contactor control. S4 reduced to 6-pin (relay only). Controller piggyback on AC-Entry back face. Updated mechanical diagram, grounding (PFC PE bond), all interfaces and cross-references. |
+| 0.6 | 2026-02-24 | Manas Pradhan | Aux PSU elimination: replaced AUX-PSU-02 with Meanwell WDR-120-24 DIN-rail PSU + 24V DC bus. Removed P4/P5 connectors, added 24V distribution bus (S4.6). S4 pin 4 changed to +12V_COIL. Updated grounding, mechanical diagram, harness rules, and cross-references. |
+| 0.7 | 2026-02-24 | Manas Pradhan | Reverted relay coils to 24V (HE1AN-Q-DC24V): AC-Entry gets its own P6 24V bus drop (Drop 4), relay coils powered locally. S4 pin 4 changed from +12V_COIL to NC (spare). Controller 12V buck now fans only. Total 24V load updated to ~72W. |

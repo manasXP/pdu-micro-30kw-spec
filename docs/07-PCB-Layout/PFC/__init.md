@@ -35,6 +35,8 @@ Three zones with PCB slots between voltage domains:
 
 - MSCSM120VR1M16CTPAG SiC Vienna module (1200 V, 171 A, 16 mOhm)
 - 3x MCP14700 isolated gate drivers (one per half-bridge leg)
+- 1× Mornsun QA2403C-R3S isolated DC-DC (24V → +18V/−5V, 3W, 5000 VAC isolation, SIP package)
+- 1× LM393 UV comparator on +18V rail (threshold ~13V, open-collector → FAULT_PFC on S1 pin 11)
 - Snubber capacitors (C0G 100 nF + X7R 1 uF per phase)
 - Current sense shunts or hall sensors (3 phases)
 - Heatsink-mounted via module baseplate + TIM (Bergquist GP3000S)
@@ -67,7 +69,7 @@ Three zones with PCB slots between voltage domains:
 | P3b | DC output external (post-contactor) | 150-1000 VDC, 100 A | M8 stud / Anderson SB175 | External |
 | S1 | PFC control harness from Controller | Signal | Molex Pico-Lock 12-pin (PWM, analog sense, fault) | From [[Controller Board]] |
 | S5 | Contactor control from Controller | Signal | Molex Micro-Fit 3.0 4-pin (contactor drive, aux feedback, +24V coil, GND) | From [[Controller Board]] |
-| P4a | Gate drive power from Aux PSU | Power | Molex Micro-Fit 3.0 4-pin (+18V, -5V, RTN, shield) | From [[Aux PSU Board]] |
+| P6 | 24V DC input from DIN-rail PSU | Power | Molex Micro-Fit 3.0 2-pin (24V + GND) | From WDR-120-24 via 24V bus |
 
 ## 5. Key Design Parameters
 
@@ -89,6 +91,7 @@ Three zones with PCB slots between voltage domains:
 - PFC zone heat load: ~363 W
 - Combined heatsink temperature: Ths approximately 55 + 1054 x 0.035 = 91.9 C
 - PFC module Tj: ~107 C (improved vs dual-heatsink — larger shared heatsink)
+- Mornsun QA2403C-R3S module dissipates <0.5 W (negligible vs 363 W PFC losses)
 
 ## 7. Design Constraints
 
@@ -123,3 +126,4 @@ Future sub-documents (placeholders):
 | Rev | Date | Author | Changes |
 |-----|------|--------|---------|
 | 0.1 | 2026-02-24 | Manas Pradhan | Initial draft — PFC board split from AC-Entry zones B/C/D for 5-board 3U rack architecture |
+| 0.2 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: replaced P4a gate drive connector with on-board Mornsun QA2403C-R3S (24V→+18V/−5V) fed from 24V DC bus via new P6 connector. Added LM393 UV comparator for gate drive fault detection. |

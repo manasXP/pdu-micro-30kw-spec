@@ -21,6 +21,8 @@ created: 2026-02-23
 | 5 | Op-amp (signal cond.) | **OPA2376** dual op-amp | 2 | $1.50 | $3.00 | ADC front-end, low offset |
 | 6 | Crystal oscillator | 8 MHz, 20 ppm | 1 | $0.50 | $0.50 | dsPIC clock source |
 | 7 | Decoupling / misc passives | MLCCs, pull-ups, LEDs, ESD protection | 1 lot | $5.00 | $5.00 | ~50 placements |
+| 8 | Voltage sense resistors | 10k/100k/27k/22k/1kΩ ±1%, 0402 | 6 | $0.17 | $1.00 | Aux rail dividers (AN10/AN11) + AA series |
+| 9 | Anti-alias filter caps | 10nF / 16V X7R, 0402 | 2 | $0.05 | $0.10 | fc ≈ 16 kHz, AN10/AN11 inputs |
 
 ---
 
@@ -30,13 +32,13 @@ created: 2026-02-23
 |----------|-------------|-----------|-----------|
 | MCU + ICs | 4 | 5 | $17.80 |
 | Current sensors | 1 | 3 | $24.00 |
-| Passives / misc | 2 | ~52 | $5.50 |
-| **Controller Total** | **7** | **~60** | **$47.30** |
+| Passives / misc | 4 | ~60 | $6.60 |
+| **Controller Total** | **9** | **~68** | **$48.40** |
 
 | Volume | Board Cost |
 |--------|-----------|
-| @100 | $47.30 |
-| @500 | $38.00 |
+| @100 | $48.40 |
+| @500 | $39.00 |
 
 ---
 
@@ -70,6 +72,6 @@ created: 2026-02-23
 ## 6. Related Notes
 
 - [[06-Architecture]] — Firmware architecture (10-state FSM)
-- [[04-Aux PSU Board]] — Power supply for controller logic
+- [[07-Total Component Cost]] — BOM rollup including distributed power modules (WDR-120-24 DIN-rail PSU)
 - [[01-AC-Entry Board]] — PFC controlled by slave core
 - [[02-DC-DC Board]] — DAB controlled by master core

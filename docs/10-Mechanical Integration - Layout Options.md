@@ -60,7 +60,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 | PFC | ~250 x 180 mm | Heatsink-mounted (PFC zone) | Zone B (Vienna PFC), Zone C (DC bus), Zone D (DC output/contactor) |
 | DC-DC | 250 x 180 mm | Heatsink-mounted (DAB zone) | DAB converter (unchanged) |
 | Controller | 120 x 100 mm | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC (unchanged) |
-| Aux PSU | 100 x 80 mm | Floor or bracket mount, rear | Isolated supplies (unchanged) |
+| DIN-Rail PSU | ~40 x 125 x 114 mm | DIN rail, near front panel | Meanwell WDR-120-24, 24V/5A SELV supply (replaces former Aux PSU board) |
 
 ### 2.2 Layout (Top View)
 
@@ -85,10 +85,10 @@ After placing the two power boards and two heatsinks, the remaining floor area i
     │  │  └─────────────┘       └───────────────────────┘       │ |
     │  │                                                         │ |
     │  │  ═══════ Single Heatsink (~400 × 280 mm) ═══════       │ |
-    │  │                                          ┌────────┐     │ |
-    │  │                                          │Aux PSU │     │ |
-    │  │                                          │100 × 80│     │ |
-    │  │                                          └────────┘     │ v
+    │  │                                 ┌──────────────┐     │ |
+    │  │                                 │ WDR-120-24   │     │ |
+    │  │                                 │ DIN-rail PSU │     │ |
+    │  │                                 └──────────────┘     │ v
     └────────────────────────────────────────────────────────────┘
     REAR PANEL        [DC+] [DC−] [PE]       airflow exhaust →
 ```
@@ -127,7 +127,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 | Power density | 1.46 kW/L |
 | 5-module stack | 15U (3U x 5) |
 | Heatsink | Single ~400 x 280 mm (replaces dual PFC + DAB) |
-| Board count | 5 (AC-Entry, PFC, DC-DC, Controller, Aux PSU) |
+| Board count | 4 + DIN-rail PSU (AC-Entry, PFC, DC-DC, Controller + WDR-120-24) |
 | Board changes | AC-Entry split into AC-Entry + PFC; others unchanged |
 | P1b interconnect | Short bus bar, ~80-120 mm, ~5-8 nH |
 | Cost delta | +$10-20/unit (3U enclosure offset by single heatsink savings) |
@@ -456,7 +456,7 @@ Replaces the custom 455 x 300 x 106 mm enclosure (~$75-85). **Net enclosure delt
 | 8 | Snap MCB onto DIN rail | D-curve 63 A, 3-pole |
 | 9 | Mount AC-Entry board on front panel | Vertical, edge-card guides top and bottom; connect AC input terminals to MCB output |
 | 10 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs; board-to-board connector or flex cable for S1 harness |
-| 11 | Mount Aux PSU board | Floor or rear bracket mount; connect to AC-Entry auxiliary output |
+| 11 | Install WDR-120-24 DIN-rail PSU | Snap onto DIN rail near front panel; connect 24V DC bus harness to PFC, DC-DC, and Controller boards |
 | 12 | Connect S2 harness (Controller to DC-DC) | ~150-200 mm routed along heatsink edge |
 | 13 | Connect P2 bus bar (PFC DC output to DC-DC input) | ~22 mm direct connection between adjacent boards |
 | 14 | Connect fan power and PWM cables | Route to rear fan mounts |

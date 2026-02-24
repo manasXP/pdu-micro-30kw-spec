@@ -112,6 +112,30 @@ The DC bus is rated for 920 VDC nominal (Vienna PFC boost output). Bus capacitor
 | AC input UV (sag) | <200 VAC for <100 ms | Ride through using DC bus energy (55 J at 800 V) | Transparent to output |
 | Output UV | Per CAN setpoint | Managed by CC/CV control loop — not a fault | N/A |
 
+### 2.5 Auxiliary Logic Rail Monitoring (Software)
+
+The three logic-domain rails (+3.3V, +5V, +12V) are individually monitored via ADC to enable per-rail fault diagnostics and targeted CAN fault reporting. The 24V DC bus from the WDR-120-24 is also monitored (AN12). Gate drive rails (+18V/−5V from per-board Mornsun QA2403C-R3S modules) are monitored by local LM393 UV comparators that OR into the FAULT_PFC and FAULT_DAB hardware fault lines.
+
+| Rail | UV Trip | UV Fault | UV Severity | OV Trip | OV Fault | OV Severity |
+|------|---------|----------|-------------|---------|----------|-------------|
+| +3.3V | <3.0V | 0x1A | Critical (no retry) | >3.6V | 0x1B | Critical (no retry) |
+| +5V | <4.5V | 0x1C | Major (3× retry, 5s) | >5.5V | 0x1D | Major (3× retry, 5s) |
+| +12V_FAN | <11.4V | 0x17 (existing) | Critical | >13.2V | 0x1E | Major (3× retry, 5s) |
+
+**Fault Actions:**
+
+| Fault | Action | Rationale |
+|-------|--------|-----------|
+| +3.3V UV/OV (0x1A/0x1B) | Immediate PWM disable, latch fault | MCU/ADC supply — all control integrity lost |
+| +5V UV/OV (0x1C/0x1D) | PWM disable, auto-retry after 5s (3×) | CAN transceiver supply — recoverable if transient |
+| +12V OV (0x1E) | PWM disable, auto-retry after 5s (3×) | Fan supply — recoverable, fans tolerate brief interruption |
+| +12V UV (0x17, existing) | Immediate PWM disable, latch fault | Gate driver supply lost — SiC drive integrity compromised |
+
+> [!note] Gate Drive UV Detection (Replaces PGOOD)
+> The former aggregate PGOOD signal from the Aux PSU has been eliminated. Gate drive undervoltage is now detected locally on each power board by LM393 comparators monitoring the +18V rail (threshold ~13V). The comparator open-collector output ORs with the existing DESAT fault lines (FAULT_PFC on S1 pin 11, FAULT_DAB on S2 pin 15), providing <1 µs hardware PWM disable. The 24V bus itself is monitored via AN12 on the Controller board (UV < 20V, OV > 28V → fault 0x1F).
+
+See [[06-ADC Pipeline and DMA Configuration]] §3.2–§3.3 for ADC channel assignments and threshold definitions. See [[03-Fault State Machine and Recovery]] §2 for fault code registry.
+
 ---
 
 ## 3. Current Protection
@@ -456,6 +480,11 @@ The following table defines the complete protection response matrix, ordered fro
 | 12 | OTP (heatsink) | NTC + ADC | <1 s | Reduce power / shutdown | Open contactors | Auto when T < (trip - hysteresis) |
 | 13 | Fan failure | Tachometer (6 fans, per-zone) | 5 s | Derate per zone: 1 fan=80-90%, 2+=50% | Shutdown if T rises or all zone fans lost | Auto when fan resumes |
 | 14 | Insulation fault | IMD periodic test | 10 s (test interval) | Open output contactor | Disable all power stages | Latch — manual reset |
+| 15 | +3.3V UV/OV | ADC (AN10) + firmware | 100 ms | Disable all PWM | Open contactors | Latch — manual reset (Critical) |
+| 16 | +5V UV/OV | ADC (AN11) + firmware | 100 ms | Disable all PWM | Open contactors | Auto-retry after 5 s (3×, Major) |
+| 17 | +12V OV | ADC (AN9) + firmware | 100 ms | Disable all PWM | Open contactors | Auto-retry after 5 s (3×, Major) |
+| 18 | 24V bus UV | ADC (AN12) + firmware | 100 ms | Disable all PWM | Open contactors | Latch — manual reset (Critical) |
+| 19 | 24V bus OV | ADC (AN12) + firmware | 100 ms | Disable all PWM | Open contactors | Auto-retry after 5 s (3×, Major) |
 
 > [!warning] Fault Priority
 > When multiple faults occur simultaneously, the hardware-latched faults (DESAT, HW OVP, HW OCP) take precedence — they act independently of firmware via the dsPIC HS-PWM fault inputs. The firmware state machine processes remaining faults in priority order (lowest number = highest priority) and reports the highest-priority active fault via CAN.
@@ -585,3 +614,5 @@ This table maps each protection function to the applicable clause in each releva
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 1.0 | 2026-02-23 | Manas Pradhan | Revised for DAB topology and dsPIC33CH controller: replaced HRTIM/STM32 references with dsPIC HS-PWM, updated DESAT for active secondary bridge (~15 channels), updated blanking time analysis for 100 kHz DAB, simplified watchdog to dual architecture, added Microchip cross-references |
 | 1.1 | 2026-02-24 | Manas Pradhan | Added internal MCB note (D-curve 63A 3-pole on AC-Entry board), updated for 5-board architecture |
+| 1.2 | 2026-02-24 | Manas Pradhan | Added §2.5 auxiliary logic rail monitoring (+3.3V/+5V/+12V per-rail UV/OV via ADC), rows 15–17 in §8 protection hierarchy |
+| 1.3 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: replaced PGOOD with per-board LM393 UV comparators + 24V bus ADC monitoring (AN12). Added fault codes 0x1F/0x20. Updated gate drive fault descriptions. |

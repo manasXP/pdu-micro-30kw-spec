@@ -20,12 +20,12 @@ All PFC power stage thermal management (MSCSM120VR1M16CTPAG module heatsink moun
 |-----------|------|----------|------|-------|
 | NTC thermistors (3x) | P | ~200 W peak (transient) | ~3 s at startup | Self-heating; bypassed by relay after T2 |
 | NTC thermistors (3x) | P | ~0 W | Steady-state | Bypassed — no current through NTC |
-| Bypass relay coils (3x) | P | ~3 W total (~1 W each) | Continuous after T2 | Relay body acts as local heatsink |
+| Bypass relay coils (3x HE1AN-Q-DC24V) | P | ~7.5 W total (~2.5 W each) | Continuous after T2 | 24V coils from local P6 bus drop; relay body + Cu pour heatsinking |
 | CM choke core loss | A | ~15 W | Continuous at load | Nanocrystalline core loss from PFC switching harmonics |
 | X/Y capacitor ESR | A | <1 W | Continuous | Film capacitors, very low ESR |
 | PCB copper I squared R | P, A | ~7 W | Continuous at 60 A | Per [[07-PCB-Layout/AC-Entry/02-Power Loop Analysis]] section 6 |
 | MCB contact resistance | MCB | <2 W | Continuous | <0.5 m-ohm at 60 A |
-| **Total steady-state** | | **~28 W** | | |
+| **Total steady-state** | | **~32.5 W** | | |
 | **Peak transient (startup)** | | **~230 W** | 3 seconds | NTC inrush dominates |
 
 ### 2.2 Temperature Targets
@@ -65,15 +65,15 @@ The AC-ENTRY-02 board is mounted **vertically** in the intake plenum of the 3U r
 
 ### 3.2 Natural Convection Adequacy
 
-At ~28 W steady-state dissipation, natural convection in the intake plenum is adequate:
+At ~32.5 W steady-state dissipation, natural convection in the intake plenum is adequate (supplemented by forced airflow from intake fans):
 
 | Parameter | Value |
 |-----------|-------|
 | Board surface area (both sides) | ~2 x 280 x 130 = ~73,000 mm squared (~730 cm squared) |
 | Natural convection coefficient (vertical plate, enclosed) | ~8–12 W/(m squared K) |
-| Estimated board temperature rise (uniform) | 28 W / (0.073 m squared x 10 W/(m squared K)) = ~38 C |
+| Estimated board temperature rise (uniform) | 32.5 W / (0.073 m squared x 10 W/(m squared K)) = ~44 C |
 | Ambient temperature (intake) | <=40 C (rack intake, not exhaust) |
-| Estimated max board temp | ~78 C |
+| Estimated max board temp | ~84 C (natural convection); ~65 C with forced airflow |
 
 > [!tip] Forced Airflow Bonus
 > In practice, the intake fans create forced airflow through the plenum even though the AC-Entry board is not directly in the fan duct. This incidental airflow reduces the board temperature rise significantly below the natural convection estimate above.
@@ -85,7 +85,7 @@ The AC-ENTRY-02 board has **no heatsink mounting**:
 - No power semiconductors (Vienna module is on PFC-01)
 - No gate drivers (moved to PFC-01)
 - No DC bus capacitors requiring thermal management
-- Total dissipation (~28 W) is within natural convection capability
+- Total dissipation (~32.5 W) is within natural convection + forced airflow capability
 - Board is mounted via standoffs to the enclosure frame or bracket
 
 ## 4. Component-Level Thermal Design
@@ -102,18 +102,24 @@ The AC-ENTRY-02 board has **no heatsink mounting**:
 
 The NTC transient is self-limiting. The NTC disc absorbs the heat within its own thermal mass. FR-4 thermal time constant at 15+ mm separation ensures negligible heat transfer to adjacent components during the 3-second inrush period.
 
-### 4.2 Bypass Relay Coils (~1 W Each, Continuous)
+### 4.2 Bypass Relay Coils (~2.5 W Each, Continuous)
 
 | Parameter | Value |
 |-----------|-------|
-| Coil power | ~1 W per relay |
+| Coil power | ~2.5 W per relay (24V coil, HE1AN-Q-DC24V) |
+| Total relay coil power | ~7.5 W (3× relays) |
 | Relay package Rth (case to ambient) | ~40–60 C/W (through-hole package, natural convection) |
-| Temperature rise | ~40–60 C above ambient |
-| At 40 C ambient | Coil temp ~80–100 C (within 105 C rated) |
-| PCB thermal path | Relay solder pins provide minor heat conduction to PCB copper |
+| Temperature rise (natural convection) | ~100–150 C above ambient — **exceeds 105 C coil rating** |
+| Forced airflow Rth (case to ambient) | ~15–25 C/W (with intake plenum airflow) |
+| Temperature rise (forced air) | ~38–63 C above ambient |
+| At 40 C ambient (forced air) | Coil temp ~78–103 C (within 105 C rated) |
+| PCB thermal path | Relay solder pins + 15×15 mm Cu pour on L1/L4 around each relay pad |
 
-> [!note] Relay Thermal Margin
-> At worst-case ambient (40 C intake) and natural convection, relay coil temperature may approach 100 C. If margin is needed, a small copper pour (~15x15 mm) on L1 around the relay pads provides additional heat spreading.
+> [!warning] Relay Thermal Margin with 24V Coils
+> The 24V relay coils dissipate 2.5 W each (vs. 1 W at 12V). Natural convection alone would exceed the 105 C coil temperature rating at elevated ambient. **Forced airflow in the intake plenum is required** — the front-to-rear fan system provides incidental airflow across the AC-Entry board, reducing Rth to ~15–25 C/W. With forced air at 40 C ambient, coil temperature is ~78–103 C (2–27 C margin to 105 C limit).
+
+> [!tip] Thermal Mitigation
+> Recommend 15×15 mm copper pour on L1 and L4 around each relay pad (connected by thermal vias) to improve heat spreading. This reduces local Rth by ~30% and provides additional margin at worst-case ambient.
 
 ### 4.3 CM Choke Core (~15 W, Continuous)
 
@@ -176,12 +182,12 @@ Where current transitions between L1 and L4:
 | Component | Cooling Method | Max Dissipation | Max Temp Rise | Margin |
 |-----------|---------------|-----------------|---------------|--------|
 | NTC thermistors | Self-absorbing (transient) | 200 W (3 s) | Self-limiting | Adequate (bypassed after inrush) |
-| Bypass relays | Natural convection | 3 W total | ~50 C | 25 C to coil max |
+| Bypass relays (24V) | Forced convection + Cu pour | 7.5 W total | ~50 C (forced air) | ~15 C to coil max (with forced air) |
 | CM choke | Natural convection + intake airflow | 15 W | ~40 C | 30 C to core max |
 | MCB | Self-cooling | <2 W | Negligible | Large |
 | PCB copper | Conduction + convection | ~7 W | ~15 C (local) | 75 C to Tg |
 
-**Total board dissipation: ~28 W steady-state. Natural convection in intake plenum is adequate. No heatsink required.**
+**Total board dissipation: ~32.5 W steady-state. Forced airflow from intake plenum fans is required for relay coil thermal margin. No dedicated heatsink required.**
 
 ## 7. Cross-References
 
@@ -200,3 +206,4 @@ Where current transitions between L1 and L4:
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to MSCSM120VR1M16CTPAG module / dsPIC33CH |
 | 0.3 | 2026-02-23 | Manas Pradhan | Migrated to AC-Entry board; added Zone P thermal budget |
 | 0.4 | 2026-02-24 | Manas Pradhan | Rewritten for AC-ENTRY-02 scope — low-dissipation vertical board; removed all PFC heatsink/TIM/thermal via content (moved to PFC board) |
+| 0.5 | 2026-02-24 | Manas Pradhan | Relay coils reverted to 24V (HE1AN-Q-DC24V): 2.5W/coil, 7.5W total. Total steady-state 28W→32.5W. Added forced-air requirement for relay thermal margin. Added Cu pour recommendation (15×15mm on L1/L4). Updated thermal summary. |

@@ -52,7 +52,9 @@ The dsPIC33CH512MP506 contains two independent processor cores (master and slave
 │                    DAB phase-shift control loop (100 kHz)               │
 │                                                                         │
 │  Timer1 (100 Hz) ──→ Master ADC ──→ T_SiC_PFC, T_SiC_DAB,            │
-│                                      T_magnetics, T_ambient, V_aux     │
+│                                      T_magnetics, T_ambient,           │
+│                                      V_aux_12V, V_aux_3V3, V_aux_5V,  │
+│                                      V_24V_bus                         │
 │                           │                                             │
 │                           ▼                                             │
 │                    DMA ──→ RAM buffer ──→ thermal derating task          │
@@ -218,6 +220,9 @@ Temperature NTCs and auxiliary voltage monitoring run at 10–100 Hz, triggered 
 | AN7 (shared S&H) | T_magnetics | Timer1 (100 Hz) | 100 Hz | 16x |
 | AN8 (shared S&H) | T_ambient | Timer1 (10 Hz) | 10 Hz | 16x |
 | AN9 (shared S&H) | V_aux_12V | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN10 (shared S&H) | V_aux_3V3 | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN11 (shared S&H) | V_aux_5V | Timer1 (100 Hz) | 100 Hz | 16x |
+| AN12 (shared S&H) | V_24V_bus | Timer1 (100 Hz) | 100 Hz | 16x |
 
 ```c
 /* Master core Timer1 configuration for slow ADC channels */
@@ -233,9 +238,50 @@ void MasterADC_SlowTrigger_Init(void)
     ADTRIG1Hbits.TRGSRC7  = 0x0C;  /* AN7 trigger = Timer1 */
     ADTRIG2Lbits.TRGSRC8  = 0x0C;  /* AN8 trigger = Timer1 */
     ADTRIG2Lbits.TRGSRC9  = 0x0C;  /* AN9 trigger = Timer1 */
+    ADTRIG2Hbits.TRGSRC10 = 0x0C;  /* AN10 trigger = Timer1 */
+    ADTRIG2Hbits.TRGSRC11 = 0x0C;  /* AN11 trigger = Timer1 */
+    ADTRIG3Lbits.TRGSRC12 = 0x0C;  /* AN12 trigger = Timer1 */
 
     T1CONbits.TON = 1;
 }
+```
+
+### 3.3 Auxiliary Rail Voltage Thresholds
+
+The three logic-domain rails (+3.3V, +5V, +12V) and the 24V DC bus are monitored via resistor dividers on the Controller board. The 24V bus monitoring (AN12) is a new addition with the distributed power architecture. Each divider scales the rail voltage to within the 0–3.3V ADC input range. Anti-alias filtering is provided by a 1kΩ series resistor + 10nF cap (fc ≈ 16 kHz) at each ADC input.
+
+| Rail | R_top | R_bot | Ratio | V_adc nom | ADC Count nom | ADC Channel |
+|------|-------|-------|-------|-----------|---------------|-------------|
+| +3.3V | 10kΩ | 100kΩ | 0.909 | 3.000V | 3724 | AN10 |
+| +5V | 27kΩ | 22kΩ | 0.449 | 2.245V | 2785 | AN11 |
+| +12V_FAN | 68kΩ | 22kΩ | 0.244 | 2.933V | 3638 | AN9 |
+
+**UV/OV Threshold Table:**
+
+| Rail | UV Trip | UV Counts | OV Trip | OV Counts | OV ADC Limit |
+|------|---------|-----------|---------|-----------|-------------|
+| +3.3V | 3.0V | 3386 | 3.6V | 4059 | OK (< 4095) |
+| +5V | 4.5V | 2504 | 5.5V | 3060 | OK |
+| +12V_FAN | 11.4V | 3448 | 13.2V | 3993 | ~13.5V saturates (4095) |
+
+> [!warning] +12V OV Detection Limit
+> The existing 68k/22k divider saturates the ADC at ~13.5V. Over-voltage detection is limited to ~13.2V (trip at 3993 counts). Voltages above 13.5V are indistinguishable at ADC full-scale. This is acceptable since the on-board 24V→12V buck output is internally regulated and cannot exceed ~13V under normal fault conditions.
+
+**C Macro Definitions:**
+
+```c
+/* Divider scale factors (V_rail = V_adc / ratio) */
+#define VAUX_3V3_SCALE    (1.0f / 0.909f)   /* 1.1001 */
+#define VAUX_5V_SCALE     (1.0f / 0.449f)   /* 2.2272 */
+#define VAUX_12V_SCALE    (1.0f / 0.244f)    /* 4.0984 */
+
+/* ADC count thresholds (12-bit, 3.3V ref, counts = V_trip × ratio × 4095 / 3.3) */
+#define VAUX_3V3_UV_COUNT  3386   /* 3.0V × 0.909 × 4095/3.3 */
+#define VAUX_3V3_OV_COUNT  4059   /* 3.6V × 0.909 × 4095/3.3 */
+#define VAUX_5V_UV_COUNT   2504   /* 4.5V × 0.449 × 4095/3.3 */
+#define VAUX_5V_OV_COUNT   3060   /* 5.5V × 0.449 × 4095/3.3 */
+#define VAUX_12V_UV_COUNT  3448   /* 11.4V × 0.244 × 4095/3.3 */
+#define VAUX_12V_OV_COUNT  3993   /* 13.2V × 0.244 × 4095/3.3 */
 ```
 
 ---
@@ -425,6 +471,9 @@ MASTER CORE DMA:
   DMA CH2: AN7 (T_magnetics)  ADCBUFx → master_slow_buf[2]
   DMA CH3: AN8 (T_ambient)    ADCBUFx → master_slow_buf[3]
   DMA CH4: AN9 (V_aux_12V)    ADCBUFx → master_slow_buf[4]
+  DMA CH5: AN10 (V_aux_3V3)   ADCBUFx → master_slow_buf[5]
+  DMA CH6: AN11 (V_aux_5V)    ADCBUFx → master_slow_buf[6]
+  DMA CH7: AN12 (V_24V_bus)   ADCBUFx → master_slow_buf[7]
   → DMA completion interrupt at 100 Hz → thermal derating + monitoring
 ```
 
@@ -440,17 +489,17 @@ static volatile uint16_t slave_slow_buf[SLAVE_SLOW_CHANNELS][SLAVE_DMA_DEPTH]
 
 /* Total: 2 channels x 8 samples x 2 bytes = 32 bytes */
 
-/* Master core DMA buffers — temperatures and aux */
-#define MASTER_SLOW_CHANNELS  5
+/* Master core DMA buffers — temperatures and aux voltages */
+#define MASTER_SLOW_CHANNELS  8
 #define MASTER_DMA_DEPTH      16   /* 16 samples for hardware averaging */
 
 static volatile uint16_t master_slow_buf[MASTER_SLOW_CHANNELS][MASTER_DMA_DEPTH]
     __attribute__((space(dma), aligned(32)));
 
-/* Total: 5 channels x 16 samples x 2 bytes = 160 bytes */
+/* Total: 8 channels x 16 samples x 2 bytes = 256 bytes */
 ```
 
-**Total DMA buffer: 32 + 160 = 192 bytes** (negligible RAM usage on 48 kB master SRAM + 16 kB slave SRAM)
+**Total DMA buffer: 32 + 256 = 288 bytes** (negligible RAM usage on 48 kB master SRAM + 16 kB slave SRAM)
 
 ### 6.3 DMA Initialization (Master Core Example)
 
@@ -474,7 +523,7 @@ void MasterADC_DMA_Init(void)
 
     DMACH0bits.CHEN = 1;              /* Enable channel */
 
-    /* --- DMA Channels 1-4: AN6..AN9 (same pattern) --- */
+    /* --- DMA Channels 1-7: AN6..AN12 (same pattern) --- */
     /* ... configured identically with appropriate source/dest addresses ... */
 
     /* Enable DMA module */
@@ -525,7 +574,7 @@ Complete mapping of PWM generators and timers to ADC channels across both cores.
 | PG4 | ADTRG (PER/2) | AN0, AN1, AN2 | V_out, I_out, I_DAB_ph1 | 100 kHz | DAB output + phase 1 |
 | PG6 | ADTRG (PER/2) | AN3 | I_DAB_ph2 | 100 kHz | DAB phase 2 current |
 | PG8 | ADTRG (PER/2) | AN4 | I_DAB_ph3 | 100 kHz | DAB phase 3 current |
-| Timer1 | Period match | AN5–AN9 | T_SiC_PFC, T_SiC_DAB, T_mag, T_amb, V_aux | 100 Hz | Thermal + aux (DMA) |
+| Timer1 | Period match | AN5–AN12 | T_SiC_PFC, T_SiC_DAB, T_mag, T_amb, V_aux_12V, V_aux_3V3, V_aux_5V, V_24V_bus | 100 Hz | Thermal + aux (DMA) |
 
 ### 7.3 Trigger Routing Initialization (Slave Core)
 
@@ -664,3 +713,5 @@ void __attribute__((interrupt, auto_psv)) _MSI1Interrupt(void)
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (STM32G474RE) |
 | 0.2 | 2026-02-23 | Manas Pradhan | Complete rewrite for dsPIC33CH dual-core ADC |
+| 0.3 | 2026-02-24 | Manas Pradhan | Added AN10 (V_aux_3V3) and AN11 (V_aux_5V) to master slow channels, DMA CH5/CH6, new §3.3 threshold table with C macros, updated buffer sizes (160→224 bytes) |
+| 0.4 | 2026-02-24 | Manas Pradhan | Added 24V bus monitoring channel (AN12). Updated Aux PSU references to distributed power architecture. |

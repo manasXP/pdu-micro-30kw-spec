@@ -61,10 +61,10 @@ Houses the AC mains entry point, inrush limiting, and bypass relays.
 |-----------|--------------|-----|-----------|
 | AC input connector (P1a) | 3P+PE, 60 A, panel mount (M6 stud) | 1 | [[00-Board Partitioning]] |
 | NTC thermistors | 10 Ohm @ 25 C, disc >=15 mm, 150 J rated | 3 | [[08-Power-On Sequence and Inrush Management]] |
-| Bypass relay | Panasonic HE1AN, 60 A, 600 VAC, N.O. | 1 | [[08-Power-On Sequence and Inrush Management]] |
+| Bypass relay | Panasonic HE1AN-Q-DC24V, 60 A, 600 VAC, N.O., 24 VDC coil | 3 | [[08-Power-On Sequence and Inrush Management]] |
 | RC snubbers | 100 Ohm + 47 nF, 630 VAC, across relay contacts | 3 sets | [[08-Power-On Sequence and Inrush Management]] |
 | Relay coil drivers | N-channel MOSFET + flyback diode, 24 VDC | 1 | — |
-| Signal connector (S4) | Molex Micro-Fit 3.0, 6-pin | 1 | To Controller board (relay drives only) |
+| Signal connector (S4) | Molex Micro-Fit 3.0, 6-pin | 1 | To Controller board (relay drives only; pin 4 = NC spare) |
 | Input landing pads | From P1a, 3-phase + PE | — | — |
 
 **Current path:** Mains -> P1a -> NTC -> relay contact (bypasses NTC when closed) -> copper pour on L1/L4 -> Zone A EMI filter.
@@ -98,7 +98,8 @@ Two-stage common-mode/differential-mode EMI filter.
 |-----------|----------|--------|-------|
 | P1a | AC mains input (external) | 3P+PE, 530 VAC, 60 A, M6 stud | Panel-mount |
 | P1b | AC output to PFC board | 3-phase 60 A, bus bar landing pads | ~80-120 mm bus bar to PFC-01 |
-| S4 | Signal input from Controller | Molex Micro-Fit 3.0, 6-pin | Relay drives only (reduced from 8-pin; contactor control moved to S5 on PFC board) |
+| S4 | Signal input from Controller | Molex Micro-Fit 3.0, 6-pin | Relay drives only (reduced from 8-pin; pin 4 = NC spare; contactor control moved to S5 on PFC board) |
+| P6 | 24V DC bus input | Molex Micro-Fit 3.0, 2-pin | From WDR-120-24 DIN-rail PSU; powers relay coils (3× HE1AN-Q-DC24V, ~7.5 W) |
 | PE stud | Chassis bond | M4, bonded to chassis | — |
 | Controller piggyback | Mechanical mount + power/signal pass-through | M3 nylon standoffs | CTRL-01 on back face |
 
@@ -137,11 +138,11 @@ This arrangement keeps the controller in the coolest zone of the enclosure while
 | Zone | Heat Source | Power (W) | Duty | Cooling |
 |------|-----------|----------|------|---------|
 | P | NTC thermistors (3x) | ~200 W peak (transient) | ~3 s at startup | Self-heating; bypassed after pre-charge |
-| P | Bypass relay coil | ~1 W | Continuous after T2 | Natural convection in intake plenum |
+| P | Bypass relay coils (3×) | ~7.5 W total (~2.5 W each) | Continuous after T2 | Natural convection + forced airflow in intake plenum; 24V coils from P6 |
 | A | EMI filter core loss | <5 W | Continuous | Natural convection in intake plenum |
 | MCB | MCB contact I2R | <5 W | Load-dependent | Natural convection |
 
-**Total steady-state dissipation:** ~20 W (relay coil, EMI filter core loss, NTC residual during inrush).
+**Total steady-state dissipation:** ~32.5 W (relay coils 7.5 W, EMI filter core loss, PCB I²R, MCB).
 
 No heatsink is needed. The board sits in the intake plenum with natural convection cooling. The piggyback Controller board generates ~2 W — well within the convection cooling capability of the intake plenum.
 
@@ -176,6 +177,7 @@ No heatsink is needed. The board sits in the intake plenum with natural convecti
 - [[05-EMI Filter Design]] — EMI filter component selection
 - [[08-Power-On Sequence and Inrush Management]] — NTC, relay, and MCB startup sequence
 - [[10-Mechanical Integration]] — Vertical mount details, intake plenum layout
+- [[11-AC Neutral Omission Rationale]] — Why the AC input is 3-wire + PE with no neutral
 
 ## Revision History
 

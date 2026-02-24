@@ -148,11 +148,11 @@ The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** c
 |  ╔══════════════════════════════════════════════════╗               |
 |  ║        SINGLE HEATSINK (~400 x 280 mm)          ║               |
 |  ║                                                  ║               |
-|  ║   [PFC Module]    [DC-DC Board]   [Aux PSU]     ║               |
-|  ║   baseplate-      24x TO-263-7    mounted on     ║               |
-|  ║   mounted         via PCB         heatsink edge  ║               |
+|  ║   [PFC Module]    [DC-DC Board]                  ║               |
+|  ║   baseplate-      24x TO-263-7                    ║               |
+|  ║   mounted         via PCB                         ║               |
 |  ║                                                  ║               |
-|  ║   363 W           691 W           ~10 W          ║               |
+|  ║   363 W           691 W                          ║               |
 |  ║               1054 W combined                    ║               |
 |  ║                                                  ║               |
 |  ║   ─── front-to-rear airflow through fins ───►    ║               |
@@ -182,7 +182,7 @@ The 482 x 320 x 133.5 mm (3U rack) enclosure uses a **single shared heatsink** c
 | Heat load | 1054 W (363 W PFC + 691 W DAB) |
 
 > [!note] Single heatsink rationale
-> The larger 3U rack enclosure (482 x 320 x 133.5 mm, 20.6 L) provides sufficient footprint for a single heatsink serving all power stages. This simplifies the mechanical design by eliminating the air baffle, reducing part count, and providing a single thermal reference plane. The PFC module's 62 mm baseplate mounts directly to the heatsink surface; the DC-DC power PCB (carrying 24 TO-263-7 MOSFETs) is thermally coupled via thermal interface material.
+> The larger 3U rack enclosure (482 x 320 x 133.5 mm, 20.6 L) provides sufficient footprint for a single heatsink serving the PFC and DC-DC power stages. The Aux PSU board has been eliminated and replaced by a Meanwell WDR-120-24 DIN-rail PSU (not heatsink-mounted) feeding a 24V DC bus with per-board isolated DC-DC modules. This simplifies the mechanical design by eliminating the air baffle, reducing part count, and providing a single thermal reference plane. The PFC module's 62 mm baseplate mounts directly to the heatsink surface; the DC-DC power PCB (carrying 24 TO-263-7 MOSFETs) is thermally coupled via thermal interface material.
 
 > [!note] Thermal coupling trade-off
 > A single heatsink means all devices share the same base temperature. The PFC stage benefits significantly (lower Ths than a small dedicated heatsink would provide), while the DAB stage sees a small penalty (~2.3 deg C higher Ths than a dedicated DAB heatsink). The net effect is a healthier overall thermal budget — the former PFC hotspot concern is resolved, and the DAB penalty is well within margin.
@@ -355,9 +355,7 @@ The cooling system uses a single front-to-rear airflow path through the entire e
 |  ╚══════════════════════════════════════════════════════╝           |
 |                          │                                         |
 |                          ▼                                         |
-|  ┌── Aux PSU (heatsink-mounted, elongated) ───────────┐            |
-|  │  Low power (~12 W); cooled by exhaust airflow       │            |
-|  └────────────────────────────────────────────────────┘            |
+|  (Aux PSU eliminated — WDR-120-24 DIN-rail PSU near front panel)   |
 |                          │                                         |
 |                          ▼                                         |
 |  REAR PANEL                                                        |

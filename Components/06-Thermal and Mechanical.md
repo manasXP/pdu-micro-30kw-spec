@@ -53,7 +53,8 @@ Components not specific to a single PCB — heatsink, fans, enclosure, connector
 | 10 | Signal connector | Auxiliary I/O, 10-pin | 1 | $2.00 | $2.00 | |
 | 11 | Bus bars | Copper, tin-plated (P2 laminated pair, P3a/P3b) | 1 set | $20.00 | $20.00 | DC bus + output |
 | 12 | Hardware kit | Screws, standoffs, DIN clips, labels | 1 set | $10.00 | $10.00 | |
-| 13 | S4 signal harness | 8-pin Micro-Fit 3.0, ~150mm | 1 | $3.00 | $3.00 | Board-to-board |
+| 13 | S4 signal harness | 6-pin Micro-Fit 3.0, ~50mm | 1 | $2.50 | $2.50 | Controller → AC-Entry (piggyback) |
+| 13a | P6 harness (AC-Entry) | 2-pin Micro-Fit 3.0, ~200mm | 1 | $1.50 | $1.50 | WDR-120-24 → AC-Entry (relay coil 24V) |
 | 14 | DIN rail segment | 35mm, 100mm length, steel | 1 | $1.50 | $1.50 | MCB mounting |
 | 15 | P1b bus bar | Cu, tin-plated, ~80–120mm, 3-phase | 1 | $5.00 | $5.00 | AC-Entry to PFC |
 | 16 | S5 signal harness | 4-pin Micro-Fit 3.0, ~150mm | 1 | $3.00 | $3.00 | Controller to PFC |
@@ -69,13 +70,13 @@ Components not specific to a single PCB — heatsink, fans, enclosure, connector
 | Fans + sensors | 2 | 5 | $94.00 |
 | Enclosure + connectors | 5 | 5 | $117.00 |
 | Bus bars + hardware | 3 | 3 | $35.00 |
-| Harnesses + DIN rail | 3 | 3 | $7.50 |
-| **Total** | **16** | **~53** | **$373.50** |
+| Harnesses + DIN rail | 4 | 4 | $8.50 |
+| **Total** | **17** | **~54** | **$374.00** |
 
 | Volume | Cost |
 |--------|------|
-| @100 | $373.50 |
-| @500 | $305.00 |
+| @100 | $374.00 |
+| @500 | $306.00 |
 
 ---
 

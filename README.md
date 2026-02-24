@@ -17,7 +17,7 @@ Design documentation for a **30 kW DC fast-charging power module** intended for 
 
 ## Multi-Board Architecture
 
-The PDU is split into 5 separate PCBs interconnected by power bus bars and signal harnesses, housed in a 3U 19" rack enclosure with a single shared heatsink:
+The PDU is split into 4 PCBs + a DIN-rail PSU, interconnected by power bus bars, a 24V DC bus, and signal harnesses, housed in a 3U 19" rack enclosure with a single shared heatsink:
 
 | Board | Designation | Function | Layers | Size | Mount |
 |-------|-------------|----------|--------|------|-------|
@@ -25,7 +25,7 @@ The PDU is split into 5 separate PCBs interconnected by power bus bars and signa
 | **PFC** | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 × 180 mm | Heatsink, horizontal |
 | **DC-DC** | DAB-01 | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm | Heatsink, horizontal |
 | **Controller** | CTRL-01 | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm | Piggyback on AC-Entry |
-| **Aux PSU** | AUX-PSU-02 | Isolated supplies — gate drive (+18 V/−5 V), logic (3.3/5 V), fan (12 V) | 4 | ~180 × 60 mm | Heatsink, horizontal |
+| **DIN-Rail PSU** | WDR-120-24 | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to per-board isolated DC-DC modules | — | ~40 × 125 × 114 mm | DIN rail, near front panel |
 
 ## Repository Structure
 
@@ -84,13 +84,6 @@ pdu-docs/
 │       │   ├── 03-Communication Interfaces.md
 │       │   ├── 04-Power Distribution.md
 │       │   └── 05-EMC and Grounding.md
-│       ├── Aux-PSU/                   # Auxiliary power supply board (6 docs)
-│       │   ├── __init.md
-│       │   ├── 01-Stack-Up and Layer Assignment.md
-│       │   ├── 02-Isolated Converter Layout.md
-│       │   ├── 03-Thermal Layout.md
-│       │   ├── 04-Output Filtering and Regulation.md
-│       │   └── 05-Safety and Isolation.md
 │       └── (Power-Entry/ and AC-DC/ deprecated — content split across AC-Entry + PFC)
 │
 │   └── 12-Project-Management/            # Consolidated project management
@@ -156,7 +149,6 @@ The PCB layout section contains **~35 documents** organized by board:
 - **PFC Board** (1 doc) — 6-layer 3oz outer, ~250×180mm, Vienna PFC, DC bus caps, DC output contactor, heatsink-mounted
 - **DC-DC Board** (7 docs) — 6-layer, DAB primary loop (≤8 nH, critical margin), 4 kV primary-secondary isolation
 - **Controller Board** (6 docs) — 4-layer digital, signal integrity, CAN/OCPP/ISO 15118 interfaces
-- **Aux PSU Board** (6 docs) — 4-layer, ~180×60mm elongated, flyback converter, reinforced isolation from 920 VDC bus
 
 ### Research Notes (`research/`)
 

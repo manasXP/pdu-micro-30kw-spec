@@ -10,7 +10,7 @@ aliases: [Mechanical Integration, Enclosure Design]
 
 ## 1. Overview
 
-This document defines the mechanical integration of the 30 kW PDU module, covering how five PCBs (AC-Entry, PFC, DC-DC, Controller, Aux PSU), a single heatsink (~400x280 mm), fan system, bus bars, signal harnesses, and external connectors are packaged into a 3U 19" full-width rack enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs. The AC-Entry board (AC-ENTRY-02, ~280x130 mm) mounts vertically behind the front panel and acts as a natural air baffle separating the cool intake plenum from the hot power zone. The Controller board piggybacks on the AC-Entry back face in the cool plenum.
+This document defines the mechanical integration of the 30 kW PDU module, covering how four PCBs (AC-Entry, PFC, DC-DC, Controller) and a DIN-rail industrial PSU (Meanwell WDR-120-24), a single heatsink (~400x280 mm), fan system, bus bars, signal harnesses, and external connectors are packaged into a 3U 19" full-width rack enclosure. The design accommodates the Microchip SiC module-based PFC (MSCSM120VR1M16CTPAG) and DAB DC-DC topology using discrete MSC080SMA120B MOSFETs. The AC-Entry board (AC-ENTRY-02, ~280x130 mm) mounts vertically behind the front panel and acts as a natural air baffle separating the cool intake plenum from the hot power zone. The Controller board piggybacks on the AC-Entry back face in the cool plenum.
 
 ### 1.1 Scope
 
@@ -22,6 +22,7 @@ The mechanical design addresses:
 - **Bus bars** — P1b (AC-Entry to PFC), P2 (PFC to DC-DC), and output bus bars
 - **Board mounting** — vertical AC-Entry behind front panel, controller piggyback, heatsink-mounted power boards
 - **Connectors** — all external and internal electrical interfaces
+- **DIN-rail PSU** — Meanwell WDR-120-24 (24 VDC / 120 W) mounted on DIN rail segment inside enclosure, replacing the former Aux PSU board
 - **Airflow path** — front-to-rear forced convection through single heatsink fins
 
 ### 1.2 Form Factor
@@ -47,6 +48,7 @@ The mechanical design addresses:
 6. **Thermal performance** — direct MOSFET-to-heatsink mounting with low-resistance TIM; heatsink sized for full 30 kW at 55 C ambient without derating. The module-based PFC (MSCSM120VR1M16CTPAG) simplifies mounting with its integrated baseplate.
 7. **EMC shielding** — continuous conductive contact at all panel joints; filtered cable entries; vertical AC-Entry board acts as EMC partition between intake plenum and power zone.
 8. **Manufacturability** — standard 3U 19" enclosure from commodity vendors; heatsink is a single extrusion cut to length.
+9. **COTS auxiliary power** — a Meanwell WDR-120-24 DIN-rail PSU replaces the former custom Aux PSU board, eliminating custom flyback transformer design, hipot testing of custom isolation barriers, and PCB layout complexity. Per-board isolated DC-DC modules derive gate drive rails locally.
 
 ---
 
@@ -142,10 +144,10 @@ The mechanical design addresses:
     │  │  └─────────────────┘       └────────────────────┘  │ │ |
     │  │                                                    │ │ |
     │  │  ═══ Single Heatsink (~400 × 280 mm) ═══════════  │ │ |
-    │  │                                        ┌─────────┐ │ │ |
-    │  │   P1b bus bar                          │ Aux PSU │ │ │ |
-    │  │   (~80-120mm)                          │~180×60  │ │ │ |
-    │  │   AC-Entry → PFC                       └─────────┘ │ │ v
+    │  │                                                    │ │ |
+    │  │   P1b bus bar          DIN-Rail PSU                │ │ |
+    │  │   (~80-120mm)          WDR-120-24 on DIN rail      │ │ |
+    │  │   AC-Entry → PFC       (near front panel/MCB)      │ │ v
     └──│────────────────────────────────────────────────────│─┘
     REAR PANEL [DC+] [DC−] [PE]   [FAN] [FAN] [FAN]
                                    exhaust (front-to-rear)
@@ -154,7 +156,7 @@ The mechanical design addresses:
 ```
 
 > [!note] Board Arrangement Summary
-> The vertical AC-Entry board (AC-ENTRY-02, ~280x130 mm) sits behind the front panel, acting as a natural air baffle between the cool intake plenum and the hot power zone. The Controller board (120x100 mm) piggybacks on the AC-Entry back face via nylon standoffs, staying in the cool intake plenum at near-ambient temperature. Behind the plenum, the single heatsink (~400x280 mm) occupies most of the enclosure floor area. The PFC board (~250x180 mm) mounts nearest to the AC-Entry (PFC zone of heatsink), the DC-DC board (250x180 mm) mounts adjacent to it (DAB zone), and the Aux PSU (~180x60 mm) sits on the heatsink side. The P1b bus bar (~80-120 mm) bridges the vertical AC-Entry board to the heatsink-mounted PFC board.
+> The vertical AC-Entry board (AC-ENTRY-02, ~280x130 mm) sits behind the front panel, acting as a natural air baffle between the cool intake plenum and the hot power zone. The Controller board (120x100 mm) piggybacks on the AC-Entry back face via nylon standoffs, staying in the cool intake plenum at near-ambient temperature. Behind the plenum, the single heatsink (~400x280 mm) occupies most of the enclosure floor area. The PFC board (~250x180 mm) mounts nearest to the AC-Entry (PFC zone of heatsink) and the DC-DC board (250x180 mm) mounts adjacent to it (DAB zone). The Meanwell WDR-120-24 DIN-rail PSU mounts on a DIN rail segment near the front panel area, adjacent to the MCB. The P1b bus bar (~80-120 mm) bridges the vertical AC-Entry board to the heatsink-mounted PFC board.
 
 ### 3.2 Side Profile (Cross-Section)
 
@@ -193,7 +195,7 @@ The mechanical design addresses:
 | Controller board position | Piggyback on AC-Entry back face, facing into intake plenum, via 4x M3 nylon standoffs |
 | PFC board position | Heatsink-mounted, PFC zone (nearest to AC-Entry), spanning ~250 mm |
 | DC-DC board position | Heatsink-mounted, DAB zone (adjacent to PFC), spanning 250 mm |
-| Aux PSU position | Heatsink-mounted, side area near rear panel, close to fan power outputs |
+| DIN-Rail PSU position | DIN rail segment inside enclosure, near front panel adjacent to MCB, ~40 x 125 x 114 mm |
 | Board-to-board clearance | >= 10 mm vertical, >= 5 mm horizontal (airflow channels) |
 | Signal harness routing | Along enclosure side walls, physically separated >= 15 mm from bus bars |
 | Creepage (AC to enclosure) | >= 8 mm (per IEC 62109-1 for 530 VAC working voltage) |
@@ -415,7 +417,7 @@ Fan tachometer feedback is monitored continuously on all fans. Fan-fail detectio
 - Finger guards on the exhaust side (external)
 - All fans face inward (pull configuration — exhaust air rearward)
 
-Wire routing: fan power cables routed along the enclosure floor from the Aux PSU board to the rear panel. PWM and tachometer signal cables routed to Controller board via F7 harness.
+Wire routing: fan power cables routed along the enclosure floor from the Controller board (12V buck output) to the rear panel. PWM and tachometer signal cables routed to Controller board via F7 harness.
 
 ### 5.6 Dust Filter and Intake Screens
 
@@ -544,25 +546,25 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 |----|-----------|-------------|--------|-----------|
 | P1b | Bus bar (bolted) | M4 bolted pads | 530 VAC, 60 A/phase | AC-Entry -> PFC |
 | P2 | Bus bar (bolted) | M4 bolted pads | 920 VDC, 40 A | PFC -> DC-DC |
-| P4 | Molex Micro-Fit 3.0, 8-pin (43025-0800) | 43020-0801 | 18 VDC, 0.5 A/pin | Aux PSU -> PFC & DC-DC gate drives |
-| P5 | Molex Micro-Fit 3.0, 4-pin (43025-0400) | 43020-0401 | 5 VDC, 1 A/pin | Aux PSU -> Controller board |
+| P6 | Molex Micro-Fit 3.0, 2-pin (43025-0200) | 43020-0201 | 24 VDC, 3 A | WDR-120-24 -> PFC, DC-DC, Controller, AC-Entry (×4 drops) |
 | S1 | Molex Pico-Lock 12-pin (504050-1200) or board-to-board connector | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-Entry (PFC PWM, ADC, fault) — short flex cable or direct B2B |
 | S2 | Molex Pico-Lock 16-pin (504050-1600) | 504051-1601 | 3.3 V signal, 50 mA | Controller -> DC-DC (DAB PWM, ADC, fault) |
-| S4 | Molex Pico-Lock 6-pin (504050-0600) | 504051-0601 | 3.3 V signal, 50 mA | Controller -> PFC (relay drives only) |
+| S4 | Molex Pico-Lock 6-pin (504050-0600) | 504051-0601 | 3.3 V signal, 50 mA | Controller -> AC-Entry (relay drives only; pin 4 = NC spare) |
 | S5 | Molex Pico-Lock 8-pin (504050-0800) | 504051-0801 | 3.3 V signal, 50 mA | Controller -> AC-Entry (MCB status, AC sense) |
-| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 1 power |
-| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 2 power |
-| F3 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Aux PSU -> Rear fan 3 power (optional, 3-fan config) |
+| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Controller (12V buck) -> Rear fan 1 power |
+| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Controller (12V buck) -> Rear fan 2 power |
+| F3 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.7 A | Controller (12V buck) -> Rear fan 3 power (optional, 3-fan config) |
 | F7 | JST PH 6-pin (B6B-PH-K-S) or 8-pin | PHR-6/8 | 5 V signal | Controller -> fan tach (2-3 inputs) + PWM (1 output) |
 | T1 | JST PH 2-pin | PHR-2 | NTC signal | Heatsink NTC -> Controller ADC |
 
 > [!note] Connector changes from 4-board design
 > Key changes in the 5-board connector set:
 > - **P1b added** — 3-phase AC bus bar between vertical AC-Entry and heatsink-mounted PFC board
-> - **S4 reduced** — relay drives only (contactor control moved to PFC board); reduced from Micro-Fit to 6-pin Pico-Lock
+> - **P4/P5 eliminated** — replaced by P6 (24V DC bus from DIN-rail PSU)
+> - **S4 reduced** — relay drives only (pin 4 = NC spare; contactor control moved to PFC board); reduced from Micro-Fit to 6-pin Pico-Lock
 > - **S5 added** — new harness for MCB status and AC sensing between Controller and AC-Entry
 > - **S1 simplified** — Controller piggybacks on AC-Entry, so S1 can be a short flex cable or direct board-to-board connector
-> - **F1-F3 reduced** — 2-3 rear fans replace 4 sidewall + 2 fin-channel fans (F4-F6 eliminated)
+> - **F1-F3 reduced** — 2-3 rear fans replace 4 sidewall + 2 fin-channel fans (F4-F6 eliminated); fan power now sourced from Controller board 12V buck output
 > - **F7 reduced** — 6-pin or 8-pin (2-3 tach + 1 PWM) replaces 10-pin (6 tach + 2 zone PWM)
 > - **T1 only** — single NTC (single thermal zone) replaces T1+T2 (dual-zone)
 
@@ -570,7 +572,7 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 - High-voltage connectors (P1b, P2, J1, J2, J3): minimum 10 mm creepage to enclosure and to any signal connector
 - Signal harnesses (S1, S2, S4, S5, F7, T1): routed in a dedicated channel along the enclosure side wall, separated >= 15 mm from any power conductor
-- Power harnesses (P4, P5): routed between Aux PSU and power boards, twisted pair where possible to reduce EMI
+- 24V DC harness (P6): routed from DIN-rail PSU near front panel along enclosure sidewall to heatsink-mounted boards and AC-Entry board (4 drops total), 20 AWG, SELV voltage
 - All connectors must be keyed or polarized to prevent mis-mating
 - Locking/latching connectors required for all harnesses subject to vibration (Micro-Fit 3.0 and Pico-Lock both have latches)
 
@@ -586,7 +588,7 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 | Controller | AC-Entry back face | Nylon standoffs, piggyback | Nylon, M3 x 12, female-female | M3 nylon screw | 4 corner |
 | PFC | Heatsink (PFC zone) | Module screws + corner standoffs | Brass, M3/M4, nickel-plated | M4 x 10 module + M3 x 6 corner | 4 module + 4 corner |
 | DC-DC | Heatsink (DAB zone) | MOSFET screws + corner standoffs | Brass, M3, nickel-plated | M3 x 8 pan-head + Belleville | 12 primary MOSFET + 4 corner |
-| Aux PSU | Heatsink (side area) | Corner standoffs | Brass, M3, nickel-plated | M3 x 6 pan-head | 4 corner |
+| DIN-Rail PSU | DIN rail segment, near front panel | DIN rail clip (snap-on) | Standard 35 mm DIN rail | — | 1 clip |
 
 > [!note] AC-Entry vertical mounting
 > The AC-Entry board (~280x130 mm) mounts vertically behind the front panel using aluminum L-brackets at the top and bottom edges. The brackets bolt to the front panel frame structure, providing rigid support. Edge-card guides along the left and right sides prevent lateral movement. The board mass is < 200 g (excluding MCB), so the mounting loads are modest. The DIN-rail MCB (~250 g) mounts on a DIN rail segment that is bolted directly to the front panel frame (not the PCB), transferring the MCB's mass to the enclosure structure rather than the board.
@@ -602,12 +604,12 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 
 ### 8.2 Standoff Details
 
-**Brass standoffs (power boards and Aux PSU):**
+**Brass standoffs (power boards):**
 
 | Dimension | Value |
 |-----------|-------|
 | Thread | M3 x 0.5, female-female |
-| Length | 6 mm (Aux PSU) or 8 mm (power boards) |
+| Length | 8 mm (power boards) |
 | Material | CDA 360 brass, nickel-plated |
 | Hex width | 5.5 mm across flats |
 | Mounting to heatsink | M3 x 5 mm flat-head screw from below |
@@ -754,7 +756,7 @@ The vertical AC-Entry board provides natural EMC partitioning between the intake
 - **Zone A (EMI filter)** on the AC-Entry board sits at the boundary, filtering conducted emissions before they reach the intake plenum
 - Signal harness pass-throughs (S1 flex cable from Controller to AC-Entry) have minimal exposure since the boards are physically adjacent (piggyback mounting)
 - S2 harness (Controller to DC-DC) routes along the enclosure sidewall with ferrite beads at both ends
-- Power harness pass-throughs (P4, P5 from Aux PSU) use ferrite beads at the Aux PSU board end
+- 24V DC harness (P6) from DIN-rail PSU is SELV voltage — no EMC concern for pass-through
 
 > [!note] EMC improvement over former layout
 > The vertical AC-Entry board provides better EMC isolation than the former optional internal shield (0.5 mm aluminum sheet). The AC-Entry board's ground plane is a multi-layer copper pour (6-layer stackup, 3 oz outer layers) with lower impedance than a plain aluminum sheet, and the board's physical location naturally spans the full partition between control and power zones.
@@ -774,29 +776,27 @@ The vertical AC-Entry board provides natural EMC partitioning between the intake
 | 5 | Apply TIM pads to heatsink at DAB primary MOSFET locations | Pre-cut GP3000S pads, peel-and-place | — |
 | 6 | Install DC-DC board corner standoffs | 4x M3 brass standoffs | Hand-tight |
 | 7 | Mount DC-DC board onto heatsink | 12x M3 x 8 primary MOSFET screws + Belleville washers; 4x M3 x 6 at corner standoffs | 0.45 N-m |
-| 8 | Install Aux PSU standoffs on heatsink edge area | 4x M3 brass standoffs, 6 mm | Hand-tight |
-| 9 | Mount Aux PSU board on heatsink | 4x M3 x 6 pan-head screws | 0.3 N-m |
-| 10 | Install P2 DC bus bar (PFC -> DC-DC) | 4x M4 hex-flange bolts (2 per board) | 1.0 N-m |
-| 11 | Install DIN rail segment on front panel frame | 2x M4 bolts to front panel structure | 1.0 N-m |
-| 12 | Snap D-curve 63 A MCB onto DIN rail | DIN-rail clip, click-to-lock | — |
-| 13 | Mount AC-Entry board vertically behind front panel | 4x aluminum L-brackets (2 top, 2 bottom), M3 x 6 screws; install edge-card guides | 0.3 N-m |
-| 14 | Connect AC input cables from front panel connector through MCB to AC-Entry board Zone P | Ring terminals, M6 stud nuts | 2.0 N-m |
-| 15 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs (12 mm) + M3 nylon screws | 0.2 N-m |
-| 16 | Connect S1 harness or flex cable (Controller -> AC-Entry) | Pico-Lock or board-to-board connector, click-to-lock | — |
-| 17 | Install P1b bus bar (AC-Entry -> PFC) | 6x M4 hex-flange bolts (2 per phase, 3 phases) | 1.0 N-m |
-| 18 | Connect S2 harness (Controller -> DC-DC) | Pico-Lock 16-pin, click-to-lock | — |
-| 19 | Connect S4 harness (Controller -> PFC relay drives) | Pico-Lock 6-pin, click-to-lock | — |
-| 20 | Connect S5 harness (Controller -> AC-Entry MCB status) | Pico-Lock 8-pin, click-to-lock | — |
-| 21 | Connect P4 harness (Aux PSU -> gate drives) | Micro-Fit 3.0, click-to-lock | — |
-| 22 | Connect P5 harness (Aux PSU -> Controller) | Micro-Fit 3.0, click-to-lock | — |
-| 23 | Install rear exhaust fans (2-3x 80 mm or 92 mm) | 4x M4 screws per fan with rubber grommets | 0.5 N-m |
-| 24 | Connect fan power harnesses (F1-F3) | JST PH 2-pin connectors | — |
-| 25 | Connect fan signal harness (F7) | JST PH 6-pin or 8-pin connector | — |
-| 26 | Connect NTC harness (T1) | JST PH connector | — |
-| 27 | Install output bus bars (PFC Zone D contactor -> rear panel DC studs) | 2x M5 bolts (board side), M8 nuts (panel side) | 1.5 N-m / 3.0 N-m |
-| 28 | Route and secure all harnesses with tie-down points | Cable ties, every 50 mm | — |
-| 29 | Close top cover | 6x M3 captive screws | 0.3 N-m |
-| 30 | Final inspection: verify all panel screws torqued, harnesses seated, no loose hardware | Visual + torque check | — |
+| 8 | Install P2 DC bus bar (PFC -> DC-DC) | 4x M4 hex-flange bolts (2 per board) | 1.0 N-m |
+| 9 | Install DIN rail segment on front panel frame | 2x M4 bolts to front panel structure | 1.0 N-m |
+| 10 | Snap D-curve 63 A MCB onto DIN rail | DIN-rail clip, click-to-lock | — |
+| 11 | Install WDR-120-24 PSU onto DIN rail | DIN-rail clip, snap-on | — |
+| 12 | Mount AC-Entry board vertically behind front panel | 4x aluminum L-brackets (2 top, 2 bottom), M3 x 6 screws; install edge-card guides | 0.3 N-m |
+| 13 | Connect AC input cables from front panel connector through MCB to AC-Entry board Zone P | Ring terminals, M6 stud nuts | 2.0 N-m |
+| 14 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs (12 mm) + M3 nylon screws | 0.2 N-m |
+| 15 | Connect S1 harness or flex cable (Controller -> AC-Entry) | Pico-Lock or board-to-board connector, click-to-lock | — |
+| 16 | Install P1b bus bar (AC-Entry -> PFC) | 6x M4 hex-flange bolts (2 per phase, 3 phases) | 1.0 N-m |
+| 17 | Connect S2 harness (Controller -> DC-DC) | Pico-Lock 16-pin, click-to-lock | — |
+| 18 | Connect S4 harness (Controller -> PFC relay drives) | Pico-Lock 6-pin, click-to-lock | — |
+| 19 | Connect S5 harness (Controller -> AC-Entry MCB status) | Pico-Lock 8-pin, click-to-lock | — |
+| 20 | Connect 24V DC harness (P6) from WDR-120-24 to PFC, DC-DC, Controller, and AC-Entry boards | Micro-Fit 3.0 2-pin ×4, click-to-lock | — |
+| 21 | Install rear exhaust fans (2-3x 80 mm or 92 mm) | 4x M4 screws per fan with rubber grommets | 0.5 N-m |
+| 22 | Connect fan power harnesses (F1-F3) from Controller board | JST PH 2-pin connectors | — |
+| 23 | Connect fan signal harness (F7) | JST PH 6-pin or 8-pin connector | — |
+| 24 | Connect NTC harness (T1) | JST PH connector | — |
+| 25 | Install output bus bars (PFC Zone D contactor -> rear panel DC studs) | 2x M5 bolts (board side), M8 nuts (panel side) | 1.5 N-m / 3.0 N-m |
+| 26 | Route and secure all harnesses with tie-down points | Cable ties, every 50 mm | — |
+| 27 | Close top cover | 6x M3 captive screws | 0.3 N-m |
+| 28 | Final inspection: verify all panel screws torqued, harnesses seated, no loose hardware | Visual + torque check | — |
 
 ### 11.2 Disassembly for Board Replacement
 
@@ -804,7 +804,7 @@ The vertical AC-Entry board provides natural EMC partitioning between the intake
 
 1. Remove top cover (6x captive screws)
 2. Disconnect S4 harness (Pico-Lock)
-3. Disconnect P4 gate drive harness (Micro-Fit 3.0 release tab)
+3. Disconnect 24V DC harness P6 (Micro-Fit 3.0 2-pin, release tab)
 4. Remove P1b bus bar (6x M4 bolts — AC-Entry side)
 5. Remove P2 bus bar (4x M4 bolts — 2 bolts on PFC side)
 6. Disconnect output bus bar from Zone D contactor
@@ -827,7 +827,7 @@ The vertical AC-Entry board provides natural EMC partitioning between the intake
 
 1. Remove top cover
 2. Disconnect S1 (flex cable / board-to-board), S2, S4, S5 harnesses
-3. Disconnect P5 harness (Micro-Fit 3.0)
+3. Disconnect 24V DC harness P6 (Micro-Fit 3.0 2-pin)
 4. Disconnect F7 and T1 harnesses
 5. Remove 4x M3 nylon screws from AC-Entry back face standoffs
 6. Lift Controller board off standoffs
@@ -875,3 +875,4 @@ Estimated field replacement time: < 15 minutes per board (Controller < 10 minute
 | 0.4 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual separate heatsinks with air baffle, 6-fan push-pull cross-flow (4x80mm sidewall + 2 fin-channel), per-zone thermal management, updated panel layout, layout diagram, airflow path, heatsink spec, fan system, connector table (F1-F7), pressure drop budget, assembly sequence |
 | 0.5 | 2026-02-24 | Manas Pradhan | Added cross-reference to Layout Options for enclosure dimensional conflict resolution |
 | 0.6 | 2026-02-24 | Manas Pradhan | Major rewrite for 3U rack / single heatsink / 5-board architecture (Option A): AC-Entry-02 vertical behind front panel as air baffle, Controller piggyback on AC-Entry back face, single ~400x280 mm heatsink, PFC board split from AC-Entry, front-to-rear airflow with 2-3 rear exhaust fans, P1b bus bar returns, solid sidewalls (no cross-flow), single thermal zone fan control, 482x320x133.5 mm 3U enclosure, complete assembly/disassembly rewrite |
+| 0.7 | 2026-02-24 | Manas Pradhan | Aux PSU elimination: removed AUX-PSU-02 board from heatsink, added Meanwell WDR-120-24 DIN-rail PSU. Updated layout diagrams, connector table (removed P4/P5, added P6 24V bus), assembly sequence, board mounting, fan power routing, EMC partitioning, and cross-references. |

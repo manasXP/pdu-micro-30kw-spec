@@ -46,9 +46,16 @@ created: 2026-02-22
 | 0x14 | CAN_TIMEOUT_50 | Main: no cmd > 50 ms | Warning | 50 ms | — | Derate to 50% |
 | 0x15 | CAN_TIMEOUT_200 | Main: no cmd > 200 ms | Major | 200 ms | — | → SHUTDOWN |
 | 0x16 | CAN_BUSOFF | ECAN error state | Major | Immediate | — | CAN bus-off recovery |
-| 0x17 | AUX_RAIL_UV | ADC: V_aux < 11.4 V | Critical | 100 ms | — | Gate driver supply lost |
+| 0x17 | AUX_12V_UV | ADC: V_12V < 11.4 V | Critical | 100 ms | — | +12V buck output under-voltage — fan/relay supply lost |
 | 0x18 | PHASE_LOSS | PLL: freq deviation > 5 Hz | Major | 20 ms | — | Grid phase lost |
 | 0x19 | DAB_DESAT | Gate driver DESAT output | Critical | < 1 us | FLT2 via PGxFPCIL | Gate driver desaturation detected on active secondary bridge |
+| 0x1A | AUX_3V3_UV | ADC: V_3V3 < 3.0V | Critical | 100 ms | — | +3.3V logic rail under-voltage — MCU/ADC integrity lost |
+| 0x1B | AUX_3V3_OV | ADC: V_3V3 > 3.6V | Critical | 100 ms | — | +3.3V logic rail over-voltage — component damage risk |
+| 0x1C | AUX_5V_UV | ADC: V_5V < 4.5V | Major | 100 ms | — | +5V CAN supply under-voltage — comms degraded |
+| 0x1D | AUX_5V_OV | ADC: V_5V > 5.5V | Major | 100 ms | — | +5V CAN supply over-voltage — transceiver stress |
+| 0x1E | AUX_12V_OV | ADC: V_12V > 13.2V | Major | 100 ms | — | +12V fan supply over-voltage (ADC saturates ~13.5V) |
+| 0x1F | AUX_24V_UV | ADC: V_24V < 20V (AN12) | Critical | 100 ms | — | 24V bus under-voltage — WDR-120-24 output lost |
+| 0x20 | AUX_24V_OV | ADC: V_24V > 28V (AN12) | Major | 100 ms | — | 24V bus over-voltage — PSU regulation fault |
 
 > [!info] PWM Fault Pin Mapping
 > Hardware fault inputs FLT1–FLT4 are mapped to PWM generator fault-combinator inputs via the **PGxFPCIL** (low byte) and **PGxFPCIH** (high byte) registers. Each PG can independently select which FLT pins participate in its fault response. This replaces the HRTIM FLT1–FLT5 mapping used in the previous STM32G474 design.
@@ -426,9 +433,16 @@ static const uint8_t fault_severity_table[] = {
     [FAULT_CAN_TIMEOUT_50]    = 2,
     [FAULT_CAN_TIMEOUT_200]   = 1,
     [FAULT_CAN_BUSOFF]        = 1,
-    [FAULT_AUX_RAIL_UV]       = 0,
+    [FAULT_AUX_12V_UV]        = 0,
     [FAULT_PHASE_LOSS]        = 1,
     [FAULT_DAB_DESAT]         = 0,     /* Critical — gate driver desaturation */
+    [FAULT_AUX_3V3_UV]        = 0,     /* Critical — MCU supply lost */
+    [FAULT_AUX_3V3_OV]        = 0,     /* Critical — MCU supply overvoltage */
+    [FAULT_AUX_5V_UV]         = 1,     /* Major — CAN supply UV, recoverable */
+    [FAULT_AUX_5V_OV]         = 1,     /* Major — CAN supply OV, recoverable */
+    [FAULT_AUX_12V_OV]        = 1,     /* Major — fan supply OV, recoverable */
+    [FAULT_AUX_24V_UV]        = 0,     /* Critical — 24V bus lost, all aux power compromised */
+    [FAULT_AUX_24V_OV]        = 1,     /* Major — 24V bus OV, PSU regulation fault */
 };
 
 uint8_t Fault_GetSeverity(uint8_t fault_id)
@@ -468,3 +482,5 @@ The fault log can be read out over CAN using diagnostic frames. See [[05-CAN Mas
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft — 18 faults, 3 derate curves |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrate from STM32G474/HRTIM/LLC to dsPIC33CH/HS-PWM/DAB: rename LLC faults to DAB, add DAB_DESAT (0x19), replace HRTIM FLT1-5 with PWM FLT1-4 via PGxFPCIL/H, dual-core fault coordination via MSI, NVM flash log, update cross-references |
+| 0.3 | 2026-02-24 | Manas Pradhan | Added per-rail aux voltage fault codes: AUX_3V3_UV (0x1A), AUX_3V3_OV (0x1B), AUX_5V_UV (0x1C), AUX_5V_OV (0x1D), AUX_12V_OV (0x1E); updated severity lookup table |
+| 0.4 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: renamed 0x17 to AUX_12V_UV, added 24V bus fault codes 0x1F/0x20. Gate drive faults now detected by on-board LM393 UV comparators. |

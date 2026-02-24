@@ -74,7 +74,7 @@ After the inrush period (state T2), the bypass relays (Panasonic HE1AN or equiva
 |-----------|-------|-------|
 | Steady-state current | Up to 60 A per phase | Continuous during operation |
 | Relay contact resistance | <0.5 m-ohm | Per relay datasheet |
-| Relay coil power | ~1 W per relay (3 W total) | Continuous when energized |
+| Relay coil power | ~2.5 W per relay (7.5 W total, 24V coils from P6) | Continuous when energized |
 | Contact I squared R loss | <1.8 W per phase | 60 squared A times 0.5 m-ohm |
 
 ### 3.3 Layout Requirements
@@ -83,7 +83,7 @@ After the inrush period (state T2), the bypass relays (Panasonic HE1AN or equiva
 |------|-------------|-----------|
 | Relay pad copper pour | >=35 mm width on L1 | IPC-2152 for 60 A |
 | Relay-to-NTC trace | Short, wide copper pour | Parallel path for bypass |
-| Relay coil traces | L3 signal layer, standard width | Low-current coil drive from S4 connector |
+| Relay coil traces | L3 signal layer, standard width | Low-current drive from S4 (logic) + 24V power from P6 |
 | Relay mounting | Through-hole pads with solid copper connection | Mechanical stability, low contact R |
 
 ## 4. Current Path 3 — EMI Filter (Zone A)

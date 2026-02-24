@@ -87,11 +87,11 @@ status: draft
 | 33 | Signal harness S1 | 12-pin Molex Pico-Lock, Controller → AC-Entry, shielded | 1 |
 | 34 | Signal harness S2 | 16-pin Molex Pico-Lock, Controller → DC-DC, shielded (12 DAB PWM + V_OUT_SENSE + I_OUT_SENSE + FAULT_DAB + GND) | 1 |
 | 35 | Signal harness S3 | DB-9 or M12, CAN bus + termination | 1 |
-| 36 | Signal harness S4 | 8-pin Molex Micro-Fit 3.0, Controller → AC-Entry (Zone P) | 1 |
+| 36 | Signal harness S4 | 6-pin Molex Micro-Fit 3.0, Controller → AC-Entry (Zone P, relay drives) | 1 |
 | 37 | ~~Power harness P1b~~ | *(Eliminated — Zone P → Zone A is now on-board copper pour on AC-Entry board)* | — |
 | 38 | Power harness P3a | 2 × 8 AWG, DC-DC → AC-Entry (Zone P) | 1 |
-| 39 | Power harness P4 | Molex Micro-Fit 3.0, 8-pin, Aux PSU → power boards | 1 |
-| 40 | Power harness P5 | Molex Micro-Fit 3.0, 4-pin, Aux PSU → Controller | 1 |
+| 39 | 24V DC bus harness (P6) | Molex Micro-Fit 3.0, daisy-chain, WDR-120-24 → PFC / DC-DC / Controller | 1 |
+| 40 | ~~Power harness P5~~ | *(Eliminated — 24V bus replaced dedicated Aux PSU outputs)* | — |
 | 41 | Fuses (AC input) | 80 A, 600 VAC, fast-blow (one per phase) | 3 |
 | 42 | Fuse (DC output) | 125 A, 1000 VDC, fast-blow | 1 |
 | 43 | E-stop mushroom button | Wired to disconnect AC source enable + load enable | 1 |
@@ -108,13 +108,13 @@ status: draft
                      ┌──────────────────────────────────────┐
                      │    AC-ENTRY BOARD — ZONE P (DUT)     │
                      │                                      │
-  24 VDC Bench  ────▶│ S4 pin 6 (+24V_COIL)                 │
-  Supply (3A)        │ S4 pin 8 (GND)                       │
+  24 VDC Bench  ────▶│ P6 pin 1 (+24V, relay coil power)    │
+  Supply (3A)        │ P6 pin 2 (GND)                       │
                      │                                      │
   Function Gen ─────▶│ S4 pin 1 (RELAY_A_DRV) ─┐            │
   (3.3V logic)       │ S4 pin 2 (RELAY_B_DRV)  ├ via jumper │
                      │ S4 pin 3 (RELAY_C_DRV)  │  or MCU    │
-                     │ S4 pin 4 (CONT_DRV) ────┘            │
+                     │ S4 pin 4 (NC spare) ─────┘            │
                      │                                      │
   Reduced AC   ─────▶│ P1a (L1, L2, L3, PE)                 │
   Source (50 VAC)    │                                      │
@@ -133,30 +133,34 @@ status: draft
 > [!note] Reduced Voltage
 > Test the AC-Entry board Zone P at **reduced AC voltage** (50 VAC) initially. Full voltage testing occurs only during system integration.
 
-### 2.2 Aux PSU Board — Standalone
+### 2.2 Distributed Power System — Standalone
 
 ```
                      ┌──────────────────────────────────────┐
-                     │         AUX PSU BOARD (DUT)          │
+                     │    WDR-120-24 DIN-RAIL PSU (DUT)     │
                      │                                      │
-  HV DC Supply  ────▶│ DC Bus Input (400–920 VDC)           │
-  (600V, 1A)         │                                      │
-                     │ P4 pin 1 (VDRV_AC +18V) ───▶ 36 Ω / 10W resistor
-                     │ P4 pin 2 (VNEG_AC −5V)  ───▶ 25 Ω / 1W resistor
-                     │ P4 pin 3 (VDRV_AC_RTN)                │
-                     │ P4 pin 5 (VDRV_DC +18V) ───▶ 36 Ω / 10W resistor
-                     │ P4 pin 6 (VNEG_DC −5V)  ───▶ 25 Ω / 1W resistor
-                     │ P4 pin 7 (VDRV_DC_RTN)                │
-                     │ P5 pin 1 (+5V)          ───▶ 5 Ω / 5W resistor
-                     │ P5 pin 2 (+3.3V)        ───▶ 6.6 Ω / 2W resistor
-                     │ P5 pin 4 (+12V_FAN)     ───▶ 6 Ω / 25W resistor
-                     │ P5 pin 3 (GND)                        │
-                     │                                       │
-  DMM #1 ───────────▶│ Measure each output voltage           │
-  DMM #2 ───────────▶│ Measure input current                 │
-  Oscilloscope ─────▶│ Ch1: +18V ripple (AC-coupled, 20MHz BW)│
-                     │ Ch2: +3.3V ripple                     │
-                     │ Ch3: primary FET drain (HV diff probe)│
+  AC Mains     ────▶│ AC Input (100–500 VAC)               │
+  (via variac)       │                                      │
+                     │ +24V / GND ─────────────────────────▶ 24V DC Bus
+                     │                                      │  │
+                     │ DC OK relay ─────▶ DMM               │  ├─▶ PFC DC-DC module (QA2403C-R3S)
+                     │                                      │  │    +18V ─▶ 36 Ω / 10W load
+                     │                                      │  │    −5V  ─▶ 25 Ω / 1W load
+                     │                                      │  │
+                     │                                      │  ├─▶ DC-DC modules (3× QA2403C-R3S)
+                     │                                      │  │    +18V ─▶ 36 Ω / 10W load (×3)
+                     │                                      │  │    −5V  ─▶ 25 Ω / 1W load (×3)
+                     │                                      │  │
+                     │                                      │  └─▶ Controller DC-DC modules
+                     │                                      │       +5V  ─▶ 5 Ω / 5W load
+                     │                                      │       +3.3V─▶ 6.6 Ω / 2W load
+                     │                                      │       +12V ─▶ 6 Ω / 25W load
+                     │                                      │
+  DMM #1 ───────────▶│ Measure 24V bus voltage               │
+  DMM #2 ───────────▶│ Measure each DC-DC module output      │
+  Oscilloscope ─────▶│ Ch1: 24V bus ripple (AC-coupled)      │
+                     │ Ch2: +18V gate drive ripple           │
+                     │ Ch3: +3.3V logic ripple               │
                      └───────────────────────────────────────┘
 ```
 
@@ -339,8 +343,8 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Boa
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| PE-P01 | Apply 24 VDC to S4 pin 6 / pin 8. Measure quiescent current | Bench supply, 24 V, 0.1 A limit | <10 mA (no coils energized) | ___ mA |
-| PE-P02 | Drive RELAY_A_DRV high (3.3 V). Verify relay A clicks, measure coil current | Oscilloscope Ch1 on coil, DMM | Relay actuates; coil I ≈ 40–50 mA at 24 V | ___ mA |
+| PE-P01 | Apply 24 VDC to P6 pin 1 / pin 2. Measure quiescent current | Bench supply, 24 V, 0.5 A limit | <10 mA (no coils energized) | ___ mA |
+| PE-P02 | Drive RELAY_A_DRV high (3.3 V). Verify relay A clicks, measure coil current | Oscilloscope Ch1 on coil, DMM | Relay actuates; coil I ≈ 100 mA at 24 V (HE1AN-Q-DC24V) | ___ mA |
 | PE-P03 | Repeat PE-P02 for RELAY_B_DRV and RELAY_C_DRV | Same | Same criteria | B: ___ mA, C: ___ mA |
 | PE-P04 | Drive CONT_DRV high (3.3 V). Verify contactor clicks, check aux contact S4 pin 5 | Oscilloscope, DMM | Contactor actuates within 20 ms; aux FB goes low | Actuation time: ___ ms |
 | PE-P05 | De-energize contactor. Verify aux contact returns within 20 ms | Oscilloscope trigger on coil | Aux FB goes high within 20 ms | Release time: ___ ms |
@@ -373,71 +377,63 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Boa
 
 ---
 
-### 3.2 Aux PSU Board (AUX-PSU-01)
+### 3.2 Distributed Power System (WDR-120-24 DIN-Rail PSU + Per-Board DC-DC Modules)
 
-Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]]
+Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distributed power modules section)
+
+> [!note] Architecture change
+> The former AUX-PSU-02 board (custom flyback from 920 VDC bus) has been replaced by a Meanwell WDR-120-24 DIN-rail PSU feeding a 24V DC bus, with per-board isolated DC-DC modules generating local rails: PFC board (QA2403C-R3S: +18V/−5V), DC-DC board (3× QA2403C-R3S: +18V/−5V), Controller board (+5V, +3.3V, +12V).
 
 #### 3.2.1 Visual Inspection
 
 | Step | Action | Instrument | Pass Criteria | Record |
 |:----:|--------|-----------|---------------|--------|
-| AX-V01 | Inspect flyback transformer solder joints and isolation slot (4 mm min) | 10× magnifier | No bridges across isolation barrier, slot width ≥4 mm | ☐ P / ☐ F |
-| AX-V02 | Verify Y-capacitor placement (primary to secondary, across slot) | Visual | Only Y-rated caps cross the isolation barrier | ☐ P / ☐ F |
-| AX-V03 | Verify optocoupler/feedback IC orientation | Visual | Pin 1 dot matches silkscreen | ☐ P / ☐ F |
-| AX-V04 | Inspect output electrolytic capacitor polarity (all rails) | Visual | Stripe (negative) matches PCB marking | ☐ P / ☐ F |
-| AX-V05 | Verify creepage primary → secondary ≥14 mm, clearance ≥8 mm | Ruler/caliper | Per [[09-Protection and Safety]] §7.1.1 | ☐ P / ☐ F |
+| AX-V01 | Inspect WDR-120-24 DIN-rail mounting and AC input wiring | Visual | PSU snapped firmly onto DIN rail, AC wiring torqued, strain relief present | ☐ P / ☐ F |
+| AX-V02 | Inspect 24V DC bus harness connections to all boards | Visual | All P6 connectors seated, polarity correct, cable ties secured | ☐ P / ☐ F |
+| AX-V03 | Inspect per-board DC-DC module solder joints (QA2403C-R3S on PFC and DC-DC boards) | 10× magnifier | No cold joints, correct orientation, all pins wetted | ☐ P / ☐ F |
+| AX-V04 | Inspect LM393 UV comparator circuits on gate drive rails | 10× magnifier | Correct orientation, divider resistors match BOM values | ☐ P / ☐ F |
+| AX-V05 | Verify Controller board DC-DC modules (+5V, +3.3V, +12V regulators) | Visual | Correct placement, decoupling caps present | ☐ P / ☐ F |
 
-#### 3.2.2 Continuity and Resistance
-
-| Step | Action | Instrument / Settings | Pass Criteria | Record |
-|:----:|--------|----------------------|---------------|--------|
-| AX-R01 | Insulation resistance: DC bus input to all secondary outputs (shorted together) | Megger, 1000 VDC, 60 s | >100 MΩ | ___ MΩ |
-| AX-R02 | Insulation resistance: Domain A (VDRV_AC) to Domain B (VDRV_DC) | Megger, 500 VDC, 60 s | >50 MΩ (functional isolation) | ___ MΩ |
-| AX-R03 | Measure flyback primary winding DCR | LCR meter, 1 kHz | Per design (typically 2–10 Ω for 920V input flyback) | ___ Ω |
-| AX-R04 | Measure each secondary winding DCR | LCR meter, 1 kHz | Per design (typically 0.1–2 Ω) | VDRV_AC: ___ Ω, VDRV_DC: ___ Ω, Logic: ___ Ω |
-| AX-R05 | Verify no short: DC bus input+ to input− | DMM | >1 MΩ (capacitors should not short) | ☐ P / ☐ F |
-
-#### 3.2.3 First Power-On
+#### 3.2.2 24V Bus Voltage Verification
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AX-P01 | Apply 400 VDC (minimum input) via HV DC supply, 100 mA current limit. Monitor input current | HV supply, DMM | Supply starts; I_in < 80 mA at no load | ___ mA |
-| AX-P02 | Measure VDRV_AC (+18V rail) at P4 pin 1 vs pin 3, no load | DMM | 18 V ±5% (17.1–18.9 V) | ___ V |
-| AX-P03 | Measure VNEG_AC (−5V rail) at P4 pin 2 vs pin 3, no load | DMM | −5 V ±5% (−4.75 to −5.25 V) | ___ V |
-| AX-P04 | Measure VDRV_DC (+18V rail) at P4 pin 5 vs pin 7, no load | DMM | 18 V ±5% | ___ V |
-| AX-P05 | Measure VNEG_DC (−5V rail) at P4 pin 6 vs pin 7, no load | DMM | −5 V ±5% | ___ V |
-| AX-P06 | Measure +5V rail at P5 pin 1 vs pin 3, no load | DMM | 5.0 V ±2% (4.9–5.1 V) | ___ V |
-| AX-P07 | Measure +3.3V rail at P5 pin 2 vs pin 3, no load | DMM | 3.3 V ±2% (3.234–3.366 V) | ___ V |
-| AX-P08 | Measure +12V_FAN rail at P5 pin 4 vs pin 3, no load | DMM | 12 V ±5% (11.4–12.6 V) | ___ V |
-| AX-P09 | Measure output ripple on +18V rail (AC-coupled, 20 MHz BW limit) | Oscilloscope, short ground lead | <100 mV pk-pk | ___ mV pp |
-| AX-P10 | Measure output ripple on +3.3V rail | Oscilloscope, short ground lead | <30 mV pk-pk | ___ mV pp |
+| AX-P01 | Apply AC mains to WDR-120-24 input. Measure 24V output at PSU terminals, no load | DMM | 24.0 V ±2% (23.5–24.5 V) | ___ V |
+| AX-P02 | Connect all board loads (PFC + DC-DC + Controller). Measure 24V bus under full load (~3.5 A) | DMM | 23.5–24.5 V (regulation within ±2%) | ___ V |
+| AX-P03 | Measure 24V bus ripple under full load | Oscilloscope, AC-coupled, 20 MHz BW | <150 mV pk-pk | ___ mV pp |
+| AX-P04 | Verify WDR-120-24 power LED and DC OK relay output | Visual + DMM | LED lit, DC OK relay closed (24V present) | ☐ P / ☐ F |
 
-#### 3.2.4 Functional Tests
+#### 3.2.3 Per-Board DC-DC Module Output Verification
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AX-F01 | Apply rated resistive loads to all outputs per §2.2 diagram. Measure all voltages under load | DMM | All rails within spec (±5% gate drive, ±2% logic) | See report |
-| AX-F02 | Measure input power and total output power at full load | Power analyzer or DMM | Efficiency ≥80% | η = ___% |
-| AX-F03 | Sweep input voltage 400 → 920 VDC. Verify all outputs remain in regulation | DMM, HV supply | All outputs within spec across full input range | ☐ P / ☐ F |
-| AX-F04 | Verify startup time: time from input applied to +3.3V stable | Oscilloscope, trigger on input | <500 ms (per [[08-Power-On Sequence and Inrush Management]] §7.1) | ___ ms |
-| AX-F05 | Load transient: step +5V load 0% → 100% → 0%. Measure voltage excursion | Electronic load, oscilloscope | Overshoot/undershoot <200 mV, recovery <1 ms | ___ mV |
-| AX-F06 | Cross-regulation: load +18V VDRV_AC to 100%, measure +3.3V variation | DMM | +3.3V change <2% | ___ mV |
-| AX-F07 | Verify isolation between Domain A and Domain B outputs at full load | Megger, 500 VDC (outputs off, just measure) | >10 MΩ | ___ MΩ |
+| AX-F01 | PFC board: measure QA2403C-R3S outputs (+18V gate drive, −5V gate bias) under rated load | DMM | +18 V ±5% (17.1–18.9 V), −5 V ±5% (−4.75 to −5.25 V) | +18V: ___ V, −5V: ___ V |
+| AX-F02 | DC-DC board: measure all 3× QA2403C-R3S outputs (+18V/−5V per phase) under rated load | DMM | All six rails within ±5% | Phase A: +18V ___ V, −5V ___ V; Phase B: +18V ___ V, −5V ___ V; Phase C: +18V ___ V, −5V ___ V |
+| AX-F03 | Controller board: measure +5V, +3.3V, +12V rails under rated load | DMM | +5.0 V ±2%, +3.3 V ±2%, +12.0 V ±5% | +5V: ___ V, +3.3V: ___ V, +12V: ___ V |
+| AX-F04 | Measure output ripple on +18V gate drive rail (any board) | Oscilloscope, AC-coupled, short ground lead | <100 mV pk-pk | ___ mV pp |
+| AX-F05 | Measure output ripple on +3.3V logic rail | Oscilloscope, short ground lead | <30 mV pk-pk | ___ mV pp |
+
+#### 3.2.4 LM393 UV Comparator Trip Point Verification
+
+| Step | Action | Instrument / Settings | Pass Criteria | Record |
+|:----:|--------|----------------------|---------------|--------|
+| AX-U01 | Ramp 24V bus down slowly using bench supply. Record voltage at which LM393 UV comparator trips on PFC board +18V rail | Bench supply (replacing WDR-120-24), oscilloscope on comparator output | Trip at +18V rail ≈ 13 V (UVLO threshold, ±1 V) | Trip: ___ V |
+| AX-U02 | Repeat AX-U01 for DC-DC board +18V rails (3 phases) | Same | Same threshold, all 3 phases trip within ±0.5 V of each other | Phase A: ___ V, Phase B: ___ V, Phase C: ___ V |
+| AX-U03 | Verify UV comparator output disables gate driver enable pin | Oscilloscope on gate driver enable + comparator output | Gate driver output goes tri-state within <10 µs of UV trip | ☐ P / ☐ F |
 
 #### 3.2.5 Protection Tests
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AX-X01 | Short-circuit +5V output (via electronic load at 0V). Verify hiccup or shutdown | Oscilloscope, current probe | Output shuts down or hiccups; no component damage; auto-recovers when short removed | ☐ P / ☐ F |
-| AX-X02 | Over-load +18V rail to 150% (0.75 A). Verify current limiting or shutdown | Resistive load 24 Ω, DMM | Voltage droops or supply shuts down; no damage | ☐ P / ☐ F |
-| AX-X03 | Remove input voltage abruptly during full load. Verify no output voltage overshoot | Oscilloscope on all outputs | No rail exceeds 120% of nominal | ☐ P / ☐ F |
+| AX-X01 | Short-circuit 24V bus at one board input (via electronic load at 0V). Verify WDR-120-24 enters hiccup/OCP | Oscilloscope, DMM | PSU limits current or hiccups; other boards maintain voltage if bus fused per-board | ☐ P / ☐ F |
+| AX-X02 | Remove 24V bus abruptly during full load. Verify no output voltage overshoot on local DC-DC rails | Oscilloscope on +18V and +3.3V rails | No rail exceeds 120% of nominal | ☐ P / ☐ F |
+| AX-X03 | Verify WDR-120-24 over-temperature protection: block PSU ventilation holes. Monitor for thermal shutdown | Thermal camera, DMM on 24V output | PSU shuts down or derates before internal damage; auto-recovers when ventilation restored | ☐ P / ☐ F |
 
 #### 3.2.6 Thermal Characterization
 
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
-| AX-T01 | 1-hour run at full output load (23 W), 920 VDC input. Thermal camera + thermocouples on flyback FET, transformer, output diodes | Thermocouple logger, thermal camera | No component >110°C; transformer <100°C; FET <120°C | T_max: ___°C (component: ___) |
-| AX-T02 | Repeat AX-T01 at 400 VDC input (worst-case duty cycle) | Same | Same limits | T_max: ___°C (component: ___) |
+| AX-T01 | 1-hour run with all boards loaded (system at 30 kW). Measure WDR-120-24 case temperature and per-board DC-DC module temperatures | Thermocouple logger, thermal camera | WDR-120-24 case <70°C; DC-DC modules <100°C; no component >110°C | WDR case: ___°C, DC-DC max: ___°C |
 
 ---
 
@@ -757,7 +753,7 @@ Measure end-to-end efficiency (AC input to DC output, including all boards and h
 | Board | Total Tests | Passed | Failed | N/A | Overall |
 |-------|:----------:|:------:|:------:|:---:|:-------:|
 | AC-Entry — Zone P | | | | | ☐ PASS / ☐ FAIL |
-| Aux PSU (AUX-PSU-01) | | | | | ☐ PASS / ☐ FAIL |
+| Distributed Power (WDR-120-24 + DC-DC modules) | | | | | ☐ PASS / ☐ FAIL |
 | Controller | | | | | ☐ PASS / ☐ FAIL |
 | AC-Entry — Zone A (VPFC-01) | | | | | ☐ PASS / ☐ FAIL |
 | DC-DC (DAB-01) | | | | | ☐ PASS / ☐ FAIL |
@@ -845,7 +841,7 @@ Before touching any board or conductor after power-off:
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] | AC-ENTRY-01: Zone P (power entry) + Zone A (Vienna PFC) references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]] | DAB board references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller Board]] | Controller board references |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Aux-PSU/__init|Aux PSU Board]] | Auxiliary PSU board references |
+| [[Components/07-Total Component Cost\|Total Component Cost]] | Distributed power system (WDR-120-24 + per-board DC-DC modules) |
 | [[Commissioning Procedure]] | Field-level commissioning (post-lab verification) |
 
 ---

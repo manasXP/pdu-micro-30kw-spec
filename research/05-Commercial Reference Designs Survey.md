@@ -185,6 +185,8 @@ TI offers modular 10-11 kW blocks (3x = 30 kW):
 - **3-Level T-type (TNPC)** -- Growing for bidirectional/V2G. Full 4-quadrant operation.
 - **6-Switch Active Rectifier** -- Simple bidirectional option (2-level, higher switching stress).
 
+> [!note] All surveyed designs use **3-phase 3-wire + PE** input with no neutral conductor. See [[11-AC Neutral Omission Rationale]] for full justification.
+
 **DC-DC Stage:**
 - **3-Phase Interleaved LLC** -- Dominant for unidirectional (Wolfspeed, ST). Low ripple, high efficiency.
 - **CLLC Resonant DAB** -- Emerging for bidirectional (Infineon). ZVS on both sides.

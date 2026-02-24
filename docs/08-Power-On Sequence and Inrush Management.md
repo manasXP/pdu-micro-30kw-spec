@@ -172,7 +172,7 @@ The Ametherm SL32 10R015 is preferred for its high energy rating (150 J) and wid
 | Type | Normally open, 3-pole (or 3 × single-pole) |
 | Contact rating | ≥60 A, 600 VAC |
 | Coil voltage | 24 VDC (from auxiliary supply) |
-| Coil power | ~3 W |
+| Coil power | ~7.5 W total (~2.5 W per coil × 3 relays) |
 | Contact material | AgSnO₂ (arc-resistant) |
 | Mechanical life | ≥100,000 operations |
 | Electrical life | ≥10,000 operations at 60 A |
@@ -286,7 +286,7 @@ Contactor [open]       [open]    [open]         [open]       [closed]─
 
 | Step | Time | Action | Criterion / Notes |
 |------|------|--------|-------------------|
-| **T0** | 0 s | AC power applied. NTC limits inrush. DC bus charges through uncontrolled bridge rectifier. | Auxiliary supply starts from rectified AC (flyback). |
+| **T0** | 0 s | AC power applied. NTC limits inrush. WDR-120-24 DIN-rail PSU starts up (24V bus available within ~1–2 s). | 24V bus powers on-board DC-DC modules on all boards. |
 | **T1** | ~0.5 s | Auxiliary 24 V supply stable. MCU boots, HS-PWM init, ADC calibration. | MCU reads V_bus via ADC to monitor pre-charge. |
 | **T2** | ~3.0 s | V_bus reaches 90% of V_rectified (~675 V at 530 VAC). Firmware commands bypass relay closed. | Threshold: V_bus > 0.9 × V_in_peak. NTC bypassed. |
 | **T3** | ~3.2 s | PFC soft-start begins. Slave core PLL locks to grid (pre-lock ramp ~100 ms). I_d* ramps from 0 to rated over 200 ms (per [[06-Firmware Architecture]] §4.3). DC bus regulated to target (700–920 V). | PLL must achieve lock before current loop enables. |
@@ -356,30 +356,30 @@ The auxiliary supply must be operational **before** the main DC bus is establish
 | Output voltages | 24 VDC (relays, contactor, fans) + 12 VDC or 3.3 VDC (MCU, gate drivers) |
 | Power budget | See below |
 | Startup time | <500 ms from AC applied |
-| Topology | Standalone flyback (wide-input, 300–750 VDC from rectified 3-phase) |
+| Topology | Meanwell WDR-120-24 DIN-rail PSU (180–550 VAC 3-phase input, 24 VDC output) |
 
 ### 7.2 Power Budget
 
 | Consumer | Power (W) | Notes |
 |----------|----------|-------|
-| Bypass relay coil (3-pole) | 3 | From [[04-Thermal Budget]] §2.3 |
+| Bypass relay coils (3× HE1AN-Q-DC24V) | 7.5 | From AC-Entry P6 bus; ~2.5 W per coil |
 | Output contactor coil | 5 | From [[04-Thermal Budget]] §2.3 |
 | Gate drivers (~15 isolated channels, PFC module + DAB bridges) | 20 | ~1.3 W per channel average at switching frequency |
 | MCU (dsPIC33CH512MP506 + LDOs) | 2 | From [[04-Thermal Budget]] §2.1 |
 | CAN transceiver + interface | 0.5 | SN65HVD230 |
 | NTC signal conditioning | 0.5 | 4 NTC circuits |
 | Fan PWM controller | 1 | Before fans spin up |
-| **Minimum startup budget** | **~32 W** | |
+| **Minimum startup budget** | **~36.5 W** | |
 | Fans (after startup, 3 × 5 W) | 15 | Full speed; not needed at T0 |
-| **Full operating budget** | **~45 W** | |
+| **Full operating budget** | **~50 W** | |
 
-The auxiliary SMPS must be sized for ~45 W full operating budget. See [[07-BOM and Cost Analysis]] §9 for auxiliary supply specification and cost.
+The WDR-120-24 must be sized for ~50 W full operating budget (well within 120 W capacity). See [[07-BOM and Cost Analysis]] §9 for auxiliary supply specification and cost.
 
 ### 7.3 Startup Dependency Chain
 
 ```
 AC Applied → Rectified AC available (~10 ms, first half-cycle)
-         → Aux flyback starts → 24V/12V stable (~200–500 ms)
+         → WDR-120-24 starts → 24V bus stable (~1–2 s)
          → MCU boots, ADC/HS-PWM init (~100 ms)
          → NTC pre-charge begins (MCU monitors V_bus)
          → ... (remainder of startup sequence per §5)
@@ -438,7 +438,7 @@ At −30°C, inrush is ~41 A peak — **less** than the 63 A breaker continuous 
 | 1 | Output contactor welding (inrush into vehicle caps) | Medium | Open | Monitor aux contact; add output pre-charge in Rev 2 if needed |
 | 2 | NTC thermal runaway at repeated hot starts (55°C, rapid cycling) | Low | Open | Verify NTC energy rating for 10 starts in 10 min; consider active pre-charge (PFC linear mode) for Rev 2 |
 | 3 | Cold-start timing exceeds 6 s at −30°C | Medium | Open | Lower pre-charge threshold or accept extended startup — see §8.2 |
-| 4 | Auxiliary supply startup delay at −30°C | Low | Open | Verify flyback startup time with cold electrolytic input caps |
+| 4 | Auxiliary supply startup delay at −30°C | Low | Open | Verify WDR-120-24 startup time at cold ambient (datasheet: <3 s at full load) |
 | 5 | Bypass relay contact degradation (arc on make) | Low | Planned | RC snubber across contacts; specify AgSnO₂ contacts |
 | 6 | Contactor coil power at cold start (increased coil resistance) | Low | Open | 24 VDC coil at −30°C: copper resistance drops → coil current increases slightly. Verify driver can supply. |
 | 7 | NTC derating at 55°C ambient (lower cold resistance) | Low | Open | Verify I²t at R_NTC = 7 Ω, I_peak ≈ 98 A. Breaker still safe (<<630 A magnetic trip). |
@@ -477,3 +477,4 @@ At −30°C, inrush is ~41 A peak — **less** than the 63 A breaker continuous 
 | 1.0 | 2026-02-23 | Manas Pradhan | Major revision: updated DC-DC stage from LLC to DAB (dual active bridge) with phase-shift soft-start; updated controller references from STM32G474RE/HRTIM to dsPIC33CH512MP506/HS-PWM; revised gate driver count and auxiliary power budget; added DAB ZVS soft-start risk item |
 | 1.1 | 2026-02-24 | Manas Pradhan | Updated for 5-board / 3U rack restructure: MCB now internal on AC-Entry board (AC-ENTRY-02), replaced upstream breaker recommendation |
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
+| 1.2 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: updated T0 startup to WDR-120-24 DIN-rail PSU. Replaced flyback references with centralized 24V bus architecture. |

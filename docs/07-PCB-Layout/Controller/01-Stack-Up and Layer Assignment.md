@@ -111,22 +111,26 @@ The 3.3 V power plane on L3 is partitioned into regions:
 │    (AVDD, VREF+)          (VDD, VDDA)            │
 │                                                  │
 │    ┌──────────┐    FB     ┌───────────────────┐  │
-│    │  Clean   │◀──────────│  Main 3.3 V from  │  │
-│    │  analog  │  ferrite  │  Aux PSU          │  │
-│    │  island  │  bead     │                   │  │
+│    │  Clean   │◀──────────│  3.3 V digital    │  │
+│    │  analog  │  ferrite  │  (from TPS7A2033  │  │
+│    │  island  │  bead     │   on-board LDO)   │  │
 │    └──────────┘           └───────────────────┘  │
 │                                                  │
 │              5 V island (CAN transceiver)        │
 │              ┌────────────┐                      │
-│              │ 5 V local  │                      │
+│              │ 5 V from   │                      │
+│              │ B2405S DC-DC│                     │
 │              └────────────┘                      │
+│                                                  │
+│    24 V input trace (small island or L4 trace    │
+│    from P6 connector to on-board DC-DC/buck)     │
 │                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
 - **Main 3.3 V digital**: largest region, feeds MCU digital VDD pins and all digital ICs
 - **3.3 V analog island**: isolated from digital via a ferrite bead (e.g., BLM18PG221), feeds VREF+ and analog op-amp supply
-- **5 V island**: small region near the MCP2562FD, fed from Aux PSU 5 V rail via P5 connector
+- **5 V island**: small region near the MCP2562FD, fed from on-board B2405S-2WR3 isolated DC-DC (24V→5V)
 
 > [!warning] Plane partitioning caution
 > Keep L3 splits narrow (0.5 mm gap) and run them **perpendicular** to the board's longest dimension. Never let a signal trace on L4 cross a split in L3 without a stitching via to L2 GND nearby — this avoids return-current discontinuities.
@@ -138,7 +142,7 @@ Secondary routing layer. Used for:
 | Signal class | Notes |
 |---|---|
 | Non-critical digital signals | I2C, status LEDs, test points |
-| Power distribution traces | 5 V, 12 V distribution from P5 |
+| Power distribution traces | 24 V input from P6, 5 V / 12 V distribution from on-board converters |
 | Component placement | Bypass capacitors, bulk caps, connectors |
 | Short routing escapes | Fan-out from BGA/QFP pads if needed |
 
@@ -177,7 +181,7 @@ The 120 x 100 mm board is divided into functional zones. Component placement fol
 | Analog | West side | OPA2376 op-amps, RC filters, sense connectors |
 | Digital / Support | East side | EEPROM, debug header, LEDs, test points |
 | Communication | North edge | MCP2562FD, Ethernet PHY, QCA7000, connectors |
-| Power entry | Southeast corner | P5 connector, bulk caps, ferrite beads, LDO |
+| Power entry | Southeast corner | P6 connector (24V DC, Micro-Fit 3.0 2-pin), on-board DC-DC/LDO/buck, bulk caps, ferrite beads |
 | PWM / Harness | South edge | P1 (PFC PWM), P2 (LLC PWM), P3 (analog sense) |
 
 ## 6. Fabrication Notes
@@ -208,3 +212,4 @@ The 120 x 100 mm board is divided into functional zones. Component placement fol
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506: updated MCU references, debug interface, peripheral names |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated power source: P5 (Aux PSU) → P6 (24V DC bus). L3 plane description updated for on-board DC-DC/LDO/buck power tree. |

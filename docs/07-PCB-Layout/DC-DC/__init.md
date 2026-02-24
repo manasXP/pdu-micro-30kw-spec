@@ -14,6 +14,9 @@ This subfolder documents the PCB layout design for the **DC-DC stage** of the 30
 > [!note] Single Heatsink Mounting
 > The DC-DC board shares a single ~400x280mm heatsink with the PFC and Aux PSU boards. The P2 bus bar from the PFC board (DC bus) connects at the board input zone, replacing the former connection from the AC-Entry board.
 
+> [!note] Per-Phase Gate Drive Power
+> Each DAB phase has its own Mornsun QA2403C-R3S isolated DC-DC module (24V → +18V/−5V, 3W) powering 4× MCP14700 gate drivers. This provides per-phase fault isolation — one module failure only affects one phase. An LM393 UV comparator on each +18V rail feeds the FAULT_DAB line (S2 pin 15).
+
 The DC-DC board is the most layout-critical board in the PDU due to:
 - **24 active SiC MOSFETs** across 6 H-bridges (4 per H-bridge × 2 bridges × 3 phases)
 - **High-frequency transformer mounting** with 4 kV isolation requirements
@@ -36,6 +39,8 @@ The DC-DC board is the most layout-critical board in the PDU due to:
 | **Primary Switches** | 12× MSC080SMA120B 1200V SiC MOSFETs (TO-247), 4 per H-bridge × 3 phases |
 | **Secondary Switches** | 12× MSC080SMA120B 1200V SiC MOSFETs (TO-247), 4 per H-bridge × 3 phases |
 | **Gate Drivers** | Microchip-compatible isolated gate driver (both primary and secondary) |
+| **Gate Drive Modules** | 3× Mornsun QA2403C-R3S (24V→+18V/−5V, 3W each, one per phase) |
+| **Gate Drive UV Detect** | 3× LM393 comparator (threshold ~13V, OR'd to FAULT_DAB) |
 | **Transformers** | 3× planar/wound, mounted through PCB cutout or on-board |
 | **Switching Frequency** | ~100–200 kHz (phase-shift modulated) |
 | **Peak Efficiency Target** | >98% (SiC-based) |
@@ -85,6 +90,8 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
 │  │ Q1A-Q4A (4×) │  │ Q1B-Q4B (4×) │  │ Q1C-Q4C (4×) │    │
 │  │ Drivers A    │  │ Drivers B    │  │ Drivers C    │     │
+│  │ QA2403C-R3S  │  │ QA2403C-R3S  │  │ QA2403C-R3S  │     │
+│  │ LM393 UV     │  │ LM393 UV     │  │ LM393 UV     │     │
 │  │ Ls_A         │  │ Ls_B         │  │ Ls_C         │     │
 │  └──────────────┘  └──────────────┘  └──────────────┘     │
 │  ═══════════ ISOLATION BARRIER (PCB SLOT) ════════════════ │
@@ -111,6 +118,15 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 > [!note] DC Output Routing
 > The DC-DC board output connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] via P3a (internal bus bar / cable). The output contactor (TE EV200) resides on the AC-Entry board and isolates the vehicle-facing DC output connector (P3b). See [[00-Board Partitioning]] for the complete power interface chain.
 
+### Connectors
+
+| ID | Signal | Rating | Type | From / To |
+|----|--------|--------|------|-----------|
+| P2 | DC bus input from PFC board | 920 VDC, 40 A | Laminated bus bar, M4 bolted | From [[PFC Board]] |
+| P3a | DC output to PFC board (contactor) | 150–1000 VDC, 100 A | M8 stud / bus bar | To [[PFC Board]] |
+| S2 | DAB control harness from Controller | Signal | Molex Pico-Lock 16-pin (PWM, analog sense, fault) | From [[Controller Board]] |
+| P6 | 24V DC input from DIN-rail PSU | Power | Molex Micro-Fit 3.0 2-pin (24V + GND) | From WDR-120-24 via 24V bus |
+
 ## 6. Design Document Index
 
 | # | Document | Description |
@@ -130,7 +146,8 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 - [[04-SiC Device Thermal Parameters]] — MOSFET Rth_jc, power loss budgets
 
 ### 7.2 Companion Board Layout
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach
+- [[07-PCB-Layout/PFC/__init|PFC Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach
+- [[07-PCB-Layout/Controller/04-Power Distribution|Controller Power Distribution]] — 24V bus and on-board converter details
 
 ### 7.3 System-Level
 - [[10-Mechanical Integration]] — Enclosure, heatsink mounting, bus bar routing between boards
@@ -150,3 +167,4 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to DAB topology with MSC080SMA120B MOSFETs: updated device references, active secondary bridge, gate driver count |
 | 0.3 | 2026-02-24 | Manas Pradhan | Updated for 5-board / single heatsink restructure: P2 bus bar now from PFC board (was AC-Entry), shared ~400x280mm heatsink context |
+| 0.4 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: added 3× per-phase Mornsun QA2403C-R3S gate drive modules (24V→+18V/−5V) fed from 24V DC bus via P6 connector. Added 3× LM393 UV comparators for per-phase fault detection. Updated zone map, cross-references. |

@@ -7,7 +7,7 @@ status: draft
 # 07 – PCB Layout: Multi-Board Architecture for 30 kW PDU
 
 > [!summary] Overview
-> PCB layout documentation for the 30 kW PDU, organized as a **5-board architecture**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The AC-Entry board (AC-ENTRY-02) is a compact ~280x130 mm vertical front-panel board carrying AC input protection, EMI filtering, and a DIN-rail MCB, with the Controller board piggyback-mounted on its rear. The PFC board (PFC-01) is a new ~250x180 mm heatsink-mounted board carrying the Vienna PFC (MSCSM120VR1M16CTPAG), DC bus capacitors, and DC output contactor — a partial un-merger of the former AC-ENTRY-01 that separates the high-power PFC stage from the AC-entry/EMI section. Layout guidelines address SiC switching transients (20–35 kV/us dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
+> PCB layout documentation for the 30 kW PDU, organized as a **4-board architecture plus a DIN-rail industrial PSU (Meanwell WDR-120-24)**. Each board is independently designed, fabricated, and testable, interconnected by power bus bars and signal harnesses. The AC-Entry board (AC-ENTRY-02) is a compact ~280x130 mm vertical front-panel board carrying AC input protection, EMI filtering, and a DIN-rail MCB, with the Controller board piggyback-mounted on its rear. The PFC board (PFC-01) is a new ~250x180 mm heatsink-mounted board carrying the Vienna PFC (MSCSM120VR1M16CTPAG), DC bus capacitors, and DC output contactor — a partial un-merger of the former AC-ENTRY-01 that separates the high-power PFC stage from the AC-entry/EMI section. Layout guidelines address SiC switching transients (20–35 kV/us dV/dt, 5–15 A/ns dI/dt), safety isolation (IEC 62368-1), and EN 55032 Class B EMC compliance.
 
 ## 1. Board Architecture
 
@@ -17,7 +17,7 @@ status: draft
 | **[[07-PCB-Layout/PFC/__init\|PFC]]** | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 x 180 | 3 oz outer, 2/1 oz inner |
 | **[[07-PCB-Layout/DC-DC/__init\|DC-DC]]** | DAB DC-DC converter — primary bridges, transformers, secondary bridges, output caps | 6 | 250 x 180 | 2 oz |
 | **[[07-PCB-Layout/Controller/__init\|Controller]]** | dsPIC33CH512MP506, CAN bus, analog signal conditioning, OCPP/ISO 15118 | 4 | 120 x 100 | 1 oz |
-| **[[07-PCB-Layout/Aux-PSU/__init\|Aux-PSU]]** | Isolated supplies — gate drive (+18 V/-5 V x 15 outputs), logic (3.3 V/5 V), fan (12 V), standby; elongated heatsink-mounted form factor | 4 | ~180 x 60 | 2 oz |
+| **DIN-Rail PSU** (WDR-120-24) | Centralized 24 VDC / 5 A (120 W) SELV supply; feeds 24V DC bus to all boards; per-board isolated DC-DC modules derive gate drive and logic rails | — | 40 x 125 x 114 | — |
 
 See [[00-Board Partitioning]] for inter-board connector pinouts, harness design, and grounding strategy. See [[07-PCB-Layout/AC-Entry/00-Merger Rationale|Merger Rationale]] for the original Power Entry + AC-DC merger and the subsequent partial un-merger into AC-Entry + PFC.
 
@@ -46,13 +46,12 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
   100 A   P3b←─│  [Contactor] out   │  (pre-contactor return)
                └────────────────────┘
 
-               ┌──────────────┐
-               │   Aux PSU    │ ── Gate Drive Power → PFC Board (+18V/-5V x 6)
-               │  AUX-PSU-02  │ ── Gate Drive Power → DC-DC Board (+18V/-5V x 9)
-               │  (~180x60)   │ ── +3.3V/+5V → Controller
-               │  Heatsink-   │ ── +12V_FAN → Fans
-               │  mounted     │ ── +24V coil → PFC Board (contactor via S5)
-               └──────────────┘
+               ┌──────────────────┐
+               │  DIN-Rail PSU    │ ── 24V DC Bus → PFC Board (on-board DC-DC → gate drive)
+               │  WDR-120-24     │ ── 24V DC Bus → DC-DC Board (3× on-board DC-DC → gate drive)
+               │  (40×125×114)    │ ── 24V DC Bus → Controller (DC-DC→5V, LDO→3.3V, Buck→12V)
+               │  180–550 VAC in  │
+               └──────────────────┘
 ```
 
 ## 3. Documents
@@ -114,16 +113,20 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | [[04-Power Distribution\|Power Distribution]] | Power distribution | 3.3 V / 5 V rails, decoupling, LDO placement |
 | [[05-EMC and Grounding\|EMC and Grounding]] | EMC and grounding | Digital/analog ground, connector filtering, ESD |
 
-### 3.6 Auxiliary PSU Board
+### 3.6 Distributed Power Architecture (DIN-Rail PSU + On-Board Modules)
 
-| Doc | Title | Key Focus |
-|-----|-------|-----------|
-| [[07-PCB-Layout/Aux-PSU/__init\|Aux-PSU Overview]] | Board overview | ~180x60 mm elongated, heatsink-mounted, output rails, isolation domains, 15 gate drive outputs |
-| [[07-PCB-Layout/Aux-PSU/01-Stack-Up and Layer Assignment\|Aux-PSU Stack-Up]] | Stack-up and layer assignment | 4-layer, isolation barrier definition |
-| [[02-Isolated Converter Layout\|Converter Layout]] | Isolated converter layout | Flyback magnetics, primary-secondary gap |
-| [[03-Thermal Layout\|Aux-PSU Thermal]] | Thermal layout | 5–10 W dissipation, heatsink-mounted convection |
-| [[04-Output Filtering and Regulation\|Output Filtering]] | Output filtering and regulation | Post-regulator, ripple, load transient |
-| [[05-Safety and Isolation\|Safety and Isolation]] | Safety and isolation | Reinforced insulation, IEC 62368-1 creepage |
+The centralized AUX-PSU-02 board has been **eliminated** and replaced with:
+
+| Component | Location | Function |
+|-----------|----------|----------|
+| Meanwell WDR-120-24 | DIN rail in enclosure (near front panel) | 180–550 VAC → 24 VDC / 5 A (120 W) centralized SELV supply |
+| Mornsun QA2403C-R3S (×1) | PFC board | 24V → +18V/−5V isolated gate drive for 3× MCP14700 |
+| Mornsun QA2403C-R3S (×3) | DC-DC board (one per phase) | 24V → +18V/−5V isolated gate drive for 4× MCP14700 per phase |
+| Isolated DC-DC 24V→5V | Controller board | Logic supply; LDO derives +3.3V digital |
+| Buck 24V→12V | Controller board | Fan supply only (relay coils powered locally on AC-Entry from P6) |
+| LM393 UV comparators (×4) | PFC + DC-DC boards | Gate drive undervoltage detection → FAULT lines |
+
+See [[00-Board Partitioning]] §4.6 for the 24V DC bus harness specification. See [[Components/07-Total Component Cost|Total Component Cost]] for BOM details.
 
 ## 4. Design Targets Summary
 
@@ -143,7 +146,7 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | Creepage (DC output to PE) | 15 mm | PFC, DC-DC | IEC 62368-1, 1000 VDC, reinforced |
 | Creepage (AC zone to DC bus) | >=20 mm | PFC | Reinforced insulation, PCB slot |
 | Creepage (DC bus to DC output) | >=20 mm | PFC | Reinforced insulation, PCB slot |
-| Primary-secondary isolation | 4 kV hipot | DC-DC, Aux-PSU | Reinforced insulation per IEC 62368-1 |
+| Primary-secondary isolation | 4 kV hipot | DC-DC | Reinforced insulation per IEC 62368-1 |
 | Signal harness length | <=200 mm | All | Minimize EMI pickup and propagation delay |
 
 > [!note] DAB ZVS Advantage
@@ -172,3 +175,4 @@ See [[00-Board Partitioning]] for inter-board connector pinouts, harness design,
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to dsPIC33CH512MP506 / DAB topology: updated board descriptions, signal harnesses, design targets; removed LLC/STM32/HRTIM references |
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC -> AC-Entry (AC-ENTRY-01): 5->4 board architecture, replaced Power Entry + AC-DC sections with AC-Entry, updated block diagram, design targets, and cross-references |
 | 0.4 | 2026-02-24 | Manas Pradhan | Partial un-merger: AC-ENTRY-01 split into AC-Entry (AC-ENTRY-02, 4L, ~280x130mm, vertical front-panel) + PFC (PFC-01, 6L, ~250x180mm, heatsink-mounted); 4->5 board architecture; Aux-PSU elongated to ~180x60mm heatsink-mounted; Controller piggyback on AC-Entry; added P1b parasitic inductance target; updated block diagram, design targets, and cross-references |
+| 0.5 | 2026-02-24 | Manas Pradhan | Aux PSU elimination: replaced AUX-PSU-02 board with Meanwell WDR-120-24 DIN-rail PSU + 24V DC bus + per-board isolated DC-DC modules. Updated board table, block diagram, §3.6, design targets. Removed P4/P5 from cross-references. |
