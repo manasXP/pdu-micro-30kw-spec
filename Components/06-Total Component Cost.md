@@ -17,11 +17,11 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 | 2 | [[02-DC-DC Board]] components | DC-DC-01 | $641.70 | $518.50 | 35.5% |
 | 3 | [[03-Controller Board]] components | CTRL-01 | $47.30 | $38.00 | 2.6% |
 | 4 | [[04-Aux PSU Board]] components | AUX-PSU-01 | $21.00 | $17.00 | 1.2% |
-| 5 | [[05-Thermal and Mechanical]] | — | $403.00 | $327.00 | 22.3% |
+| 5 | [[05-Thermal and Mechanical]] | — | $447.00 | $363.00 | 24.0% |
 | 6 | PCB fabrication + assembly | All boards | $214.00 | $155.50 | 11.8% |
-| | **Subtotal** | | **$1,860.60** | **$1,484.00** | |
+| | **Subtotal** | | **$1,904.60** | **$1,520.00** | |
 | 7 | Misc / rounding margin | | −$71.40 | −$64.80 | |
-| | **Per-Module Total** | | **$1,789.20** | **$1,419.20** | **100%** |
+| | **Per-Module Total** | | **$1,833.20** | **$1,455.20** | **100%** |
 
 ---
 
@@ -49,7 +49,7 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 | 2 | Vienna PFC module | MSCSM120VR1M16CTPAG | 1 | $250.00 | 14.0% |
 | 3 | AC-Entry PCB | — | 1 | $135.00 | 7.5% |
 | 4 | DC-DC PCB | — | 1 | $120.00 | 6.7% |
-| 5 | Axial fans | 92 mm PWM | 3 | $105.00 | 5.9% |
+| 5 | Cooling fans | 80 mm sidewall (4) + 60 mm fin-channel (2) | 6 | $144.00 | 7.9% |
 | 6 | DAB heatsink | Al 6063-T5 | 1 | $75.00 | 4.2% |
 | 7 | Enclosure | Sheet metal | 1 | $65.00 | 3.6% |
 | 8 | CM choke (nanocrystalline) | VITROPERM W914 | 1 | $60.00 | 3.4% |
@@ -69,7 +69,7 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 | Magnetics | $179.70 | $151.50 | 10.0% |
 | EMI filter passives | $110.10 | $89.00 | 6.2% |
 | DC bus capacitors | $90.00 | $72.00 | 5.0% |
-| Thermal (heatsinks + TIM + fans) | $268.00 | $218.00 | 15.0% |
+| Thermal (heatsinks + TIM + fans + baffle) | $312.00 | $254.00 | 17.0% |
 | Sensors | $32.00 | $26.00 | 1.8% |
 | Enclosure + mechanical | $122.00 | $98.00 | 6.8% |
 | PCB + assembly | $214.00 | $155.50 | 12.0% |
@@ -81,8 +81,8 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 
 | Volume | Per-Module | Δ vs @100 |
 |--------|-----------|-----------|
-| @100 | $1,789.20 | Baseline |
-| @500 | $1,419.20 | −20.7% |
+| @100 | $1,833.20 | Baseline |
+| @500 | $1,455.20 | −20.6% |
 
 ---
 
@@ -90,12 +90,12 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 
 | Item | @100 | @500 |
 |------|------|------|
-| 5 × PDU-Micro modules | $8,946.00 | $7,096.00 |
+| 5 × PDU-Micro modules | $9,166.00 | $7,276.00 |
 | System CAN bus + wiring | $150.00 | $120.00 |
 | System enclosure / rack | $500.00 | $400.00 |
-| **150 kW System Total** | **$9,596.00** | **$7,616.00** |
+| **150 kW System Total** | **$9,816.00** | **$7,796.00** |
 
-**Cost per kW:** $64/kW @100, $51/kW @500
+**Cost per kW:** $65/kW @100, $52/kW @500
 
 ---
 
@@ -105,7 +105,7 @@ Complete cost rollup for one 30 kW PDU-Micro module at two volume tiers.
 |-------------|-------------|-----------|-------|
 | Chinese SiC alternates (BASiC, SICC) for DAB | $100–130 | Medium | Requires qualification testing |
 | Magnetec M-403-A vs VITROPERM W914 | $25–35 | High | Drop-in core replacement |
-| Chinese OEM fans | $25–35 | High | Equivalent CFM/dB specs |
+| Chinese OEM fans (6 units) | $30–45 | High | Equivalent CFM/dB specs |
 | Custom heatsink extrusion (NRE $2,500) | $15/unit | High | ROI at ~170 units |
 | PCB panel optimization | $10–15 | Medium | Combine Ctrl + Aux PSU panel |
 | Microchip Direct volume pricing (ICs) | $5–10 | High | Gate drivers + MCU |

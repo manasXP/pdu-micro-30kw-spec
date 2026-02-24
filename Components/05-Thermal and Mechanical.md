@@ -30,15 +30,17 @@ Components not specific to a single PCB — heatsinks, fans, enclosure, connecto
 
 ---
 
-## 3. Fans and Sensors
+## 3. Fans, Baffle, and Sensors
 
 | # | Component | Specification | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|--------------|-----|-----------|----------|-------|
-| 5 | Axial fan | 92 × 92 × 25 mm, PWM, 24 V, ball bearing, ~65 CFM | 3 | $35.00 | $105.00 | <55 dB target |
-| 6 | NTC temperature sensor | 10 kΩ NTC + signal conditioning | 4 | $2.00 | $8.00 | PFC, DAB, magnetics, ambient |
+| 5 | Sidewall axial fan | 80 × 80 × 25 mm, 12 V PWM, ball bearing, ~60 CFM | 4 | $30.00 | $120.00 | Cross-flow push (2 left) + pull (2 right) |
+| 6 | Fin-channel axial fan | 60 × 60 × 25 mm, 12 V PWM, ball bearing, ~22 CFM | 2 | $12.00 | $24.00 | Longitudinal through heatsink fins |
+| 7 | Air baffle | Al 6061-T6, 1 mm, ~280 × 94 mm + silicone gasket strip | 1 | $5.00 | $5.00 | Thermal isolation between PFC/DAB zones |
+| 8 | NTC temperature sensor | 10 kΩ NTC + signal conditioning | 4 | $2.00 | $8.00 | PFC, DAB, magnetics, ambient |
 
 > [!tip] Cost Optimization
-> Chinese OEM fans save **$25–35** total across 3 units.
+> Chinese OEM fans save **$25–40** total across 6 units.
 
 ---
 
@@ -46,14 +48,14 @@ Components not specific to a single PCB — heatsinks, fans, enclosure, connecto
 
 | # | Component | Specification | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|--------------|-----|-----------|----------|-------|
-| 7 | Sheet metal enclosure | 1.5 mm steel, 455 × 300 × 94 mm, powder coat | 1 | $65.00 | $65.00 | IP20 minimum |
-| 8 | AC input connector | 3P+N+PE, 60 A panel mount (P1a, M6 stud) | 1 | $12.00 | $12.00 | |
-| 9 | DC output connector | 2-pole, 100 A panel mount (M8 stud or Anderson SB175) | 1 | $10.00 | $10.00 | |
-| 10 | CAN connector | DB9 or M12 | 1 | $3.00 | $3.00 | Inter-module stacking |
-| 11 | Signal connector | Auxiliary I/O, 10-pin | 1 | $2.00 | $2.00 | |
-| 12 | Bus bars | Copper, tin-plated (P2 laminated pair, P3a/P3b) | 1 set | $20.00 | $20.00 | DC bus + output |
-| 13 | Hardware kit | Screws, standoffs, DIN clips, labels | 1 set | $10.00 | $10.00 | |
-| 14 | S4 signal harness | 8-pin Micro-Fit 3.0, ~150 mm | 1 | $3.00 | $3.00 | Board-to-board |
+| 9 | Sheet metal enclosure | 1.5 mm steel, 455 × 300 × 94 mm, powder coat, sidewall fan cutouts | 1 | $65.00 | $65.00 | IP20 minimum |
+| 10 | AC input connector | 3P+N+PE, 60 A panel mount (P1a, M6 stud) | 1 | $12.00 | $12.00 | |
+| 11 | DC output connector | 2-pole, 100 A panel mount (M8 stud or Anderson SB175) | 1 | $10.00 | $10.00 | |
+| 12 | CAN connector | DB9 or M12 | 1 | $3.00 | $3.00 | Inter-module stacking |
+| 13 | Signal connector | Auxiliary I/O, 10-pin | 1 | $2.00 | $2.00 | |
+| 14 | Bus bars | Copper, tin-plated (P2 laminated pair, P3a/P3b) | 1 set | $20.00 | $20.00 | DC bus + output |
+| 15 | Hardware kit | Screws, standoffs, DIN clips, labels | 1 set | $10.00 | $10.00 | |
+| 16 | S4 signal harness | 8-pin Micro-Fit 3.0, ~150 mm | 1 | $3.00 | $3.00 | Board-to-board |
 
 ---
 
@@ -63,16 +65,16 @@ Components not specific to a single PCB — heatsinks, fans, enclosure, connecto
 |----------|-------------|-----------|-----------|
 | Heatsinks | 2 | 2 | $125.00 |
 | Thermal interface | 2 | ~36 | $30.00 |
-| Fans + sensors | 2 | 7 | $113.00 |
+| Fans + baffle + sensors | 4 | 11 | $157.00 |
 | Enclosure + connectors | 7 | 7 | $102.00 |
 | Bus bars + hardware | 2 | 2 | $30.00 |
 | Harness | 1 | 1 | $3.00 |
-| **Total** | **16** | **~55** | **$403.00** |
+| **Total** | **18** | **~59** | **$447.00** |
 
 | Volume | Cost |
 |--------|------|
-| @100 | $403.00 |
-| @500 | $327.00 |
+| @100 | $447.00 |
+| @500 | $363.00 |
 
 ---
 

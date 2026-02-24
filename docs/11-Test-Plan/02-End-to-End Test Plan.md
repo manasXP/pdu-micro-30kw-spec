@@ -391,7 +391,7 @@ Simulate a standard CCS charging curve using an electronic load in CV/CC mode or
 | 4 | Efficiency | 30 kW operating point | >96% | Included in step 3 |
 | 5 | Protection verify | Inject OVP test signal (1100 V threshold) | PWM latches off <1 µs | 10 s |
 | 6 | CAN check | Query status frame | Valid response with correct V/I readings | 5 s |
-| 7 | Fan verify | Check tachometer on all 3 fans | RPM within ±10% of expected | 5 s |
+| 7 | Fan verify | Check tachometer on all 6 fans (4 sidewall + 2 fin-channel) | RPM within ±10% of expected | 5 s |
 | 8 | Shutdown | Normal shutdown command | Clean shutdown; V_bus <60 V within 5 s | 10 s |
 | **Total functional test** | | | | **~2 min** |
 

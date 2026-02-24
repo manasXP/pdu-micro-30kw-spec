@@ -25,10 +25,10 @@ This document describes the **Controller Board** for the 30 kW EV Charger PDU. T
 ## 2. Functional Block Diagram
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│                    CONTROLLER BOARD                       │
-│                                                          │
-│  ┌──────────┐   HS-PWM (12ch)   ┌───────────────┐   │
+┌─────────────────────────────────────────────────────────┐
+│                    CONTROLLER BOARD                     │
+│                                                         │
+│  ┌──────────┐   HS-PWM (12ch)       ┌───────────────┐   │
 │  │          │──────────────────────▶│  P1/P2 PWM    │   │
 │  │          │                       │  Connectors   │───┼──▶ Power Boards
 │  │          │   ADC (6ch analog)    │               │   │
@@ -36,7 +36,7 @@ This document describes the **Controller Board** for the 30 kW EV Charger PDU. T
 │  │ CH512MP  │                       │  Connector    │───┼──◀ Sense Signals
 │  │          │                       └───────────────┘   │
 │  │          │   CAN 2.0B            ┌───────────────┐   │
-│  │          │◀─────────────────────▶│  MCP2562FD     │───┼──▶ CAN Bus
+│  │          │◀─────────────────────▶│  MCP2562FD    │───┼──▶ CAN Bus
 │  │          │                       └───────────────┘   │
 │  │          │   UART / Ethernet     ┌───────────────┐   │
 │  │          │◀─────────────────────▶│  OCPP I/F     │───┼──▶ Cloud
@@ -45,11 +45,11 @@ This document describes the **Controller Board** for the 30 kW EV Charger PDU. T
 │  │          │◀─────────────────────▶│  QCA7000      │───┼──▶ ISO 15118 PLC
 │  │          │                       │  PLC Modem    │   │
 │  └──────────┘                       └───────────────┘   │
-│                                                          │
+│                                                         │
 │  ┌──────────────────────────────────────────────────┐   │
-│  │  P5 Power Input: 3.3 V, 5 V, 12 V from Aux PSU │   │
+│  │  P5 Power Input: 3.3 V, 5 V, 12 V from Aux PSU   │   │
 │  └──────────────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────┘
 ```
 
 ## 3. Key Interfaces
@@ -97,15 +97,15 @@ The 120 x 100 mm board area is divided into functional zones:
 ```
         North edge (communication connectors P4, P6, P7)
  ┌──────────────────────────────────────────────────┐
- │  CAN xcvr  │   OCPP / Ethernet   │  PLC modem   │
- │────────────┼─────────────────────┼──────────────│
- │            │                     │              │
- │  Analog    │      dsPIC33CH512MP506    │  Digital     │
- │  front-end │      (center)       │  support     │
- │  (west)    │                     │  (east)      │
- │            │                     │              │
- │────────────┼─────────────────────┼──────────────│
- │  P3 Analog │  P1 PFC PWM  P2 LLC PWM │ P5 Power │
+ │  CAN xcvr  │   OCPP / Ethernet   │  PLC modem    │
+ │────────────┼─────────────────────┼───────────────│
+ │            │                     │               │
+ │  Analog    │   dsPIC33CH512MP506 │  Digital      │
+ │  front-end │      (center)       │  support      │
+ │  (west)    │                     │  (east)       │
+ │            │                     │               │
+ │────────────┼─────────────────────┼───────────────│
+ │  P3 Analog │  P1 PFC PWM  P2 LLC PWM │ P5 Power  │
  └──────────────────────────────────────────────────┘
         South edge (power stage harness connectors)
 ```

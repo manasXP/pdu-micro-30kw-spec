@@ -76,7 +76,7 @@ status: draft
 | # | Equipment | Minimum Specification | Suggested Make/Model | Qty |
 |:-:|-----------|----------------------|---------------------|:---:|
 | 29 | Thermal chamber (optional) | −40 to +85°C, interior ≥0.5 m³ | ESPEC / Thermotron | 1 |
-| 30 | Production-spec fans | 3 × 92 mm, PWM, matching PDU spec | — | 3 |
+| 30 | Production-spec fans | 4 × 80 mm sidewall + 2 × 60 mm fin-channel, 12 V PWM, matching PDU spec | — | 6 |
 
 ### 1.8 Fixtures and Safety
 

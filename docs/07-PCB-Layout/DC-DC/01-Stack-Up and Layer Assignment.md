@@ -89,15 +89,15 @@ The 250 mm × 180 mm board area is divided into functional zones arranged for op
 ### 3.2 Detailed Zone Layout (Top View)
 
 ```
- 0mm ┌──────────────────────── 250mm ────────────────────────────┐
+ 0mm ┌──────────────────────── 250mm ─────────────────────────────┐
      │                    DC BUS INPUT ZONE                       │
      │  ┌──────┐                                                  │
-     │  │ P2   │  [C1][C2][C3]  [C4][C5][C6]  [C7][C8][C9]     │
+     │  │ P2   │  [C1][C2][C3]  [C4][C5][C6]  [C7][C8][C9]        │
      │  │BusBar│   Phase A        Phase B        Phase C          │
      │  └──────┘  decoupling     decoupling     decoupling        │
 40mm ├────────────────────────────────────────────────────────────┤
-     │              DAB PRIMARY H-BRIDGE ZONE                      │
-     │                                                             │
+     │              DAB PRIMARY H-BRIDGE ZONE                     │
+     │                                                            │
      │  ┌──Phase A──────────┐  ┌──Phase B──────────┐  ┌──Phase C──────────┐
      │  │ Q1A  Q2A  Q3A Q4A │  │ Q1B  Q2B  Q3B Q4B │  │ Q1C  Q2C  Q3C Q4C │
      │  │ [DrvA_1] [DrvA_2] │  │ [DrvB_1] [DrvB_2] │  │ [DrvC_1] [DrvC_2] │
@@ -105,24 +105,24 @@ The 250 mm × 180 mm board area is divided into functional zones arranged for op
      │  │     Ls_A          │  │     Ls_B          │  │     Ls_C          │
      │  │   (series ind.)   │  │   (series ind.)   │  │   (series ind.)   │
      │  └───────────────────┘  └───────────────────┘  └───────────────────┘
-     │                                                             │
-115mm│═══════════ ISOLATION BARRIER (PCB SLOT 3-5mm) ════════════│
-     │                                                             │
-     │  ┌──TX_A─────┐     ┌──TX_B─────┐     ┌──TX_C─────┐      │
-     │  │ [cutout]  │     │ [cutout]  │     │ [cutout]  │      │
-     │  │ pri  sec  │     │ pri  sec  │     │ pri  sec  │      │
-     │  └───────────┘     └───────────┘     └───────────┘      │
+     │                                                            │
+115mm│═══════════ ISOLATION BARRIER (PCB SLOT 3-5mm) ═════════─═══│
+     │                                                            │
+     │  ┌──TX_A─────┐     ┌──TX_B─────┐     ┌──TX_C─────┐         │
+     │  │ [cutout]  │     │ [cutout]  │     │ [cutout]  │         │
+     │  │ pri  sec  │     │ pri  sec  │     │ pri  sec  │         │
+     │  └───────────┘     └───────────┘     └───────────┘         │
      │            TRANSFORMER MOUNTING ZONE                       │
      ├────────────────────────────────────────────────────────────┤
-     │              DAB SECONDARY H-BRIDGE ZONE                    │
+     │              DAB SECONDARY H-BRIDGE ZONE                   │
      │  ┌──Phase A──────────┐  ┌──Phase B──────────┐  ┌──Phase C──────────┐
      │  │ Q5A  Q6A  Q7A Q8A │  │ Q5B  Q6B  Q7B Q8B │  │ Q5C  Q6C  Q7C Q8C │
      │  │ [DrvA_3] [DrvA_4] │  │ [DrvB_3] [DrvB_4] │  │ [DrvC_3] [DrvC_4] │
      │  │ C_out_A           │  │ C_out_B           │  │ C_out_C           │
      │  └───────────────────┘  └───────────────────┘  └───────────────────┘
      ├────────────────────────────────────────────────────────────┤
-     │                    OUTPUT ZONE                              │
-     │  [C_out_combined ×N]  ┌──────┐  [Sense] [Ctrl]           │
+     │                    OUTPUT ZONE                             │
+     │  [C_out_combined ×N]  ┌──────┐  [Sense] [Ctrl]             │
      │                       │ P3   │                             │
      │                       │BusBar│                             │
      │                       └──────┘                             │

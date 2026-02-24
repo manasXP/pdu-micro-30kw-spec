@@ -254,13 +254,18 @@ Per [[04-Thermal Budget]] and [[__Workspaces/PDU-ST/docs/11-Test-Plan/__init]] s
 
 ### 4.5 Fan Failure Protection
 
+The cooling system uses 6 fans in two independent zones (PFC: 2 sidewall + 1 fin-channel; DAB: 2 sidewall + 1 fin-channel). Each fan has tachometer feedback to the dsPIC33CH.
+
 | Parameter | Value | Notes |
 |-----------|-------|-------|
-| Detection | Tachometer output from each fan (3 x 92 mm fans) | Hall-effect tach, 2 pulses per revolution |
-| Normal RPM | 2000–5000 RPM (PWM controlled) | PID loop maintains heatsink temperature |
-| Warning threshold | RPM < 50% of setpoint for >2 s | CAN warning, increase remaining fan speed |
-| Trip threshold | RPM < 50% of setpoint for >5 s | Reduce power to 50%, shutdown if heatsink T rises |
-| Total fan loss | All fans <500 RPM | Immediate shutdown (thermal runaway risk) |
+| Detection | Tachometer output from each fan (6 fans: 4 x 80 mm sidewall + 2 fin-channel) | Hall-effect tach, 2 pulses per revolution, 6 tach inputs to dsPIC |
+| Normal RPM (sidewall) | 2000–5000 RPM (PWM controlled) | Per-zone PID loop maintains heatsink temperature |
+| Normal RPM (fin-channel) | 3000–7000 RPM (PWM controlled) | Per-zone PID loop |
+| Warning threshold | RPM < 50% of setpoint for >2 s | CAN warning, increase remaining fans in zone to 100% |
+| Single sidewall fan loss | 1 of 2 sidewall fans in a zone fails | Derate to 80% power; remaining push or pull fan + fin-channel fan maintain airflow |
+| Single fin-channel fan loss | 1 fin-channel fan fails | Derate to 90% power; cross-flow sidewall fans provide adequate cooling alone |
+| Multi-fan loss (same zone) | 2+ fans in same zone fail | Derate to 50% power; shutdown if heatsink T exceeds 85 deg C |
+| Total zone fan loss | All fans in a zone < 500 RPM | Immediate shutdown of that power stage (thermal runaway risk) |
 | Recovery | Auto when fan RPM recovers above 75% of setpoint | 10 s stabilization delay |
 
 ---
@@ -446,7 +451,7 @@ The following table defines the complete protection response matrix, ordered fro
 | 10 | DC bus OC | ADC + comparator | <100 us | Disable PFC + DAB | Full shutdown | Auto-retry after 5 s (1x) |
 | 11 | Ground fault (DC) | RCM / IMD | <1 s | Open output contactor | Disable all power stages | Latch — manual reset |
 | 12 | OTP (heatsink) | NTC + ADC | <1 s | Reduce power / shutdown | Open contactors | Auto when T < (trip - hysteresis) |
-| 13 | Fan failure | Tachometer | 5 s | Reduce power to 50% | Shutdown if T rises | Auto when fan resumes |
+| 13 | Fan failure | Tachometer (6 fans, per-zone) | 5 s | Derate per zone: 1 fan=80-90%, 2+=50% | Shutdown if T rises or all zone fans lost | Auto when fan resumes |
 | 14 | Insulation fault | IMD periodic test | 10 s (test interval) | Open output contactor | Disable all power stages | Latch — manual reset |
 
 > [!warning] Fault Priority

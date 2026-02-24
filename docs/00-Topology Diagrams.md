@@ -61,6 +61,8 @@ status: approved
     Control: dsPIC33CH slave core, PG1–PG3, dq-frame current loops @ 140 kHz
 ```
 
+
+![[Pasted image 20260224004750.png]]
 **Operating principle:** Each phase connects to the DC bus midpoint through a bidirectional switch pair (back-to-back MOSFETs). The diode bridges route current to the positive or negative bus rail based on the AC polarity. Three-level switching means each device blocks only Vbus/2 (~400V), reducing dV/dt and EMI.
 
 ### 1.1 Key Specifications
@@ -140,6 +142,8 @@ status: approved
     └──────────────────────────────────────────────────────────┘
 ```
 
+
+![[Pasted image 20260224004849.png]]
 ### 2.2 Key Specifications
 
 | Parameter | Value |

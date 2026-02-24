@@ -22,7 +22,7 @@ The mechanical design addresses:
 - **Bus bars** — laminated DC bus interconnect and high-current output bars
 - **Board mounting** — standoffs, heatsink attachment, vibration resistance
 - **Connectors** — all external and internal electrical interfaces
-- **Airflow path** — front-to-rear forced convection through heatsink fins
+- **Airflow path** — dual-zone cross-flow forced convection through heatsink fins
 
 ### 1.2 Form Factor
 
@@ -71,10 +71,21 @@ The mechanical design addresses:
 - Status LEDs (Power, Fault, CAN Activity), right of center
 - Extraction handle with latch mechanism, right side
 
+**Left sidewall panel (300 x 94 mm):**
+- 2 x 80 mm fan cutouts (push intake), upper and lower positions, with removable dust filter frames
+- Wire pass-through grommet for fan power/tach cables
+
+**Right sidewall panel (300 x 94 mm):**
+- 2 x 80 mm fan cutouts (pull exhaust), upper and lower positions, with finger guards
+- Wire pass-through grommet for fan power/tach cables
+
 **Rear panel (455 x 94 mm):**
 - DC output studs (M8, + / - / PE), center
-- Fan exhaust grille (perforated, 60% open area), full width
+- 1 x fin-channel fan mounting bracket (40-60 mm), one per heatsink extrusion end
 - PE bonding stud (M6), bottom corner
+
+**Front panel — fin-channel fan access:**
+- 1 x fin-channel fan mounting bracket (40-60 mm), one per heatsink extrusion intake end, with mesh screen
 
 **Top panel (455 x 300 mm):**
 - Ventilation slots (IP20): 3 mm wide x 30 mm long, staggered pattern, >=40% open area over heatsink region
@@ -101,31 +112,34 @@ The mechanical design addresses:
 ```
 +-------------------------------------------------------------+
 | FRONT PANEL  [AC IN]  [CAN] [ETH] [LEDs]  [HANDLE/LATCH]   |
+| [fin fan PFC]                               [fin fan DAB]    |
 +-------------------------------------------------------------+
 |                                                              |
 |  +-------------------------------+  +----------------------+|
 |  |                               |  |                      ||
-|  |   AC-Entry Board              |  |     DC-DC Board      ||
-|  |   AC-ENTRY-01                 |P2|     250 x 180 mm     ||
+| ►|   AC-Entry Board              |  |     DC-DC Board      ||◄
+| ►|   AC-ENTRY-01                 |P2|     250 x 180 mm     ||◄
 |  |   300 x 180 mm               |<>|                      ||
 |  |                               |bb| [Pri] [Xfmr] [Sec]   ||
-|  | [NTC][EMI][PFC][Caps][EV200]  |  |                      ||
-|  |                               |  +----------+-----------+|
-|  +----------+--------------------+             |             |
-|             |                                  |             |
-|       +-----+------+  +------------+    output bus bar       |
-|       |  Aux PSU   |  | Controller |    to rear panel        |
-|       |  100 x 80  |  | 120 x 100  |    v                    |
-|       +------------+  +------------+  [DC OUT STUDS]         |
-|                                                              |
-|                     <-- AIRFLOW DIRECTION -->                 |
-|                                                              |
-|  +----------------------------------------------------------+|
-|  |            FAN ZONE  (80mm x 2 or 120mm x 1)             ||
-|  +----------------------------------------------------------+|
+L  | [NTC][EMI][PFC][Caps][EV200]  |  |                      ||  R
+E  |                               |  +----------+-----------+|  I
+F  +---------- PFC ZONE ----------+             |             |  G
+T  ┄┄┄┄┄┄┄┄┄ AIR BAFFLE (1mm Al) ┄┄┄┄┄┄┄┄┄┄┄┄┄┄             |  H
+   +---------- DAB ZONE ----------+             |             |  T
+W  |                                  |             |
+A  |       +-----+------+  +------------+    output bus bar    |  W
+L  |       |  Aux PSU   |  | Controller |    to rear panel     |  A
+L  |       |  100 x 80  |  | 120 x 100  |    v                 |  L
+   |       +------------+  +------------+  [DC OUT STUDS]      |  L
+| ►|                                                           |◄
+| ►|  ◄── CROSS-FLOW (sidewall push/pull, 300 mm path) ──►    |◄
+|  |                                                           |
 +-------------------------------------------------------------+
-| REAR PANEL      [DC+] [DC-] [PE]     [FAN EXHAUST GRILLE]   |
+| REAR PANEL      [DC+] [DC-] [PE]                             |
 +-------------------------------------------------------------+
+
+► = 80mm sidewall fan (push on left, pull on right)
+  Upper pair: PFC zone    Lower pair: DAB zone
 ```
 
 > [!note] AC-Entry Board Size
@@ -167,22 +181,27 @@ The mechanical design addresses:
 
 ### 3.4 Airflow Path
 
-The airflow path is designed as a single front-to-rear pass:
+The airflow uses a **dual-zone cross-flow** architecture with an air baffle separating PFC and DAB zones. Each zone is independently cooled by fresh ambient air:
 
-1. **Intake** — air enters through bottom and front ventilation slots, passes through removable dust filter
-2. **Power Entry section (Zone P)** — NTCs, relays, contactor (~18 W steady-state); coolest air, minimal pre-heating
-3. **EMI filter section (Zone A)** — low-loss components, air pre-heats minimally (~2-3 C)
-4. **PFC MOSFETs and boost inductors (Zone B)** — primary heat source on AC-Entry board; PFC module (MSCSM120VR1M16CTPAG) baseplate conducts heat to heatsink fins below
-5. **DC bus capacitors (Zone C)** — moderate heating, benefits from airflow
-6. **DAB primary H-bridge MOSFETs** — major heat source on DC-DC board bottom side, mounted directly to heatsink
-7. **Transformers and DAB secondary H-bridge MOSFETs** — remaining losses on DC-DC board; secondary MOSFETs are on the top side with top-side heatsink pads or thermal vias to the bottom-side heatsink
-8. **Exhaust fans** — pull air through the entire heatsink fin field and exhaust through rear grille
+**PFC Zone (upper, AC-Entry board area):**
+1. **Cross-flow intake** — fresh ambient air enters through left sidewall (2 x 80 mm push fans, with dust filter)
+2. **PFC heatsink** — air flows across heatsink fins (300 mm path), absorbing PFC module heat (363 W)
+3. **Cross-flow exhaust** — warm air exits through right sidewall (2 x 80 mm pull fans)
+4. **Fin-channel supplemental** — 1 small fan at heatsink intake end forces air longitudinally through fin channels (455 mm path)
+
+**DAB Zone (lower, DC-DC board area):**
+1. **Cross-flow intake** — fresh ambient air enters through left sidewall (2 x 80 mm push fans, with dust filter)
+2. **DAB heatsink** — air flows across heatsink fins (300 mm path), absorbing DAB MOSFET and magnetics heat (691 W)
+3. **Cross-flow exhaust** — warm air exits through right sidewall (2 x 80 mm pull fans)
+4. **Fin-channel supplemental** — 1 small fan at heatsink intake end forces air longitudinally through fin channels (455 mm path)
+
+**Air baffle:** 1 mm aluminum sheet (~280 x 94 mm), mounted between PFC and DAB heatsink zones, preventing warm air from one zone from entering the other.
 
 > [!warning] DAB secondary-side thermal consideration
 > Unlike the LLC topology where the secondary uses passive diodes, the DAB secondary has active SiC MOSFETs generating switching and conduction losses. Total DC-DC losses remain similar (per [[04-Thermal Budget]]), but heat is distributed differently: more loss on the secondary side and less on the primary side compared to LLC. Top-side cooling of secondary MOSFETs requires adequate clearance and possibly a secondary heatsink bar or thermal pad to the enclosure top cover.
 
-> [!warning] Do not reverse the airflow direction
-> The EMI filter components have the lowest thermal sensitivity and should receive the coolest air. Reversing the flow would expose the most temperature-sensitive components (SiC MOSFETs) to pre-heated air from the transformer, reducing thermal margin.
+> [!tip] Cross-flow advantage
+> Each zone receives fresh ambient air at 55 deg C worst case — there is no series pre-heating between stages. This eliminates the +5.3 deg C pre-heating penalty of the former front-to-rear series-flow design, reducing the DAB worst-case Tj from 113 deg C to 107 deg C.
 
 ---
 
@@ -190,42 +209,70 @@ The airflow path is designed as a single front-to-rear pass:
 
 ### 4.1 Heatsink Geometry
 
+Two separate heatsink extrusions are used — one per thermal zone:
+
+**PFC Heatsink:**
+
 | Parameter | Value |
 |-----------|-------|
-| Type | Extruded aluminum, single piece |
+| Type | Extruded aluminum |
 | Material | 6063-T5 (k = 201 W/m-K) |
-| Overall length | 455 mm (spans both AC-DC and DC-DC boards) |
-| Width | 180 mm (matches board width) |
+| Length | ~150 mm |
+| Width | 280 mm |
 | Base thickness | 8 mm |
-| Fin height | 35 mm |
+| Fin height | 40 mm |
 | Fin thickness | 1.5 mm |
-| Fin pitch | 3.5 mm (center-to-center) |
+| Fin pitch | 6.0 mm (center-to-center) |
+| Number of fins | ~20 |
+| Heat load | 363 W |
+| Rth_sa (at 3 m/s) | 0.12 deg C/W |
+| Mass | ~1.2 kg |
+
+**DAB Heatsink:**
+
+| Parameter | Value |
+|-----------|-------|
+| Type | Extruded aluminum |
+| Material | 6063-T5 (k = 201 W/m-K) |
+| Length | ~280 mm |
+| Width | 280 mm |
+| Base thickness | 8 mm |
+| Fin height | 40 mm |
+| Fin thickness | 1.5 mm |
+| Fin pitch | 6.0 mm (center-to-center) |
 | Number of fins | ~50 |
-| Fin efficiency (forced air, 2.5 m/s) | ~82% |
-| Total surface area | ~0.85 m2 |
-| Mass | ~3.2 kg |
+| Heat load | 691 W |
+| Rth_sa (at 3 m/s) | 0.05 deg C/W |
+| Mass | ~2.2 kg |
+
+**Air Baffle:**
+
+| Parameter | Value |
+|-----------|-------|
+| Material | Aluminum 6061-T6, 1 mm sheet |
+| Dimensions | ~280 x 94 mm |
+| Purpose | Thermal isolation between PFC and DAB zones |
+| Mounting | Press-fit or screwed to enclosure sidewalls between heatsinks |
+| Seal | Compressible silicone gasket strip along heatsink contact edges |
 
 > [!note] DAB heatsink mounting area
 > The DAB topology uses 24 discrete MOSFETs (12 primary + 12 secondary) compared to the LLC's 15 devices (6 primary + 9 secondary diodes). The DC-DC heatsink zone requires more mounting area for the 12 primary-side MOSFETs. The 12 secondary-side MOSFETs are on the PCB top side and do not mount directly to the main heatsink — they are cooled via thermal vias and/or a top-side heatsink bar. The PFC side is simplified: the MSCSM120VR1M16CTPAG module has an integrated baseplate (~40 x 60 mm) that bolts directly to the heatsink with 4 mounting holes, replacing 18 discrete PFC MOSFETs.
 
-### 4.2 Heatsink Configuration Options
+### 4.2 Heatsink Configuration — Dual Separate Heatsinks (selected)
 
-**Option A — Single Continuous Heatsink (recommended):**
+The dual-heatsink design is selected as the baseline to support the independent cross-flow cooling architecture:
 
-- One extrusion spans the full 455 mm enclosure width
-- Both AC-DC and DC-DC boards mount to the same heatsink
-- Advantages: better thermal spreading between boards, simpler assembly, fewer parts
-- Disadvantage: replacing one board requires partial disassembly of the other board's mounting
+- Two extrusions (PFC: 150 mm, DAB: 280 mm) separated by an air baffle
+- Each board has its own thermally independent heatsink and dedicated fan group
+- **Advantages:**
+  - Eliminates series-flow pre-heating (+5.3 deg C penalty removed)
+  - Independent thermal management per zone
+  - Easier single-board replacement
+  - Lower worst-case DAB Tj (107 deg C vs 113 deg C with series flow)
+- **Disadvantage:** No thermal cross-coupling benefit between zones; ~$5 added cost for air baffle
 
-**Option B — Dual Separate Heatsinks:**
-
-- Two extrusions, each ~220 mm long, with a 15 mm gap between them
-- Each board has its own thermally independent heatsink
-- Advantage: easier single-board replacement
-- Disadvantage: no thermal cross-coupling benefit, slightly higher total Rth_sa
-
-> [!note] Recommendation
-> Option A (single heatsink) is selected as the baseline. The thermal spreading benefit is worth ~5 C at the hottest MOSFET, which directly translates to extended derating headroom. Board replacement is infrequent enough that the minor disassembly penalty is acceptable.
+> [!note] Why dual heatsinks over single
+> The former single-heatsink design (Option A) provided ~5 deg C thermal spreading benefit but imposed a +5.3 deg C pre-heating penalty on the downstream DAB stage. The dual-heatsink cross-flow design provides a net 6 deg C improvement at the DAB MOSFET junction, which is the system's thermal bottleneck.
 
 ### 4.3 Thermal Interface Material (TIM)
 
@@ -292,20 +339,25 @@ This provides 80 C margin to the 175 C SiC junction limit, or 55 C margin to the
 
 ### 5.1 Fan Configuration
 
-The baseline design uses two 80 mm axial fans in a push-pull arrangement at the rear of the enclosure:
+The design uses 6 fans in two groups, providing independent per-zone cooling:
 
-| Parameter | Specification |
-|-----------|---------------|
-| Configuration | 2x 80 mm axial fans, exhaust (pull) |
-| Arrangement | Side-by-side, covering full heatsink width |
-| Total airflow required | >= 55 CFM (at system impedance) |
-| System impedance | ~7 mm H2O at 55 CFM |
-| Voltage | 12 VDC (from Aux PSU board) |
-| Speed control | PWM, 25 kHz, duty range 20-100% |
-| Tachometer output | Open-drain pulse, 2 pulses/revolution |
-| Bearing type | Dual ball bearing (rated >=70,000 hours at 60 C) |
+| Group | Qty | Size | Location | Role | Zone |
+|-------|-----|------|----------|------|------|
+| Sidewall fans | 4 | 80 x 80 x 25 mm, 12 V PWM | Left wall (2 push), Right wall (2 pull) | Cross-flow through enclosure (300 mm path) | 2 PFC + 2 DAB |
+| Fin-channel fans | 2 | 40 x 40 x 20 mm or 60 x 60 x 25 mm, 12 V PWM | Intake end of each heatsink extrusion | Force air through fin channels (455 mm path) | 1 PFC + 1 DAB |
+| **Total** | **6** | | | | |
+
+| Parameter | Sidewall Fans | Fin-Channel Fans |
+|-----------|--------------|-----------------|
+| Voltage | 12 VDC | 12 VDC |
+| Speed control | PWM, 25 kHz, duty range 20-100% | PWM, 25 kHz, duty range 20-100% |
+| Tachometer output | Open-drain pulse, 2 pulses/revolution | Open-drain pulse, 2 pulses/revolution |
+| Bearing type | Dual ball bearing (>=70,000 hours at 60 C) | Ball bearing (>=50,000 hours at 60 C) |
+| Current per fan | ~0.6 A | ~0.3 A |
 
 ### 5.2 Fan Candidates
+
+**80 mm sidewall fans:**
 
 | Model | Size | Max CFM | Max Pressure | Noise (max) | Current | MTBF |
 |-------|------|---------|-------------|-------------|---------|------|
@@ -314,51 +366,94 @@ The baseline design uses two 80 mm axial fans in a push-pull arrangement at the 
 | Sunon MF80252V1-1000U-A99 | 80x25 mm | 62.0 CFM | 8.5 mm H2O | 45 dBA | 0.42 A | 70k hr |
 | NMB 3115RL-04W-B86 | 80x25 mm | 55.0 CFM | 7.8 mm H2O | 43 dBA | 0.65 A | 100k hr |
 
+**40-60 mm fin-channel fans:**
+
+| Model | Size | Max CFM | Max Pressure | Noise (max) | Current | MTBF |
+|-------|------|---------|-------------|-------------|---------|------|
+| Delta AFB0412HHB | 40x15 mm | 10.3 CFM | 6.1 mm H2O | 30 dBA | 0.15 A | 50k hr |
+| Sunon MF40201V1-1000U-A99 | 40x20 mm | 12.5 CFM | 7.5 mm H2O | 33 dBA | 0.20 A | 50k hr |
+| Delta AFB0612EH | 60x25 mm | 23.5 CFM | 10.5 mm H2O | 42 dBA | 0.30 A | 70k hr |
+| Sunon MF60251V1-1000U-A99 | 60x25 mm | 21.7 CFM | 8.2 mm H2O | 38 dBA | 0.25 A | 50k hr |
+
 > [!tip] Fan selection
-> The Sanyo Denki 9GA0812P4G01 is the baseline selection due to its high static pressure (11.2 mm H2O) which provides margin against heatsink fin resistance. At 70% PWM duty the noise target of < 55 dB is met while still delivering > 40 CFM per fan.
+> **Sidewall:** Sanyo Denki 9GA0812P4G01 is the baseline — high static pressure (11.2 mm H2O) provides margin. **Fin-channel:** 60 mm preferred if space permits (23 CFM vs 12 CFM); fall back to 40 mm if heatsink extrusion cross-section is too small. Final selection depends on heatsink fin channel geometry.
 
 ### 5.3 Noise Budget
 
-| Condition | Fan Duty | Airflow (total) | Noise |
-|-----------|----------|-----------------|-------|
-| Light load (< 15 kW, T_amb <= 35 C) | 30% | ~25 CFM | < 35 dBA |
-| Half load (15 kW, T_amb <= 45 C) | 50% | ~40 CFM | < 45 dBA |
-| Full load (30 kW, T_amb <= 45 C) | 70% | ~55 CFM | < 55 dBA |
-| Full load, high ambient (30 kW, T_amb = 55 C) | 100% | ~68 CFM | < 63 dBA |
-| Emergency derating | 100% | ~68 CFM | < 63 dBA |
+| Condition | Fan Duty | Fans Active | Noise |
+|-----------|----------|-------------|-------|
+| Standby | Off | 0 | 0 dBA |
+| Light load (< 15 kW, T_amb <= 35 C) | 30% | 6 | < 35 dBA |
+| Half load (15 kW, T_amb <= 45 C) | 50% | 6 | < 45 dBA |
+| Full load (30 kW, T_amb <= 45 C) | 70% | 6 | < 52 dBA |
+| Full load, high ambient (30 kW, T_amb = 55 C) | 100% | 6 | ~59 dBA |
+| Emergency derating | 100% | 6 | ~59 dBA |
+
+Combined noise at 100%: 4 x 52 dBA + 2 x 42 dBA = ~59 dBA (within 65 dBA spec, 6 dBA margin).
 
 ### 5.4 Fan Speed Control Algorithm
 
-The controller board (dsPIC33CH512MP506) reads heatsink temperature via NTC thermistors (one per power board, bonded to heatsink base) and applies a piecewise-linear fan curve:
+The controller board (dsPIC33CH512MP506) reads heatsink temperature via NTC thermistors (one per zone, bonded to heatsink base) and applies per-zone piecewise-linear fan curves:
 
+**PFC Zone (2 sidewall + 1 fin-channel fan):**
 ```
-Heatsink Temp (C)     Fan PWM Duty (%)
--------------------   -----------------
-      <= 40                  20  (minimum)
-       50                    40
-       60                    60
-       70                    80
-      >= 75                 100
-      >= 90            FAULT -> OTP shutdown
+PFC Heatsink Temp (C)   PFC Fan PWM Duty (%)
+---------------------   --------------------
+      <= 40                    20  (minimum)
+       50                      40
+       60                      60
+       70                      80
+      >= 75                   100
+      >= 90              FAULT -> OTP shutdown
 ```
 
-Fan tachometer feedback is monitored continuously. If either fan reports < 500 RPM while commanded > 30% duty, the controller asserts a fan-fail warning and begins power derating per [[09-Protection and Safety]].
+**DAB Zone (2 sidewall + 1 fin-channel fan):**
+```
+DAB Heatsink Temp (C)   DAB Fan PWM Duty (%)
+---------------------   --------------------
+      <= 40                    20  (minimum)
+       50                      40
+       60                      60
+       70                      80
+      >= 75                   100
+      >= 90              FAULT -> OTP shutdown
+```
+
+Fan tachometer feedback is monitored continuously on all 6 fans. Fan-fail detection:
+- **Single sidewall fan loss in a zone:** increase remaining fans to 100%, derate to 80% power
+- **Single fin-channel fan loss:** derate to 90% power (cross-flow fans provide adequate cooling alone)
+- **2+ fans lost in same zone:** derate to 50% power
+- **All fans in a zone lost:** immediate OTP shutdown
 
 ### 5.5 Fan Mounting
 
-- Fans are mounted to an internal bracket (1.2 mm aluminum) using 4x M4 screws with silicone rubber grommets at each mounting point
+**Sidewall fans (4 x 80 mm):**
+- Mounted in cutouts on left and right enclosure sidewall panels
+- 4x M4 screws per fan with silicone rubber grommets at each mounting point
 - Grommets decouple fan vibration from the enclosure, reducing structure-borne noise by ~5 dBA
-- Fan bracket is secured to the enclosure rear panel with 4x M3 screws
-- Wire routing: fan power/PWM/tach cables routed along the enclosure side wall to the Aux PSU and Controller boards respectively
+- Left-wall fans face inward (push), right-wall fans face inward (pull)
 
-### 5.6 Dust Filter
+**Fin-channel fans (2 x 40-60 mm):**
+- Mounted in L-brackets at the intake end of each heatsink extrusion
+- L-bracket: 1.2 mm aluminum, screwed to heatsink end face with 2x M3 screws
+- Fan outlet aligned with heatsink fin channels for direct longitudinal airflow
 
-- Location: intake side (bottom panel, IP20 configuration)
+Wire routing: fan power cables routed along the enclosure side wall to the Aux PSU board. PWM and tachometer signal cables routed to Controller board via F7 harness.
+
+### 5.6 Dust Filter and Intake Screens
+
+**Left sidewall intake (primary):**
+- Location: behind left-wall push fans
 - Media: polyester mesh, 45 PPI (pores per inch), ~80% open area
-- Frame: snap-in plastic frame, tool-free removal for cleaning
+- Frame: snap-in plastic frame over fan cutout, tool-free removal for cleaning
 - Replacement interval: every 6 months (or as indicated by pressure differential)
 - Pressure drop (clean): < 0.5 mm H2O
 - Pressure drop (dirty, replacement threshold): 2.0 mm H2O
+
+**Fin-channel fan intakes:**
+- Mesh screens (stainless steel, 20 mesh) over fin-channel fan brackets
+- Protects against debris entering heatsink fin channels
+- Pressure drop: < 0.3 mm H2O
 
 ---
 
@@ -452,11 +547,15 @@ Two bars are required: DC_OUT+ and DC_OUT-. A third PE bar or braid bonds the DC
 | P5 | Molex Micro-Fit 3.0, 4-pin (43025-0400) | 43020-0401 | 5 VDC, 1 A/pin | Aux PSU -> Controller board |
 | S1 | Molex Pico-Lock 12-pin (504050-1200) | 504051-1201 | 3.3 V signal, 50 mA | Controller -> AC-Entry (PFC PWM, ADC, fault) |
 | S2 | Molex Pico-Lock 16-pin (504050-1600) | 504051-1601 | 3.3 V signal, 50 mA | Controller -> DC-DC (DAB PWM, ADC, fault) |
-| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Fan 1 power |
-| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Fan 2 power |
-| F3 | JST PH 4-pin (B4B-PH-K-S) | PHR-4 | 5 V signal | Controller -> Fan PWM & tach (2x fans) |
-| T1 | JST PH 2-pin | PHR-2 | NTC signal | Heatsink NTC 1 -> Controller ADC |
-| T2 | JST PH 2-pin | PHR-2 | NTC signal | Heatsink NTC 2 -> Controller ADC |
+| F1 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 1 power (PFC push) |
+| F2 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 2 power (PFC pull) |
+| F3 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 3 power (DAB push) |
+| F4 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.6 A | Aux PSU -> Sidewall fan 4 power (DAB pull) |
+| F5 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.3 A | Aux PSU -> Fin-channel fan 1 power (PFC) |
+| F6 | JST PH 2-pin (B2B-PH-K-S) | PHR-2 | 12 VDC, 0.3 A | Aux PSU -> Fin-channel fan 2 power (DAB) |
+| F7 | JST PH 10-pin (B10B-PH-K-S) | PHR-10 | 5 V signal | Controller -> 6-fan tach (6 inputs) + PWM (2 zone outputs) |
+| T1 | JST PH 2-pin | PHR-2 | NTC signal | PFC heatsink NTC -> Controller ADC |
+| T2 | JST PH 2-pin | PHR-2 | NTC signal | DAB heatsink NTC -> Controller ADC |
 
 > [!note] S2 connector expanded for DAB
 > The S2 harness was upgraded from 10-pin to 16-pin to accommodate the additional PWM signals required by the DAB topology. The DAB primary and secondary H-bridges each require 4 gate drive signals (8 total for the DC-DC stage), compared to 4 for the LLC half-bridge + resonant stage. The extra pins also carry the secondary-side current sense and desaturation fault signals from the active secondary MOSFETs. The dsPIC33CH512MP506 provides sufficient high-resolution PWM outputs from its secondary core to drive all 8 DAB gate signals.
@@ -564,21 +663,35 @@ Design features for vibration resistance:
 
 ### 9.3 Airflow Resistance Estimate
 
+**Cross-flow path (sidewall fans, per zone):**
+
 ```
-Component              Pressure Drop (mm H2O)
----------------------  ----------------------
-Dust filter (clean)           0.5
-Intake grille                 0.3
-Heatsink fins (50 fins,       5.5
-  35 mm tall, 3.5 mm pitch,
-  455 mm long, at 2.5 m/s)
-PCB obstructions              0.5
-Exhaust grille                0.3
---------------------------------------
-Total system impedance        7.1 mm H2O
+Component                  Pressure Drop (mm H2O)
+-----------------------    ----------------------
+Dust filter (clean)               0.5
+Left sidewall grille              0.3
+PCB obstructions                  0.5
+Heatsink fin cross-section        2.0
+Right sidewall grille             0.3
+----------------------------------------------
+Cross-flow total                  3.6 mm H2O
 ```
 
-At 7.1 mm H2O, the Sanyo Denki 9GA0812P4G01 (2x fans in parallel) delivers approximately 55 CFM, which is sufficient for the ~1 kW dissipation budget.
+**Fin-channel path (per heatsink):**
+
+```
+Component                  Pressure Drop (mm H2O)
+-----------------------    ----------------------
+Intake mesh screen                0.3
+Heatsink fins (40 mm tall,        5.0
+  6 mm pitch, 455 mm long,
+  at 2.5 m/s)
+Exhaust grille                    0.5
+----------------------------------------------
+Fin-channel total                 5.8 mm H2O
+```
+
+At 3.6 mm H2O, each pair of 80 mm sidewall fans (push-pull) delivers ~50 CFM per zone. At 5.8 mm H2O, each fin-channel fan adds ~10-15 CFM. Combined airflow per zone: ~60-65 CFM, sufficient for the ~1.1 kW total dissipation budget.
 
 ---
 
@@ -654,13 +767,15 @@ An optional internal EMC shield (0.5 mm aluminum sheet) can be installed between
 | 15 | Connect P4 harness (Aux PSU -> gate drives) | Micro-Fit 3.0, click-to-lock | — |
 | 16 | Connect P5 harness (Aux PSU -> Controller) | Micro-Fit 3.0, click-to-lock | — |
 | 17 | Install output bus bars (DC-DC -> rear panel) | 2x M5 bolts (board side), M8 nuts (panel side) | 1.5 N-m / 3.0 N-m |
-| 18 | Install fan bracket with 2x fans | 8x M4 screws with rubber grommets | 0.5 N-m |
-| 19 | Connect fan power (F1, F2) and control (F3) harnesses | JST PH connectors | — |
-| 20 | Connect NTC harnesses (T1, T2) | JST PH connectors | — |
-| 21 | Route AC input cables from front panel to AC-Entry board (Zone P) | Ring terminals, M6 stud nuts | 2.0 N-m |
-| 22 | Install dust filter at intake | Snap-in frame | — |
-| 23 | Close top cover | 4x M3 captive screws | 0.3 N-m |
-| 24 | Final inspection: verify all panel screws torqued, harnesses seated, no loose hardware | — | — |
+| 18 | Install air baffle between PFC and DAB heatsink zones | 2x M3 screws to sidewalls + silicone gasket strip | 0.3 N-m |
+| 19 | Install 4x sidewall fans (2 left push, 2 right pull) with dust filters | 16x M4 screws with rubber grommets per fan | 0.5 N-m |
+| 20 | Install 2x fin-channel fan L-brackets at heatsink ends | 2x M3 screws per bracket | 0.3 N-m |
+| 21 | Connect fan power harnesses (F1-F6) | JST PH 2-pin connectors | — |
+| 22 | Connect fan signal harness (F7) | JST PH 10-pin connector | — |
+| 23 | Connect NTC harnesses (T1, T2) | JST PH connectors | — |
+| 24 | Route AC input cables from front panel to AC-Entry board (Zone P) | Ring terminals, M6 stud nuts | 2.0 N-m |
+| 25 | Close top cover | 4x M3 captive screws | 0.3 N-m |
+| 26 | Final inspection: verify all panel screws torqued, harnesses seated, air baffle sealed, no loose hardware | — | — |
 
 ### 11.2 Disassembly for Board Replacement
 
@@ -701,3 +816,4 @@ Estimated field replacement time: < 15 minutes per board.
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (ST/LLC topology) |
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrated to Microchip SiC + DAB topology: updated PFC to module-based MSCSM120VR1M16CTPAG mounting, DAB 24-MOSFET heatsink layout, S2 connector expanded to 16-pin, controller updated to dsPIC33CH512MP506, dual-sided DC-DC board notes, updated thermal resistance budget with new part numbers, revised cross-references |
 | 0.3 | 2026-02-23 | Manas Pradhan | Merged Power Entry + AC-DC → AC-Entry: updated from 5 to 4 boards, revised layout diagram, board placement, airflow path, connector table, mounting summary, assembly/disassembly sequence, cross-references |
+| 0.4 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual separate heatsinks with air baffle, 6-fan push-pull cross-flow (4x80mm sidewall + 2 fin-channel), per-zone thermal management, updated panel layout, layout diagram, airflow path, heatsink spec, fan system, connector table (F1-F7), pressure drop budget, assembly sequence |

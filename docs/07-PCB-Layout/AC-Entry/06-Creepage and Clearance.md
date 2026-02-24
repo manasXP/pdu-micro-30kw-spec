@@ -93,14 +93,14 @@ Zone P (AC input) and Zone D (DC output) are at opposite ends of the board, sepa
     Zone P      Zone A   Slot 1   Zone B         Zone C   Slot 2   Zone D
     (AC entry)  (EMI)    ║        (PFC stage)    (DC bus)  ║        (DC out)
                          ║                                 ║
-┌──────────┬──────────┬──║──┬───────────────┬──────────┬──║──┬──────────┐
-│          │          │  ║  │               │          │  ║  │          │
-│  P1a     │ CM choke │  ║  │  PFC module   │ Bulk     │  ║  │ EV200    │
-│  NTCs    │ X/Y caps │  ║  │  Gate drivers │ caps     │  ║  │ P3a/P3b  │
-│  Relays  │          │  ║  │  Snubbers     │ Film     │  ║  │ P2 pads  │
-│  S4      │          │  ║  │  S1           │          │  ║  │          │
-│          │          │  ║  │               │          │  ║  │          │
-└──────────┴──────────┴──║──┴───────────────┴──────────┴──║──┴──────────┘
+┌──────────┬──────────┬──║──┬───────────────┬───────────┬──║──┬──────────┐
+│          │          │  ║  │               │           │  ║  │          │
+│  P1a     │ CM choke │  ║  │  PFC module   │ Bulk      │  ║  │ EV200    │
+│  NTCs    │ X/Y caps │  ║  │  Gate drivers │ caps      │  ║  │ P3a/P3b  │
+│  Relays  │          │  ║  │  Snubbers     │ Film      │  ║  │ P2 pads  │
+│  S4      │          │  ║  │  S1           │           │  ║  │          │
+│          │          │  ║  │               │           │  ║  │          │
+└──────────┴──────────┴──║──┴───────────────┴───────────┴──║──┴──────────┘
                          ║                                 ║
                     ≥20mm creepage                    ≥20mm creepage
                     around slot                       around slot

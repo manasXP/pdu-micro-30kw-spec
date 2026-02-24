@@ -7,7 +7,7 @@ status: draft
 # Thermal Budget — 30 kW PDU
 
 > [!summary] Key Results
-> Total system loss at 30 kW: **~1005 W** (96.7% system efficiency). Heat is distributed evenly across 24 DAB MOSFETs — no single-component hotspot. Forced-air cooling with two aluminum extrusion heatsinks (PFC + DAB) and 3 x 92 mm fans provides adequate margin at 55 deg C ambient. Hottest junction: DAB primary MOSFETs at **113 deg C** (margin of 87 deg C to Tj_max = 200 deg C). The migration from LLC passive diode rectification to DAB active rectification eliminates the former 133 deg C diode hotspot. Thermal derating begins at 55 deg C ambient — system maintains full 30 kW output with fan speed boost.
+> Total system loss at 30 kW: **~1005 W** (96.7% system efficiency). Heat is distributed evenly across 24 DAB MOSFETs — no single-component hotspot. Forced-air cooling with two separate aluminum extrusion heatsinks (PFC + DAB) and 6 fans (4 x 80 mm sidewall cross-flow + 2 fin-channel fans) provides adequate margin at 55 deg C ambient. Dual independent cooling zones eliminate the former series-flow pre-heating penalty. Hottest junction: DAB primary MOSFETs at **107 deg C** (margin of 93 deg C to Tj_max = 200 deg C). The migration from LLC passive diode rectification to DAB active rectification eliminates the former 133 deg C diode hotspot. Thermal derating begins at 55 deg C ambient — system maintains full 30 kW output with fan speed boost.
 
 ## 1. Design Constraints
 
@@ -84,22 +84,22 @@ Per-phase breakdown (x3 phases, 10 kW each):
 
 | Component | Loss (W) | Notes |
 |-----------|----------|-------|
-| Fans (3 x 92 mm) | 15 | ~5 W each at full speed |
+| Fans (4 x 80 mm sidewall + 2 fin-channel) | 30 | 4 x 6 W + 2 x 3 W at full speed |
 | Auxiliary power supply | 10 | Standby + housekeeping |
 | CAN transceiver + interface | 2 | SN65HVD230 + opto-isolation |
 | Inrush limiter relay | 3 | Coil power when energized |
 | Output contactor | 5 | Coil + contact I squared R |
 | Wiring harness | 10 | Internal DC cables |
-| **Aux Total** | **45** | |
+| **Aux Total** | **60** | |
 
 ### 2.4 System Loss Summary
 
 | Stage | Loss (W) | Efficiency | % of Total Loss |
 |-------|----------|------------|----------------|
 | PFC (Vienna) | 363 | 98.8% | 33% |
-| DC-DC (DAB x3) | 691 | 97.7% | 63% |
-| Auxiliary | 45 | — | 4% |
-| **System Total** | **1099** | **96.3%** | 100% |
+| DC-DC (DAB x3) | 691 | 97.7% | 62% |
+| Auxiliary | 60 | — | 5% |
+| **System Total** | **1114** | **96.3%** | 100% |
 
 > [!tip] The system efficiency of 96.3% exceeds the >96% specification with margin, though tighter than the LLC design (96.9%). The trade-off is better thermal distribution and elimination of the diode hotspot.
 
@@ -131,28 +131,38 @@ Per-phase breakdown (x3 phases, 10 kW each):
 
 ### 3.2 Heatsink Architecture
 
-The 455 x 300 x 94 mm enclosure is divided into two thermal zones:
+The 455 x 300 x 94 mm enclosure uses **two separate heatsinks** with **independent cross-flow cooling** per stage. An air baffle between the PFC and DAB zones prevents thermal cross-contamination, eliminating the series-flow pre-heating penalty of the former design.
 
 ```
-+------------------------------------------------------------+
-|  455 mm                                                    |
-| +------------------+ +----------------------------------+  | 94 mm
-| |   PFC Heatsink   | |         DAB Heatsink             |  | height
-| |   ~130 x 280 mm  | |        ~300 x 280 mm             |  |
-| |   PFC module     | |  24 TO-263-7 MOSFETs (PCB-mount) |  |
-| |   (baseplate)    | |  3 transformers + 3 inductors    |  |
-| +------------------+ +----------------------------------+  |
-|                                                            |
-|  <-- Airflow (3 x 92 mm fans at intake) -->                |
-|  [FAN] [FAN] [FAN]                         [exhaust mesh]  |
-+------------------------------------------------------------+
++-------------------------------------------------------------+
+|  455 mm                                                      |
+|                                                              |
+| [LEFT WALL]                              [RIGHT WALL]        |
+| push fan ─►  +--PFC Heatsink--+  ◄─ pull fan                |
+| push fan ─►  |  ~150 x 280 mm |  ◄─ pull fan                |
+|              +────────────────+                              |
+|              |  AIR BAFFLE    |  ← 1 mm Al divider           |
+|              +────────────────+                              |
+| push fan ─►  |  DAB Heatsink  |  ◄─ pull fan                |
+| push fan ─►  |  ~280 x 280 mm |  ◄─ pull fan                |
+|              +────────────────+                              |
+|                                                              |
+| [FIN-CHANNEL FAN]◄───── heatsink fins ─────►[exhaust end]    |
+|   (1 per heatsink, at intake end of fin channels)            |
++-------------------------------------------------------------+
 ```
+
+**Sidewall fans (4 x 80 mm):** Mounted on left (push) and right (pull) enclosure walls, providing cross-flow through the enclosure perpendicular to the heatsink fin direction. Two fans serve the PFC zone, two serve the DAB zone.
+
+**Fin-channel fans (2 x 40-60 mm):** Mounted at the intake end of each heatsink extrusion, forcing air longitudinally through the fin channels (455 mm path). These supplement the cross-flow with direct fin-channel airflow for maximum heat extraction.
+
+**Air baffle:** 1 mm aluminum sheet (~280 x 94 mm) separating PFC and DAB zones, preventing warm air from one stage from reaching the other.
 
 **Heatsink specifications:**
 
 | Parameter | PFC Heatsink | DAB Heatsink |
 |-----------|-------------|-------------|
-| Footprint | 130 x 280 mm | 300 x 280 mm |
+| Footprint | 150 x 280 mm | 280 x 280 mm |
 | Fin height | 40 mm | 40 mm |
 | Fin count | ~20 (6 mm pitch) | ~50 (6 mm pitch) |
 | Material | Aluminum 6063-T5 extrusion | Aluminum 6063-T5 extrusion |
@@ -167,19 +177,39 @@ The 455 x 300 x 94 mm enclosure is divided into two thermal zones:
 
 ### 3.3 Fan Selection
 
+**Sidewall fans (4 x 80 mm) — cross-flow through enclosure:**
+
 | Parameter | Value |
 |-----------|-------|
-| Fan type | 3 x 92 x 92 x 25 mm axial |
-| Airflow per fan | ~65 CFM at free air |
-| System airflow (with backpressure) | ~120 CFM total (~55 CFM through each heatsink zone) |
-| Air velocity through fins | ~3.0 m/s |
-| Noise at full speed | ~55 dB (per fan) |
-| Noise at system level | ~60 dB (3 fans, directional exhaust) |
-| Power per fan | ~5 W |
-| Speed control | PWM via dsPIC33CH, temperature-proportional |
+| Fan type | 4 x 80 x 80 x 25 mm axial, 12 V PWM |
+| Airflow per fan | ~60 CFM at free air |
+| System airflow (with backpressure) | ~100 CFM total cross-flow (~50 CFM per zone) |
+| Cross-flow path | ~300 mm (enclosure depth, left wall to right wall) |
+| Noise at full speed | ~52 dBA (per fan) |
+| Power per fan | ~6 W |
+| Speed control | PWM via dsPIC33CH, per-zone temperature-proportional |
+
+**Fin-channel fans (2 x 40-60 mm) — longitudinal through heatsink fins:**
+
+| Parameter | Value |
+|-----------|-------|
+| Fan type | 2 x 40 x 40 x 20 mm or 60 x 60 x 25 mm axial, 12 V PWM |
+| Airflow per fan | ~15-25 CFM at free air |
+| System airflow (with backpressure) | ~20 CFM total through fin channels |
+| Fin-channel path | ~455 mm (heatsink extrusion length) |
+| Noise at full speed | ~40-45 dBA (per fan) |
+| Power per fan | ~3 W |
+| Speed control | PWM via dsPIC33CH, per-zone temperature-proportional |
+
+**Noise budget (6 fans):**
+
+| Condition | Fan Duty | Noise |
+|-----------|----------|-------|
+| All 6 fans at 100% | 100% | ~59 dBA (4x52 dBA + 2x45 dBA combined) |
+| Typical (40 deg C, 25 kW) | 40-60% | ~45 dBA |
 
 > [!note] Noise budget
-> At full fan speed: ~60 dB system. Spec allows <=65 dB. Under typical conditions (Tambient < 40 deg C or output < 25 kW), fans run at reduced speed (~40-60%) for ~45 dB.
+> At full fan speed (all 6 fans): ~59 dBA system. Spec allows <=65 dBA — 6 dBA margin. Under typical conditions (Tambient < 40 deg C or output < 25 kW), fans run at reduced speed (~40-60%) for ~45 dBA. The smaller fin-channel fans contribute minimally to overall noise due to their lower absolute SPL.
 
 ## 4. Junction Temperature Analysis
 
@@ -220,8 +250,10 @@ $$T_{hs,DAB} = 55 + 691 \times 0.05 = 55 + 34.6 = 89.6 \text{ deg C}$$
 | DAB primary MOSFET (each of 12) | 19.4 | 0.90 | 17.5 | 107 | 200 | **93** |
 | DAB secondary MOSFET (each of 12) | 19.4 | 0.90 | 17.5 | 107 | 200 | **93** |
 
-> [!success] Hotspot eliminated
+> [!success] Hotspot eliminated — no pre-heating penalty
 > The former LLC secondary diode hotspot (133 deg C, 42 deg C margin) is completely eliminated. The DAB active rectification spreads the secondary loss across 12 MOSFETs at 19.4 W each instead of 6-12 diodes at 30 W each. Combined with the MOSFET's better Rth_jc (0.70 vs 1.5 deg C/W for the diode), the worst-case DAB junction temperature is **107 deg C** with **93 deg C margin** to Tj_max.
+>
+> The dual-heatsink cross-flow architecture ensures each zone receives fresh ambient air independently — there is no series pre-heating correction. The DAB heatsink operates at the true 55 deg C ambient, not 60.3 deg C as in the former series-flow design.
 
 **Magnetic components** (mounted on DAB heatsink or separate bracket):
 
@@ -281,54 +313,82 @@ The spec requires full 30 kW at 55 deg C. The analysis shows this is achievable 
 
 ## 6. Airflow Design
 
-### 6.1 Pressure Drop Budget
+### 6.1 Dual-Path Cross-Flow Architecture
+
+The cooling system uses two independent airflow paths, each serving one thermal zone:
 
 ```
-Intake (3 x 92 mm fans) -> PFC heatsink -> DAB heatsink -> Exhaust mesh
-         |                     |              |              |
-    ~0.1 in-H2O           0.15 in-H2O    0.20 in-H2O   0.05 in-H2O
-                           Total system dP ~ 0.50 in-H2O
+                         455 mm (enclosure width)
+    +-----------------------------------------------------------+
+    |                                                            |
+    |  ╔══ PFC ZONE ═══════════════════════╗                     |
+LEFT|  ║  PFC heatsink (~150 x 280 mm)    ║                 RIGHT|
+WALL|  ║  363 W heat load                 ║                 WALL |
+push|  ║                                  ║              pull    |
+fan ══►║  ─── cross-flow (300 mm) ───────►║◄══ fan              |
+fan ══►║                                  ║◄══ fan              |
+    |  ╚══════════════════════════════════╝                     |
+    |  ┄┄┄┄┄┄┄ AIR BAFFLE (1 mm Al) ┄┄┄┄┄┄┄                   |
+    |  ╔══ DAB ZONE ═══════════════════════╗                     |
+    |  ║  DAB heatsink (~280 x 280 mm)    ║                     |
+    |  ║  691 W heat load                 ║                     |
+push|  ║                                  ║              pull    |
+fan ══►║  ─── cross-flow (300 mm) ───────►║◄══ fan              |
+fan ══►║                                  ║◄══ fan              |
+    |  ╚══════════════════════════════════╝                     |
+    |                                                            |
+    |  [FIN FAN]◄──── fin channels (455 mm) ────►[exhaust end]   |
+    |  (1 per heatsink, at intake end of extrusion)              |
+    +-----------------------------------------------------------+
 ```
 
-At 0.50 in-H2O backpressure, typical 92 mm fans deliver ~40 CFM each -> 120 CFM system. This corresponds to ~3 m/s through the heatsink fin channels.
+Each zone receives **fresh ambient air** — there is no series pre-heating between stages.
 
-### 6.2 Airflow Path
+### 6.2 Pressure Drop Budget
 
-The airflow path is designed for:
-1. **Intake fans** mounted on one end of the enclosure (push configuration)
-2. **PFC heatsink** receives fresh, cool air first (lower delta T)
-3. **DAB heatsink** receives pre-heated air (~5 deg C warmer than intake) — but DAB heatsink is larger with lower Rth_sa to compensate
-4. **Exhaust mesh** on the opposite end
-
-> [!tip] Pre-heating correction
-> The DAB heatsink receives air pre-heated by the PFC stage. At 120 CFM and 363 W PFC loss:
-> $$\Delta T_{air} = \frac{P_{PFC}}{\dot{m} \cdot c_p} = \frac{363}{120 \times 0.472 \times 1.006 \times 1.2} \approx \frac{363}{68.2} = 5.3 \text{ deg C}$$
->
-> So DAB heatsink effective ambient is **55 + 5.3 = 60.3 deg C** at worst case.
-> Updated DAB heatsink temperature: 60.3 + 691 x 0.05 = 95 deg C.
-> Updated DAB MOSFET Tj: 95 + 17.5 = **113 deg C** (margin = 87 deg C).
->
-> This is safe with generous margin. The pre-heating effect is much less critical than in the LLC design where the diode margin was only 35-42 deg C.
-
-### 6.3 Alternative: Parallel Airflow
-
-If prototype measurements reveal unexpected thermal issues, a parallel layout remains an option:
+**Cross-flow path (sidewall fans, 300 mm):**
 
 ```
-         +--- PFC heatsink ---- exhaust ---+
-Intake --+                                 +-- exhaust mesh
-         +--- DAB heatsink ---- exhaust ---+
+Component                  Pressure Drop (mm H2O)
+-----------------------    ----------------------
+Left sidewall grille              0.3
+PCB obstructions                  0.5
+Heatsink fin cross-section        2.5
+Right sidewall grille             0.3
+----------------------------------------------
+Cross-flow total                  3.6 mm H2O
 ```
 
-Both heatsinks receive fresh ambient air. This requires a duct/baffle partition in the enclosure. However, with 87 deg C margin on the hottest junction after pre-heating correction, the series layout is expected to be sufficient.
+**Fin-channel path (fin-channel fans, 455 mm):**
+
+```
+Component                  Pressure Drop (mm H2O)
+-----------------------    ----------------------
+Intake grille                     0.3
+Heatsink fins (50 fins,           5.0
+  40 mm tall, 6 mm pitch,
+  455 mm long, at 2.5 m/s)
+Exhaust grille                    0.5
+----------------------------------------------
+Fin-channel total                 5.8 mm H2O
+```
+
+At 3.6 mm H2O, 80 mm sidewall fans deliver ~50 CFM each (2 push + 2 pull per zone). At 5.8 mm H2O, fin-channel fans deliver ~10-15 CFM each. Combined airflow per zone: ~60-65 CFM, corresponding to ~3 m/s through heatsink fin channels.
+
+### 6.3 Cross-Flow Benefits
+
+1. **No pre-heating penalty** — each zone receives fresh 55 deg C ambient air, not air pre-heated by the upstream stage
+2. **Independent thermal management** — PFC and DAB zones have separate fan groups with independent PWM control
+3. **Redundancy** — loss of one sidewall fan in a zone still leaves 2 fans (1 push + 1 pull + 1 fin-channel) serving that zone
+4. **Lower worst-case Tj** — DAB MOSFET Tj reduced from 113 deg C (series) to 107 deg C (cross-flow), gaining 6 deg C margin
 
 ## 7. Component-Level Thermal Summary
 
 | Component | Qty | Loss/Unit (W) | Total (W) | Tj or Tsurf (deg C) | Limit (deg C) | Margin (deg C) | Status |
 |-----------|-----|--------------|----------|-----------------|-----------|------------|--------|
 | PFC module (per position) | 6 pos | 42.5 | 255 | 107 | 175 | 68 | OK |
-| DAB primary MOSFET | 12 | 19.4 | 233 | 107 (113 w/ pre-heat) | 200 | 87 | OK |
-| DAB secondary MOSFET | 12 | 19.4 | 233 | 107 (113 w/ pre-heat) | 200 | 87 | OK |
+| DAB primary MOSFET | 12 | 19.4 | 233 | 107 | 200 | 93 | OK |
+| DAB secondary MOSFET | 12 | 19.4 | 233 | 107 | 200 | 93 | OK |
 | Transformer (x3) | 3 | 45 | 135 | 122 | 180 (ferrite Curie) | 58 | OK |
 | Series inductor (x3) | 3 | 10 | 30 | 120 | 200 (Kool Mu) | 80 | OK |
 | DC bus capacitor | — | 10 | 10 | 90-99 | 125 (rated) | 26-35 | **Watchlist** |
@@ -359,9 +419,9 @@ At full speed continuous: typical fan MTBF = 70,000 hours (ball bearing) to 100,
 
 ### 8.3 Semiconductor Life
 
-All SiC devices operate well within their Tj_max limits. The worst-case junction temperature is 113 deg C (DAB MOSFET with pre-heating), which is 87 deg C below Tj_max = 200 deg C. At these temperatures, SiC MOSFETs have effectively unlimited life with no significant wear-out mechanism for at least 20 years.
+All SiC devices operate well within their Tj_max limits. The worst-case junction temperature is 107 deg C (DAB MOSFET), which is 93 deg C below Tj_max = 200 deg C. At these temperatures, SiC MOSFETs have effectively unlimited life with no significant wear-out mechanism for at least 20 years.
 
-> [!success] The migration from LLC passive diodes to DAB active MOSFETs dramatically improves semiconductor reliability margins. The former 42 deg C margin (LLC diode at 133 deg C) is now 87 deg C (DAB MOSFET at 113 deg C).
+> [!success] The migration from LLC passive diodes to DAB active MOSFETs, combined with the dual-heatsink cross-flow cooling architecture, dramatically improves semiconductor reliability margins. The former 42 deg C margin (LLC diode at 133 deg C) is now 93 deg C (DAB MOSFET at 107 deg C).
 
 ## 9. Design Risks and Open Items
 
@@ -370,21 +430,23 @@ All SiC devices operate well within their Tj_max limits. The worst-case junction
 | 24 TO-263-7 thermal management on PCB | Medium | Open | Power PCB must have adequate thermal vias and copper planes; validate Rth_cs = 0.20 deg C/W assumption with prototype measurement |
 | PFC module thermal interface reliability | Medium | Open | Validate baseplate-to-heatsink interface with thermal cycling; torque spec for mounting screws |
 | PFC heatsink temperature vs. bus caps | Medium | Watchlist | Use 125 deg C electrolytics; thermal isolation between heatsink and caps; ensure Tcap <= 90 deg C |
-| Air pre-heating in series flow | Low | Acceptable | +5.3 deg C on DAB zone; 87 deg C margin remains generous |
+| Dual heatsink baffle seal | Low | Open | Air baffle between PFC and DAB zones must form adequate seal to prevent cross-zone leakage; verify with smoke test or CFD |
+| Fin-channel fan reliability | Low | Open | Smaller fans (40-60 mm) have shorter MTBF than 80 mm fans; select ball-bearing or FDB models rated >=50,000 hours; include tach monitoring |
 | Altitude derating (air density drops) | Low | Open | Add altitude-aware derating table if deployed above 2000 m |
-| Fan failure mode | Medium | Planned | Tachometer feedback; auto-derate to 20 kW on 2 fans |
+| Fan failure mode (6 fans) | Medium | Planned | Tachometer feedback on all 6 fans; per-zone derating — single fan loss: 80-90% power; 2+ fans in same zone: 50% |
 | Transformer core temperature measurement | Low | Open | Add NTC on one transformer per module for OTP |
-| DAB higher total loss vs LLC | Low | Accepted | 1099 W vs 941 W (+17%); offset by much better thermal distribution and elimination of hotspot |
+| DAB higher total loss vs LLC | Low | Accepted | 1114 W vs 941 W (+18%); offset by much better thermal distribution and elimination of hotspot |
 
 ## 10. Next Steps
 
-- [ ] CFD simulation of enclosure airflow — validate 3 m/s through fin channels
+- [ ] CFD simulation of enclosure airflow — validate dual-path cross-flow, 3 m/s through fin channels
 - [ ] Prototype heatsink procurement and thermal impedance measurement
 - [ ] Validate TO-263-7 PCB thermal via design (target Rth_cs <= 0.20 deg C/W)
 - [ ] PFC module mounting and thermal interface validation
-- [ ] Fan curve characterization at system backpressure
+- [ ] Fan curve characterization at system backpressure (sidewall and fin-channel fans)
 - [ ] Select specific 125 deg C electrolytic capacitors for DC bus (BOM update)
-- [ ] Decide series vs. parallel airflow architecture after prototype testing
+- [ ] Select fin-channel fan model (40 mm or 60 mm) — validate fit at heatsink extrusion end
+- [ ] Air baffle fabrication and seal verification
 - [ ] Add NTC placement for OTP sensing (transformers, heatsink, ambient)
 
 ## 11. References
@@ -406,3 +468,4 @@ All SiC devices operate well within their Tj_max limits. The worst-case junction
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft (ST/LLC design) |
 | 1.0 | 2026-02-23 | Manas Pradhan | Major revision: migrate from ST/LLC to Microchip/DAB — replace SCTWA90N65G2V-4 + STPSC40H12C with MSCSM120VR1M16CTPAG module, replace LLC (SCTW100N120G2AG + STPSC20H065CW diodes) with DAB (24x MSC080SMA120B), replace STM32G474RE with dsPIC33CH512MP506, eliminate 133 deg C diode hotspot, update all thermal calculations |
+| 1.1 | 2026-02-24 | Manas Pradhan | Cooling redesign: dual heatsink + 6-fan push-pull cross-flow architecture — replace 3x92mm series-flow fans with 4x80mm sidewall + 2 fin-channel fans, add air baffle, eliminate +5.3 deg C pre-heating penalty, DAB Tj reduced from 113 to 107 deg C, fan power 15W→30W, updated airflow design and pressure drop budgets |

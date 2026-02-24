@@ -8,7 +8,7 @@ status: draft
 # BOM and Cost Analysis — 30 kW PDU
 
 > [!summary] Key Results
-> Per-module BOM cost: **~$1,789 @qty 100** (production pilot), **~$1,430 @qty 500** (volume). Semiconductors (SiC + ICs) dominate at 37% of total. Five-module 150 kW system: ~$9,595 @100, ~$7,670 @500. Primary cost reduction levers: Chinese SiC alternates for 24 DAB MOSFETs (-20-30%), nanocrystalline core sourcing (-40%), and OEM fan sourcing (-30%).
+> Per-module BOM cost: **~$1,833 @qty 100** (production pilot), **~$1,455 @qty 500** (volume). Semiconductors (SiC + ICs) dominate at 37% of total. Five-module 150 kW system: ~$9,816 @100, ~$7,796 @500. Primary cost reduction levers: Chinese SiC alternates for 24 DAB MOSFETs (-20-30%), nanocrystalline core sourcing (-40%), and OEM fan sourcing (-30%).
 
 ## 1. Scope and Assumptions
 
@@ -161,7 +161,8 @@ From [[04-Thermal Budget]] §3.
 
 | Component | Specification | Qty | Unit @100 | Extended @100 | Notes |
 |-----------|--------------|-----|-----------|---------------|-------|
-| Axial fan | 92 x 92 x 25 mm, PWM, 24 V, ball bearing | 3 | $35.00 | $105.00 | ~65 CFM free air, <55 dB |
+| Sidewall axial fan | 80 x 80 x 25 mm, 12 V PWM, ball bearing | 4 | $30.00 | $120.00 | ~60 CFM free air, cross-flow push/pull |
+| Fin-channel axial fan | 60 x 60 x 25 mm, 12 V PWM, ball bearing | 2 | $12.00 | $24.00 | ~22 CFM, longitudinal through heatsink fins |
 | NTC temperature sensor | 10 kOhm NTC + signal conditioning | 4 | $2.00 | $8.00 | PFC, DAB, magnetics, ambient |
 
 ### 6.4 Thermal Summary
@@ -170,7 +171,7 @@ From [[04-Thermal Budget]] §3.
 |----------|------|------|
 | Heatsinks | $125.00 | $100.00 |
 | Thermal pads + grease | $30.00 | $25.00 |
-| Fans | $105.00 | $87.00 |
+| Fans (4 sidewall + 2 fin-channel) | $144.00 | $117.00 |
 | NTC sensors | $8.00 | $6.00 |
 | **Thermal total** | **$268.00** | **$218.00** |
 
@@ -232,15 +233,15 @@ From [[11-Test-Plan/__init]] physical specifications: 455 x 300 x 94 mm.
 | Magnetics (transformers + inductors) | $178.80 | $151.50 | 10.0% |
 | EMI Filter | $131.10 | $107.00 | 7.3% |
 | DC Bus Capacitors | $90.00 | $72.00 | 5.0% |
-| Thermal + Fans | $268.00 | $218.00 | 15.0% |
+| Thermal + Fans | $312.00 | $254.00 | 17.0% |
 | PCB + Assembly | $214.00 | $155.50 | 12.0% |
 | Enclosure + Mechanical | $122.00 | $98.00 | 6.8% |
 | Auxiliary + Sensors | $60.00 | $48.00 | 3.4% |
 | Miscellaneous / margin (5%) | -4.00 | -5.40 | — |
-| **Per-Module Total** | **$1,789.20** | **$1,419.20** | **100%** |
+| **Per-Module Total** | **$1,833.20** | **$1,455.20** | **100%** |
 
 > [!info] Cost comparison vs. original ST/LLC design
-> Per-module cost increased from $1,725.80 to $1,789.20 (+$63.40, +3.7%) at qty 100. The increase is driven by:
+> Per-module cost increased from $1,725.80 to $1,833.20 (+$107.40, +6.2%) at qty 100. The increase is driven by:
 > - Semiconductors: +$128.70 (24 DAB MOSFETs + 15 gate drivers vs. 6+9 + 6 drivers)
 > - Gate drivers/ICs: +$21.20 (15 drivers vs. 6, dsPIC vs. STM32)
 > - Aux PSU: +$3.00 (higher gate driver power budget)
@@ -279,7 +280,7 @@ Auxiliary       ███                                        3%
 | 1 | MSC080SMA120B (DAB MOSFETs, 24x) | $432.00 | 24.1% | Chinese SiC alternates (BASiC, SICC) |
 | 2 | MSCSM120VR1M16CTPAG (PFC module, 1x) | $250.00 | 14.0% | Single-source — limited leverage |
 | 3 | PCB + assembly | $214.00 | 12.0% | Panel optimization |
-| 4 | Fans (3 x 92 mm) | $105.00 | 5.9% | Chinese OEM fans |
+| 4 | Fans (4 x 80 mm + 2 x 60 mm) | $144.00 | 7.9% | Chinese OEM fans |
 | 5 | Heatsinks (PFC + DAB) | $125.00 | 7.0% | Custom extrusion tooling |
 | 6 | VITROPERM nanocrystalline core | $60.00 | 3.4% | Chinese nanocrystalline |
 | 7 | MCP14700 gate drivers (15x) | $37.50 | 2.1% | Volume negotiation via Microchip Direct |

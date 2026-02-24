@@ -20,7 +20,7 @@ This document specifies the output filtering and post-regulation design for each
 | VNEG_DC (−5 V) | −5 V | 0.2 A | 50 mV | 100 mV | Negative gate bias (DC-DC) | High |
 | +5 V | 5 V | 1.0 A | 50 mV | 100 mV | CAN transceiver, digital I/O | Medium |
 | +3.3 V | 3.3 V | 0.5 A | 30 mV | 50 mV | MCU logic, ADC reference | Very High |
-| +12 V_FAN | 12 V | 2.0 A | 200 mV | 500 mV | Fan motor | Low |
+| +12 V_FAN | 12 V | 3.5 A | 200 mV | 500 mV | Fan motors (6 fans: 4 x 0.6 A + 2 x 0.3 A = 3.0 A steady) | Low |
 | STBY (3.3 V) | 3.3 V | 50 mA | 50 mV | 100 mV | Standby wake logic | Medium |
 
 > [!tip] Ripple vs. Noise Distinction
@@ -124,7 +124,7 @@ sec. (−5V tap) ──→ ──|>|── ──┤LLLL├── ──┬─�
 
 ### 3.3 +12 V Fan Drive Rail
 
-The fan motor is tolerant of ripple and noise. The +12 V rail has the most relaxed filtering requirements but carries the highest current (2 A).
+The fan motors are tolerant of ripple and noise. The +12 V rail has the most relaxed filtering requirements but carries the highest current (3.5 A steady-state for 6 fans: 4 sidewall x 0.6 A + 2 fin-channel x 0.3 A = 3.0 A, with 0.5 A margin).
 
 #### Filter Topology: Direct from Winding + Bulk Cap
 
@@ -133,10 +133,10 @@ From transformer    D_rect
 sec. (+12V) ────→ ──|>|── ──┬── ──→ +12V_FAN
                              │
                          ┌───┴───┐
-                         │ 220 uF│ electrolytic (low ESR)
+                         │ 470 uF│ electrolytic (low ESR)
                          └───┬───┘
                          ┌───┴───┐
-                         │ 22 uF │ ceramic X7R 1210
+                         │ 47 uF │ ceramic X7R 1210
                          └───┬───┘
                              │
                          ── SEC_GND
@@ -144,13 +144,13 @@ sec. (+12V) ────→ ──|>|── ──┬── ──→ +12V_FAN
 
 | Component | Value | Package | Rating | Notes |
 |-----------|-------|---------|--------|-------|
-| C_bulk | 220 uF | Radial electrolytic, 10x12 mm | 16 V, 105°C, ESR <100 mohm | Main energy storage |
-| C_cer | 22 uF | 1210 X7R | 16 V | Ripple current handling |
-| D_rect | Schottky, 30 V / 3 A | SMB (DO-214AA) | Vf < 0.45 V at 2 A | Low loss at high current |
+| C_bulk | 470 uF | Radial electrolytic, 10x16 mm | 16 V, 105°C, ESR <80 mohm | Main energy storage — upsized for 3.5 A load |
+| C_cer | 47 uF | 1210 X7R (2 x 22 uF) | 16 V | Ripple current handling — paralleled for capacity |
+| D_rect | Schottky, 30 V / 5 A | SMB (DO-214AA) | Vf < 0.45 V at 3.5 A | Upsized from 3 A to 5 A for 3.5 A steady-state |
 
-No output inductor is required — the 220 uF electrolytic plus 22 uF ceramic provides sufficient filtering for the fan motor.
+No output inductor is required — the 470 uF electrolytic plus 47 uF ceramic provides sufficient filtering for the fan motors.
 
-**Ripple estimate:** $\Delta V = I/(C \cdot f) = 2.0 / (22e{-6} \times 65000) \approx 140$ mV pp from ceramic; electrolytic further smooths to ~100 mV pp total. Within 200 mV spec.
+**Ripple estimate:** $\Delta V = I/(C \cdot f) = 3.5 / (47e{-6} \times 65000) \approx 115$ mV pp from ceramic; electrolytic further smooths to ~80 mV pp total. Within 200 mV spec.
 
 ### 3.4 +5 V Logic Rail
 
@@ -281,14 +281,29 @@ This is well within the 100 mV ripple budget. The ceramic capacitor handles the 
 
 ### 4.2 Fan Motor Start-Up
 
-The fan motor draws an inrush current of 3–5x the steady-state current at start-up (~6–10 A for a 2 A fan). The +12 V output cap must handle this:
+With 6 fans, the total inrush at simultaneous start-up would be 3–5x the steady-state current per fan. Worst case: 6 fans x ~5 A inrush each = 30 A — far exceeding the +12 V rail capacity.
 
-$$\Delta V = \frac{I_{inrush} \times t_{start}}{C_{total}} = \frac{10 \times 0.01}{220 \times 10^{-6}} = 455 \text{ V}$$
+**Solution: staggered soft-start sequence.** The controller starts fans sequentially with 200 ms spacing, ramping each fan's PWM duty over 500 ms:
 
-This is clearly excessive — the 220 uF cap cannot support 10 A for 10 ms without significant droop. **Solution: soft-start the fan using a PWM drive from the controller.** The controller ramps fan PWM duty over 500 ms, limiting inrush.
+```
+Fan start sequence:
+  t = 0 ms:     Fan 1 (PFC sidewall push) — ramp 0→30% over 500 ms
+  t = 200 ms:   Fan 2 (PFC sidewall pull) — ramp 0→30% over 500 ms
+  t = 400 ms:   Fan 3 (DAB sidewall push) — ramp 0→30% over 500 ms
+  t = 600 ms:   Fan 4 (DAB sidewall pull) — ramp 0→30% over 500 ms
+  t = 800 ms:   Fan 5 (PFC fin-channel) — ramp 0→30% over 500 ms
+  t = 1000 ms:  Fan 6 (DAB fin-channel) — ramp 0→30% over 500 ms
+  Total sequence: ~1.5 s to all fans at minimum speed
+```
+
+Peak inrush per fan at 30% PWM: ~3 A for ~10 ms. With staggered start, the +12 V rail never sees more than ~5 A transient (one fan inrush + 5 fans at steady state).
+
+$$\Delta V = \frac{I_{inrush} \times t_{pulse}}{C_{total}} = \frac{5 \times 0.01}{470 \times 10^{-6}} = 106 \text{ V}$$
+
+Still significant, but the PWM soft-start limits the actual inrush current to well below this worst-case calculation.
 
 > [!warning] Fan Inrush Current
-> Do not connect the fan directly to the +12 V output. Use the controller's PWM output through a MOSFET to soft-start the fan. The +12 V_FAN rail on P5 should feed through a low-side MOSFET on the controller board, controlled by a PWM signal. This limits inrush and allows variable fan speed control based on temperature. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init]] for fan drive circuit details.
+> Do not connect fans directly to the +12 V output without PWM control. Each fan's +12 V supply feeds through a low-side MOSFET on the controller board, controlled by a PWM signal. The staggered start sequence ensures the +12 V rail and its 470 uF capacitor bank can handle the transient load. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init]] for fan drive circuit details.
 
 ## 5. Output Connector Decoupling
 
@@ -312,7 +327,7 @@ The final line of defense for output noise is a decoupling capacitor placed **at
 | 1 | +5 V | 100 nF C0G + 10 uF X7R | 0603 + 0805 | Within 3 mm of pin 1 pad |
 | 2 | +3.3 V | 100 nF C0G + 10 uF X7R | 0603 + 0805 | Within 3 mm of pin 2 pad |
 | 3 | GND | — | — | Return pin |
-| 4 | +12 V_FAN | 100 nF X7R + 22 uF X7R | 0603 + 1210 | Within 5 mm of pin 4 pad |
+| 4 | +12 V_FAN | 100 nF X7R + 47 uF X7R | 0603 + 1210 | Within 5 mm of pin 4 pad; upsized for 3.5 A load |
 
 ## 6. Design Verification Checklist
 

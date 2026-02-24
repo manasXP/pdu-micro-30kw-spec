@@ -296,8 +296,8 @@ The EMI filter components in Zone A must be arranged to maximize filter attenuat
 
     AC input     ┌─────────────────────────────────────┐
     connector    │                                     │
-    ──Phase A──→ │  CM Choke  →  X-cap  →  CM Choke  →│── to Zone B
-    ──Phase B──→ │  (stage 1)    (DM)     (stage 2)   │   (after
+    ──Phase A──→ │  CM Choke  →  X-cap  →  CM Choke  → │── to Zone B
+    ──Phase B──→ │  (stage 1)    (DM)     (stage 2)    │   (after
     ──Phase C──→ │                                     │    20mm gap)
     ──PE ──────→ │  Y-caps to GND                      │
                  │  (between stages)                   │

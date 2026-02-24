@@ -13,7 +13,7 @@ The 30 kW PDU originally used a **5-board architecture** (see [[00-Board Partiti
 1. **Power Entry (PE-CONT-01)** — 150×120 mm, 2-layer, 4 oz — AC input protection (NTC, bypass relays), DC output isolation (contactor), external connectors
 2. **AC-DC (AC-DC-VPFC-01)** — 250×180 mm, 6-layer, 2 oz — EMI filter, Vienna Rectifier PFC, DC bus caps
 
-These two boards were connected by the **P1b internal harness** — a 3-phase, 60 A wire harness or connector carrying post-NTC/relay AC current from the Power Entry board to the AC-DC board's EMI filter.
+These two boards were connected by the **P1b internal harness** — a 3-phase, 60 A wire harness or connector carrying post-NTC/relay AC from the Power Entry board to the AC-DC board's EMI filter.
 
 ## 2. Motivation for Merger
 
@@ -21,14 +21,14 @@ These two boards were connected by the **P1b internal harness** — a 3-phase, 6
 
 The P1b interface introduced several costs with limited benefit:
 
-| Issue | Impact |
-|-------|--------|
-| Connector cost | ~$8–12 per connector pair (Molex MegaFit or equivalent, 60 A rated) |
-| Harness cost | ~$5–8 per harness (3× 10 AWG wires, crimped terminals, sleeved) |
-| Contact resistance | ~0.3 mΩ per contact × 3 phases × 60² A = **~3.2 W** contact loss |
-| Assembly time | ~5 minutes per unit (wire routing, connector mating, strain relief) |
+| Issue                | Impact                                                                  |
+| -------------------- | ----------------------------------------------------------------------- |
+| Connector cost       | ~$8–12 per connector pair (Molex MegaFit or equivalent, 60 A rated)     |
+| Harness cost         | ~$5–8 per harness (3× 10 AWG wires, crimped terminals, sleeved)         |
+| Contact resistance   | ~0.3 mΩ per contact × 3 phases × 60² A = **~3.2 W** contact loss        |
+| Assembly time        | ~5 minutes per unit (wire routing, connector mating, strain relief)     |
 | Parasitic inductance | ~10–15 nH per wire (200 mm length), adds to EMI filter output impedance |
-| Failure mode | Loose connectors or fretting corrosion under vibration |
+| Failure mode         | Loose connectors or fretting corrosion under vibration                  |
 
 ### 2.2 Merger Benefits
 

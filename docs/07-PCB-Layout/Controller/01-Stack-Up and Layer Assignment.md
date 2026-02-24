@@ -116,7 +116,7 @@ The 3.3 V power plane on L3 is partitioned into regions:
 │    │  island  │  bead     │                   │  │
 │    └──────────┘           └───────────────────┘  │
 │                                                  │
-│              5 V island (CAN transceiver)         │
+│              5 V island (CAN transceiver)        │
 │              ┌────────────┐                      │
 │              │ 5 V local  │                      │
 │              └────────────┘                      │
