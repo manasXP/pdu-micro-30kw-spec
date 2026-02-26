@@ -12,8 +12,8 @@ This workspace documents the design of a **30 kW Power Delivery Unit (PDU)** for
 - **Output:** 150–1000 VDC, 0–100 A, 30 kW constant power
 - **Efficiency:** >96% peak; SiC-based designs preferred (>98%)
 - **Topology:** Vienna Rectifier PFC + 3-Phase Interleaved DAB DC-DC
-- **Controller:** dsPIC33CH512MP506 dual-core (master=DAB, slave=PFC)
-- **Stacking:** 5 modules via CAN bus → 150 kW total
+- **Controller:** 2× MA330049 PIMs (each dsPIC33CH512MP506): PFC PIM on PFC board, DAB PIM on DAB board
+- **Stacking:** 5 modules via CAN-FD bus (2 nodes/module, 10 total) → 150 kW total
 - **Standards:** IEC 61851-23, UL 2202, CE; OCPP 1.6, ISO 15118
 
 ## Repositories
@@ -21,9 +21,8 @@ This workspace documents the design of a **30 kW Power Delivery Unit (PDU)** for
 | Repo | Local Path | GitHub |
 |------|-----------|--------|
 | **pdu-micro-docs** | This workspace (Obsidian vault) | https://github.com/manasXP/pdu-micro-docs |
-| **pdu-micro-firmware** | `~/Documents/pdu-micro-firmware` | https://github.com/manasXP/pdu-micro-firmware |
-
-The firmware repo includes `pdu-micro-docs` as a git submodule at `docs/`.
+| **pdu-pfc-firmware** | `~/Documents/pdu-pfc-firmware` | https://github.com/manasXP/pdu-pfc-firmware |
+| **pdu-dab-firmware** | `~/Documents/pdu-dab-firmware` | https://github.com/manasXP/pdu-dab-firmware |
 
 ## Workspace Structure
 
@@ -35,19 +34,17 @@ The firmware repo includes `pdu-micro-docs` as a git submodule at `docs/`.
 | `sim/` | DAB power transfer and ZVS analysis scripts (Python + SPICE) |
 | `CLAUDE.md` | This file — workspace context for Claude Code |
 
-## Firmware Structure (`~/Documents/pdu-micro-firmware`)
+## Firmware Structure (Two Independent Projects)
 
-| Path | Purpose |
-|------|---------|
-| `src/` | MPLAB X project, main.c, system config |
-| `src/StateMachine/` | 10-state application FSM |
-| `src/Control/` | PFC dq-frame control, DAB phase-shift control, PI controllers |
-| `src/ADC/` | Dual-core ADC pipeline, DMA, software filters |
-| `src/Protection/` | Fault state machine, HS-PWM fault inputs, thermal derating |
-| `src/CAN/` | CAN-FD protocol, master FSM, 5-module stacking |
-| `src/PowerSequence/` | Soft-start (phase-shift ramp), shutdown, light-load mode |
-| `src/Diagnostics/` | UART CLI, fault logging, calibration |
-| `Makefile` | XC16 compiler build (`make all`, `make flash`, `make lint`) |
+**`pdu-pfc-firmware`** — PFC PIM (MA330049 #1):
+- Slave core: PFC dq-frame current control (PG1-PG3, 140 kHz)
+- Master core: System FSM (11 states), bus voltage loop, relay/contactor/fan control, CAN-FD (inter-module master + intra-module to DAB), diagnostics
+
+**`pdu-dab-firmware`** — DAB PIM (MA330049 #2):
+- Master core: DAB phase-shift control (PG1-PG6, 100 kHz), CC/CV loop, DAB FSM (6 states), CAN-FD (intra-module slave)
+- Slave core: Available for high-priority ISR or unused
+
+Both share a common CAN protocol header (`pdu_can_protocol.h`).
 
 ## Working in This Workspace
 
@@ -61,21 +58,23 @@ The firmware repo includes `pdu-micro-docs` as a git submodule at `docs/`.
 
 Key technical domains involved:
 - **Power electronics:** Vienna rectifier / 3-phase PFC (MSCSM120VR1M16CTPAG SiC module), Dual Active Bridge (DAB) DC-DC (24× MSC080SMA120B SiC MOSFETs), phase-shift modulation
-- **Controller:** dsPIC33CH512MP506 dual-core DSC — master core (DAB + system) + slave core (PFC), HS-PWM module (PG1–PG8, 250 ps resolution), MPLAB X + MCC toolchain
+- **Controller:** 2× custom PIM-equivalent (dsPIC33CH512MP506, 51×38.5mm, ~47mm above board, same board for both roles). PFC PIM: slave=PFC current control (PG1-PG3), master=system FSM + CAN. DAB PIM: slave=DAB phase-shift (PG1-PG6), master=CC/CV + CAN. Custom PIM routes all 8 PGs to edge (COTS MA330049 missing PG5). ~$17.50 each @100. MPLAB X + MCC toolchain
 - **Control:** Digital control (DSP/MCU), CC/CV charging modes, soft-start via phase-shift ramp, current sharing
-- **Communications:** CAN-FD bus (inter-module), OCPP 1.6 (cloud), ISO 15118 (vehicle)
+- **Communications:** CAN-FD bus (intra-module PFC↔DAB at 1kHz + inter-module stacking), OCPP 1.6 / ISO 15118 via external SECC
 - **Thermal:** Single ~400×280mm heatsink, forced-air cooling, thermal derating above 55°C
-- **Safety/EMC:** Surge, OVP, OCP, OTP, short-circuit protection; EN 61000-series EMC; internal D-curve 63A MCB on AC-Entry board
+- **Safety/EMC:** Surge, OVP, OCP, OTP, short-circuit protection; EN 61000-series EMC; per-slot D-curve 63A MCB on cabinet backplane
 
-## Board Architecture (4-Board + DIN-Rail PSU, 3U Rack)
+## Board Architecture (3-Board + 2 PIMs + DIN-Rail PSU, Open-Frame Module for Cabinet)
 
 | Board | Designation | Dimensions | Layers | Mounting | Key Functions |
 |-------|------------|------------|--------|----------|---------------|
-| AC-Entry | AC-ENTRY-02 | ~280×130mm | 4L | Vertical, behind rear panel | Power entry (3× HE1AN-Q-DC24V relays, local P6 24V bus), EMI filter (Zone A), MCB, Controller piggyback |
-| PFC | PFC-01 | ~250×180mm | 6L | Heatsink-mounted | Vienna PFC, DC bus caps, output contactor |
-| DC-DC | DAB-01 | 250×180mm | 6L | Heatsink-mounted | 3-phase interleaved DAB converter |
-| Controller | CTRL-01 | 120×100mm | 4L | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC, sensing |
-| DIN-Rail PSU | WDR-120-24 | ~40×125×114mm | — | DIN rail, near rear panel | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to all 4 boards |
+| AC-Entry | AC-ENTRY-04 | ~247×130mm | 4L | Vertical, in cabinet slot | Power entry (3× HE1AN-Q-DC24V relays), EMI filter (MCB moved to cabinet backplane) |
+| PFC | PFC-02 | ~250×180mm | 6L | Heatsink-mounted | Vienna PFC, DC bus caps, output contactor, **PFC PIM** (MA330049 #1), CAN transceiver, fan buck |
+| DAB | DAB-02 | 250×180mm | 6L | Heatsink-mounted | 3-phase interleaved DAB converter, **DAB PIM** (custom PIM-equiv #2, 51×38.5mm), CAN transceiver |
+| ~~Controller~~ | ~~CTRL-01~~ | — | — | **Eliminated** | 2× custom PIM-equiv ($17.50 each, routes all 8 PGs incl PG5) |
+| DIN-Rail PSU | WDR-120-24 | ~40×125×114mm | — | Per-module or cabinet-level | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to 3 boards |
+| Cabinet Backplane | — | 5-slot | — | Cabinet | Per-slot MCBs (D-curve 63A), AC/DC bus distribution, CAN bus, fan tray |
 
-**Enclosure:** 482×320×133.5mm (3U 19" rack-mount)
-**Heatsink:** Single ~400×280mm shared by PFC and DC-DC boards
+**Form factor:** Open-frame module (~440×320×120mm, ~12 kg) for managed cabinet (Architecture A)
+**Cabinet:** 5 slots, per-slot D-curve 63A MCBs, shared fan tray, DC output aggregation (see `docs/13-Cabinet Backplane Design.md`)
+**Heatsink:** Single ~400×280mm shared by PFC and DAB boards (module-level component)

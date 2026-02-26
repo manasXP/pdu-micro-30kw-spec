@@ -21,13 +21,13 @@ This document retains the original dimensional conflict analysis and all three o
 ### 1.1 Dimensional Conflicts (Original Analysis)
 
 **Floor plan overflow:**
-The AC-Entry board (300 x 180 mm) and DC-DC board (250 x 180 mm) exceed the 452 mm internal width in a side-by-side arrangement (300 + 250 = 550 mm) and exceed the 297 mm internal depth if stacked along the y-axis (180 + 180 = 360 mm). Even with the AC-Entry rotated (180 mm along x), the combined x-dimension is 180 + 250 = 430 mm — feasible, but leaves only 22 mm for the P2 bus bar and zero margin for Controller and Aux PSU boards.
+The AC-Entry board (300 x 180 mm) and DAB board (250 x 180 mm) exceed the 452 mm internal width in a side-by-side arrangement (300 + 250 = 550 mm) and exceed the 297 mm internal depth if stacked along the y-axis (180 + 180 = 360 mm). Even with the AC-Entry rotated (180 mm along x), the combined x-dimension is 180 + 250 = 430 mm — feasible, but leaves only 22 mm for the P2 bus bar and zero margin for Controller and Aux PSU boards.
 
 **PCB-heatsink misalignment:**
 The AC-Entry board (300 x 180 mm) does not align with the PFC heatsink (150 x 280 mm). Rotating the AC-Entry to 180 x 300 mm helps (180 mm wide fits above the 150 mm heatsink), but the 300 mm depth exceeds the 297 mm internal dimension by 3 mm.
 
 **Height conflict:**
-A single-tier height stack through the DC-DC zone totals:
+A single-tier height stack through the DAB zone totals:
 
 | Layer | Height (mm) |
 |-------|-------------|
@@ -36,7 +36,7 @@ A single-tier height stack through the DC-DC zone totals:
 | Heatsink base | 8.0 |
 | TIM | 0.25 |
 | Power PCB | 1.8 |
-| DC-DC components (MOSFETs) | 15.0 |
+| DAB components (MOSFETs) | 15.0 |
 | Air gap (minimum) | 5.0 |
 | Controller/Aux PCB + standoffs + components | 17.6 |
 | **Total** | **89.25** |
@@ -58,7 +58,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 |-------|-----------|----------|---------|
 | AC-Entry | ~280 x 130 mm | Vertical, rear panel | Zone P (power entry), Zone A (EMI filter), D-curve 63 A 3-pole MCB |
 | PFC | ~250 x 180 mm | Heatsink-mounted (PFC zone) | Zone B (Vienna PFC), Zone C (DC bus), Zone D (DC output/contactor) |
-| DC-DC | 250 x 180 mm | Heatsink-mounted (DAB zone) | DAB converter (unchanged) |
+| DAB | 250 x 180 mm | Heatsink-mounted (DAB zone) | DAB converter (unchanged) |
 | Controller | 120 x 100 mm | Piggyback on AC-Entry back face | dsPIC33CH512MP506, CAN, PLC (unchanged) |
 | DIN-Rail PSU | ~40 x 125 x 114 mm | DIN rail, near rear panel | Meanwell WDR-120-24, 24V/5A SELV supply (replaces former Aux PSU board) |
 
@@ -72,7 +72,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
     │  │                                                         │ |
     │  │  ═══════ Single Heatsink (~400 × 280 mm) ═══════       │ |
     │  │                                                         │ |
-    │  │  ┌──DC-DC Board──────────┐  P2   ┌──PFC Board──┐       │ |
+    │  │  ┌──DAB Board──────────┐  P2   ┌──PFC Board──┐       │ |
     │  │  │  250 × 180            │ bus   │  250 × 180  │       │ |
     │  │  │  DAB converter        │ bar   │  Vienna PFC │       │ |
     │  │  │                       │       │  Zones B/C/D│       │ |
@@ -108,7 +108,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
     │                                 ║on back║  │  |
     │──────────────────────────────────╠═══════╣  │  |
     │ ┌─ Power comps (15 mm) ─────────┐           │  |
-    │ │══ PFC/DC-DC PCBs (1.8 mm) ════│           │  |
+    │ │══ PFC/DAB PCBs (1.8 mm) ════│           │  |
     │ │── TIM (0.25 mm) ──────────────│           │  |
     │ │## HS BASE (8 mm) #############│           │  |
     │ │|| HS FINS (40 mm) ||||||||||||│           │  |
@@ -128,7 +128,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 | Power density | 1.46 kW/L |
 | 5-module stack | 15U (3U x 5) |
 | Heatsink | Single ~400 x 280 mm (replaces dual PFC + DAB) |
-| Board count | 4 + DIN-rail PSU (AC-Entry, PFC, DC-DC, Controller + WDR-120-24) |
+| Board count | 4 + DIN-rail PSU (AC-Entry, PFC, DAB, Controller + WDR-120-24) |
 | Board changes | AC-Entry split into AC-Entry + PFC; others unchanged |
 | P1b interconnect | Short bus bar, ~80-120 mm, ~5-8 nH |
 | Cost delta | +$10-20/unit (3U enclosure offset by single heatsink savings) |
@@ -165,7 +165,7 @@ After placing the two power boards and two heatsinks, the remaining floor area i
 | Board | Current | Reduced | Change |
 |-------|---------|---------|--------|
 | AC-Entry | 300 x 180 | 280 x 160 | -20 mm each axis |
-| DC-DC | 250 x 180 | 230 x 160 | -20 mm each axis |
+| DAB | 250 x 180 | 230 x 160 | -20 mm each axis |
 | Controller | 120 x 100 | 120 x 100 | unchanged |
 | Aux PSU | 100 x 80 | 100 x 80 | unchanged |
 
@@ -214,7 +214,7 @@ Keeping full-size heatsinks (150 x 280 + 280 x 280 = 430 mm along x, 280 mm alon
 > [!warning] Superseded
 > Option A (3U rack with single heatsink and 5-board architecture) is now recommended. Option C is retained for reference.
 
-**Approach:** Keep the existing 455 x 300 mm footprint. Add 12 mm to enclosure height. Mount Controller and Aux PSU on a shelf bracket above the DC-DC board. Apply minor board trims only (3-5 mm).
+**Approach:** Keep the existing 455 x 300 mm footprint. Add 12 mm to enclosure height. Mount Controller and Aux PSU on a shelf bracket above the DAB board. Apply minor board trims only (3-5 mm).
 
 ### 4.1 Floor Plan (Top View)
 
@@ -225,7 +225,7 @@ Keeping full-size heatsinks (150 x 280 + 280 x 280 = 430 mm along x, 280 mm alon
     [fin fan PFC]                        [fin fan DAB]
     ┌─────────────────────────────────────────────────┐ ^
     │                                                 │ |
-    │  ┌─AC-Entry──┐  P2  ┌──DC-DC────────────────┐   │ |
+    │  ┌─AC-Entry──┐  P2  ┌──DAB─────────────────┐   │ |
     │  │ 177×295   │ 22mm │  247×180              │   │ |
     │  │ (rotated) │ bus  │                       │   │ |
     │  │           │ bar  │  [DC bus input]       │   │ |
@@ -269,7 +269,7 @@ Keeping full-size heatsinks (150 x 280 + 280 x 280 = 430 mm along x, 280 mm alon
 
 **Cons:**
 - Dual heatsinks add assembly complexity and require air baffle between zones
-- Controller/Aux PSU mounted in warm zone above DC-DC (70-85 C ambient)
+- Controller/Aux PSU mounted in warm zone above DAB (70-85 C ambient)
 - Shelf bracket adds serviceability overhead (~5 min per access)
 - 4-board architecture constrains AC-Entry board routing density
 
@@ -292,7 +292,7 @@ Keeping full-size heatsinks (150 x 280 + 280 x 280 = 430 mm along x, 280 mm alon
 | 5-module stack height | 15U | ~11U | **~12U** |
 | Thermal integrity | **Preserved (single HS)** | **Compromised** | Preserved (dual HS) |
 | Airflow architecture | **Rear-to-front, natural baffle** | Cross-flow | Cross-flow + air baffle |
-| Controller thermal zone | **Cool (intake plenum)** | Floor-mounted | Warm (above DC-DC) |
+| Controller thermal zone | **Cool (intake plenum)** | Floor-mounted | Warm (above DAB) |
 | MCB integration | **Yes (DIN-rail on AC-Entry)** | No | No |
 | Serviceability | **Good** | Good | Acceptable (+5 min) |
 
@@ -336,7 +336,7 @@ The vertical mounting eliminates the need for a dedicated air baffle part (previ
 
 The Controller board (120 x 100 mm) piggybacks on the back face of the vertical AC-Entry board, facing into the cool rear intake plenum. This placement provides:
 
-- **Ambient temperature operation** — the Controller sits in the intake airstream at near-ambient temperature, not in the 70-85 C warm zone above the DC-DC board (as in Option C)
+- **Ambient temperature operation** — the Controller sits in the intake airstream at near-ambient temperature, not in the 70-85 C warm zone above the DAB board (as in Option C)
 - **Short S1 harness** — direct connection to AC-Entry board (PFC PWM signals) with ~50 mm flex cable or board-to-board connector
 - **EMC isolation** — the AC-Entry board ground plane shields the Controller from the switching noise of the power boards behind it
 
@@ -451,15 +451,15 @@ Replaces the custom 455 x 300 x 106 mm enclosure (~$75-85). **Net enclosure delt
 | 2 | Apply TIM to PFC zone of heatsink | Left side (~150 x 280 mm area) |
 | 3 | Mount PFC board on heatsink | 4x M3 standoffs + screws; SiC module thermal pads on TIM |
 | 4 | Apply TIM to DAB zone of heatsink | Right side (~250 x 280 mm area) |
-| 5 | Mount DC-DC board on heatsink | 4x M3 standoffs + screws; MOSFET thermal pads on TIM |
+| 5 | Mount DAB board on heatsink | 4x M3 standoffs + screws; MOSFET thermal pads on TIM |
 | 6 | Install P1b bus bar | Bolt AC-Entry output studs to PFC board input studs; torque to 1.5 Nm |
 | 7 | Install DIN rail on rear panel | 2x M4 bolts to rear panel frame |
 | 8 | Snap MCB onto DIN rail | D-curve 63 A, 3-pole |
 | 9 | Mount AC-Entry board on rear panel | Vertical, edge-card guides top and bottom; connect AC input terminals to MCB output |
 | 10 | Mount Controller board on AC-Entry back face | 4x M3 nylon standoffs; board-to-board connector or flex cable for S1 harness |
-| 11 | Install WDR-120-24 DIN-rail PSU | Snap onto DIN rail near rear panel; connect 24V DC bus harness to PFC, DC-DC, and Controller boards |
-| 12 | Connect S2 harness (Controller to DC-DC) | ~150-200 mm routed along heatsink edge |
-| 13 | Connect P2 bus bar (PFC DC output to DC-DC input) | ~22 mm direct connection between adjacent boards |
+| 11 | Install WDR-120-24 DIN-rail PSU | Snap onto DIN rail near rear panel; connect 24V DC bus harness to PFC, DAB, and Controller boards |
+| 12 | Connect S2 harness (Controller to DAB) | ~150-200 mm routed along heatsink edge |
+| 13 | Connect P2 bus bar (PFC DC output to DAB input) | ~22 mm direct connection between adjacent boards |
 | 14 | Connect fan power and PWM cables | Route to front fan mounts |
 | 15 | Connect CAN bus, AC input, and DC output terminals | CAN and AC input on rear panel; DC output on front panel |
 | 16 | Install top cover | 6x M3 screws |

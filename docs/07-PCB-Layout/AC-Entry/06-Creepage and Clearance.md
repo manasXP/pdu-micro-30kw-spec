@@ -8,7 +8,7 @@ status: draft
 
 ## 1. Purpose
 
-This document defines the creepage and clearance requirements for the AC-ENTRY-02 board (~280×130 mm, 4L, 2 oz, vertical mount). With the scope reduction from AC-ENTRY-01, this board contains only **two voltage domains**: AC mains (zones P and A) and PE/control signals (zone MCB, S4 connector). All HV-DC, DC bus, and DC output domains have moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01).
+This document defines the creepage and clearance requirements for the AC-ENTRY-04 board (~247×130 mm, 4L, 2 oz, vertical mount). With the scope reduction from AC-ENTRY-01 and the Architecture A migration (MCB removed to cabinet backplane), this board contains only **two voltage domains**: AC mains (zones P and A) and PE/control signals (S4 connector area). All HV-DC, DC bus, and DC output domains have moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01).
 
 The simplified voltage domain structure eliminates the need for PCB slots and dramatically reduces the creepage analysis complexity compared to the previous 4-domain AC-ENTRY-01 design.
 
@@ -19,7 +19,7 @@ The board contains **two distinct voltage domains**:
 | Domain | Zone(s) | Maximum Voltage | Reference |
 |--------|---------|----------------|-----------|
 | **AC Input (AC-PHASE)** | P, A | 530 VAC RMS (750 Vpk) | Grid mains |
-| **PE / Control (PE-EARTH, LV-CTRL)** | All (PE pours), MCB (signals) | 24 VDC max (SELV) | Chassis ground / protective earth |
+| **PE / Control (PE-EARTH, LV-CTRL)** | All (PE pours), S4 connector area | 24 VDC max (SELV) | Chassis ground / protective earth |
 
 > [!note] No HV-DC Domains
 > Unlike the previous AC-ENTRY-01 design, there are no DC bus (920 V), DC output (1000 V), or switching node domains on this board. All high-voltage DC creepage analysis is now in the [[07-PCB-Layout/PFC/__init|PFC Board]] documentation.
@@ -59,7 +59,7 @@ This is a significant simplification compared to the AC-ENTRY-01 design, which r
 |-----------|---------------|------------------------|------------------------------|--------------------------|
 | **AC-PHASE** | AC_L1, AC_L2, AC_L3 | 10 | 5 (phase-to-phase: 8) | 6.4 |
 | **PE-EARTH** | PE, CHASSIS_GND | — (reference) | 10 | — |
-| **LV-CTRL** | S4_SDA, S4_SCL, S4_nFAULT, LED_DRV, MCB_STATUS | 1.0 | 10 | 0.5 |
+| **LV-CTRL** | S4_SDA, S4_SCL, S4_nFAULT, LED_DRV | 1.0 | 10 | 0.5 |
 | **RELAY-CTRL** | RELAY_DRV_A, RELAY_DRV_B, RELAY_DRV_C, +24V_COIL | 1.0 | 10 | 0.5 |
 
 > [!note] Simplified Net Classes
@@ -76,7 +76,7 @@ With a 4-layer stack-up and only AC-domain voltages:
 | L3 to L4 | Prepreg | 200 | 530 VAC (signal near AC return) | 0.5 |
 
 > [!warning] L3 Signal Routing Near AC Pours
-> Signal traces on L3 (S4 connector, relay control) must maintain 0.5 mm internal clearance from any AC-PHASE copper on L4 beneath them. Route L3 signals in the Zone MCB area where L4 carries only PE/ground connections, not AC phase pours.
+> Signal traces on L3 (S4 connector, relay control) must maintain 0.5 mm internal clearance from any AC-PHASE copper on L4 beneath them. Route L3 signals in the board edge area where L4 carries only PE/ground connections, not AC phase pours.
 
 ## 7. Board Edge Clearances
 
@@ -92,7 +92,7 @@ With a 4-layer stack-up and only AC-domain voltages:
 |------|-----------------|-----------|
 | Zone P (AC pours, NTC pads, relay pads) | **Yes** — AC domain | Prevent tracking at 530 VAC across pollution |
 | Zone A (CM choke pads, X/Y cap pads) | **Yes** — AC domain | Same |
-| Zone MCB (S4 signals, LED pads) | Optional | SELV domain, low voltage |
+| S4 connector area (signals, LED pads) | Optional | SELV domain, low voltage |
 
 Conformal coating (acrylic or polyurethane, 25-75 um) over AC-domain copper effectively increases creepage by providing a pollution barrier. However, all creepage distances are designed for **uncoated** requirements per IEC 62368-1 — the coating provides additional margin only.
 

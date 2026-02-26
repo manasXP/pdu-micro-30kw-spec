@@ -7,7 +7,7 @@ status: draft
 # Power-On Sequence and Inrush Management — 30 kW PDU
 
 > [!summary] Key Numbers
-> Peak inrush (worst-case, 530 VAC, 25°C NTC): **~71 A per phase** through 10 Ω NTC. NTC bypass relay engages at T ≈ 3 s. Total startup to READY: **≤6 s**. Output contactor: 1000 VDC / 100 A rated. Internal MCB: **63 A Type D, 3-pole**. DC-DC stage: DAB (dual active bridge) with phase-shift soft-start.
+> Peak inrush (worst-case, 530 VAC, 25°C NTC): **~71 A per phase** through 10 Ω NTC. NTC bypass relay engages at T ≈ 3 s. Total startup to READY: **≤6 s**. Output contactor: 1000 VDC / 100 A rated. Cabinet per-slot MCB: **63 A Type D, 3-pole** (on cabinet backplane). DC-DC stage: DAB (dual active bridge) with phase-shift soft-start.
 
 ## 1. Design Constraints
 
@@ -23,12 +23,12 @@ From [[__Workspaces/PDU-ST/docs/11-Test-Plan/__init]]:
 | Operating temperature | −30°C to +55°C full load |
 | Standards | IEC 61851-23, UL 2202, CE |
 
-> [!note] Internal MCB
-> A D-curve 63A 3-pole DIN-rail MCB is now integrated on the AC-Entry board (AC-ENTRY-02). The MCB provides overcurrent protection and easily rides through the 75A worst-case NTC inrush (1.2x rated, well below the D-curve 10-20x instantaneous trip threshold of 630-1260A). This replaces the upstream breaker recommendation with an internal component.
+> [!note] Cabinet Per-Slot MCB
+> A D-curve 63A 3-pole MCB is provided on the **cabinet backplane** (one per module slot). The MCB provides overcurrent protection and easily rides through the 75A worst-case NTC inrush (1.2x rated, well below the D-curve 10-20x instantaneous trip threshold of 630-1260A). Previously integrated on the AC-Entry board; now moved to the cabinet as part of Architecture A. See [[13-Architecture A Trade Study]] and [[13-Cabinet Backplane Design]].
 
-### 1.1 Internal MCB
+### 1.1 Per-Slot MCB (Cabinet Backplane)
 
-**Specification: 63 A Type D MCB (miniature circuit breaker), integrated on AC-Entry board (AC-ENTRY-02)**
+**Specification: 63 A Type D MCB (miniature circuit breaker), on cabinet backplane per module slot**
 
 | Parameter | Value | Rationale |
 |-----------|-------|-----------|

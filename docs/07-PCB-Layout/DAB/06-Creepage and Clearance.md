@@ -8,7 +8,7 @@ status: draft
 
 ## 1. Purpose
 
-This document specifies the creepage (surface distance) and clearance (air gap) requirements for the DC-DC DAB converter board. The DC-DC board has the most demanding isolation requirements in the PDU due to the **primary-secondary isolation barrier** (4 kV hipot, reinforced insulation) and the presence of **two independent high-voltage domains** (920V primary, up to 1000V secondary).
+This document specifies the creepage (surface distance) and clearance (air gap) requirements for the DC-DC DAB converter board. The DAB board has the most demanding isolation requirements in the PDU due to the **primary-secondary isolation barrier** (4 kV hipot, reinforced insulation) and the presence of **two independent high-voltage domains** (920V primary, up to 1000V secondary).
 
 ## 2. Applicable Standards
 
@@ -34,7 +34,7 @@ This document specifies the creepage (surface distance) and clearance (air gap) 
 
 ## 3. Voltage Domains and Boundaries
 
-The DC-DC board has four distinct voltage domains:
+The DAB board has four distinct voltage domains:
 
 ```
   ┌────────────────────────────────────────────────────────┐
@@ -403,10 +403,10 @@ For reference, IPC-2221B Table 6-1 (Internal Conductors, B1 class):
 
 ## 13. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board-level isolation requirements
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — Internal layer clearances
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Isolated gate driver slots, barrier signal crossing
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/05-EMI-Aware Layout|EMI-Aware Layout]] — Y-capacitors at barrier, CM current path
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board-level isolation requirements
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — Internal layer clearances
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/03-Gate Driver Layout|Gate Driver Layout]] — Isolated gate driver slots, barrier signal crossing
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/05-EMI-Aware Layout|EMI-Aware Layout]] — Y-capacitors at barrier, CM current path
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/06-Creepage and Clearance|AC-Entry Creepage and Clearance]] — Companion board creepage (simpler — no isolation barrier)
 - [[09-Protection and Safety]] — System-level safety requirements, hipot test specifications
 

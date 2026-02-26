@@ -12,7 +12,7 @@ Design documentation for a **30 kW DC fast-charging power module** intended for 
 | Topology    | Vienna Rectifier PFC + 3-phase interleaved DAB DC-DC        |
 | Controller  | dsPIC33CH512MP506 (dual-core, 200 MHz, HS-PWM)              |
 | Stacking    | 5 modules via CAN bus → 150 kW                              |
-| Form factor | 482 × 320 × 133.5 mm (3U 19" rack), fan-cooled, ~18 kg     |
+| Form factor | Open-frame module (~440 × 320 × 120 mm, ~12 kg) for managed cabinet; 5 modules per cabinet (150 kW) |
 | Standards   | IEC 61851-23, IEC 62368-1, UL 2202, CE, OCPP 1.6, ISO 15118 |
 
 ## Multi-Board Architecture
@@ -21,10 +21,10 @@ The PDU is split into 4 PCBs + a DIN-rail PSU, interconnected by power bus bars,
 
 | Board | Designation | Function | Layers | Size | Mount |
 |-------|-------------|----------|--------|------|-------|
-| **AC-Entry** | AC-ENTRY-02 | AC input protection, EMI filter, DIN-rail MCB; Controller piggyback | 4 | ~280 × 130 mm | Vertical, rear panel |
+| **AC-Entry** | AC-ENTRY-04 | AC input protection, EMI filter (MCB moved to cabinet backplane) | 4 | ~247 × 130 mm | Vertical, in cabinet slot |
 | **PFC** | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG), DC bus caps, DC output contactor | 6 | ~250 × 180 mm | Heatsink, horizontal |
-| **DC-DC** | DAB-01 | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm | Heatsink, horizontal |
-| **Controller** | CTRL-01 | dsPIC33CH512MP506, CAN bus, analog conditioning, OCPP/ISO 15118 | 4 | 120 × 100 mm | Piggyback on AC-Entry |
+| **DAB** | DAB-01 | DAB DC-DC converter — primary bridges, transformers, secondary bridges, series inductors | 6 | 250 × 180 mm | Heatsink, horizontal |
+| ~~**Controller**~~ | ~~CTRL-01~~ | ~~Eliminated — replaced by 2× MA330049 PIMs~~ | — | — | — |
 | **DIN-Rail PSU** | WDR-120-24 | Meanwell 24V/5A/120W centralized SELV supply, feeds 24V DC bus to per-board isolated DC-DC modules | — | ~40 × 125 × 114 mm | DIN rail, near rear panel |
 
 ## Repository Structure
@@ -69,7 +69,7 @@ pdu-docs/
 │       │   └── 06-Creepage and Clearance.md
 │       ├── PFC/                       # Vienna PFC + DC bus + contactor (new)
 │       │   └── __init.md
-│       ├── DC-DC/                     # DAB converter board (7 docs)
+│       ├── DAB/                       # DAB converter board (7 docs)
 │       │   ├── __init.md
 │       │   ├── 01-Stack-Up and Layer Assignment.md
 │       │   ├── 02-Power Loop Analysis.md
@@ -145,9 +145,9 @@ pdu-docs/
 
 The PCB layout section contains **~35 documents** organized by board:
 
-- **AC-Entry Board** (8 docs) — 4-layer 2oz, ~280×130mm vertical, EMI filter, NTC/relay, DIN-rail MCB, Controller piggyback
+- **AC-Entry Board** (8 docs) — 4-layer 2oz, ~247×130mm vertical, EMI filter, NTC/relay (MCB moved to cabinet backplane)
 - **PFC Board** (1 doc) — 6-layer 3oz outer, ~250×180mm, Vienna PFC, DC bus caps, DC output contactor, heatsink-mounted
-- **DC-DC Board** (7 docs) — 6-layer, DAB primary loop (≤8 nH, critical margin), 4 kV primary-secondary isolation
+- **DAB Board** (7 docs) — 6-layer, DAB primary loop (≤8 nH, critical margin), 4 kV primary-secondary isolation
 - **Controller Board** (6 docs) — 4-layer digital, signal integrity, CAN/OCPP/ISO 15118 interfaces
 
 ### Research Notes (`research/`)

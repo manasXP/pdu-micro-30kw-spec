@@ -8,9 +8,9 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 active board projects (
 
 | Project | Board | Description |
 |---------|-------|-------------|
-| `PDU-AC-Entry.PrjPcb` | AC-ENTRY-02 | EMI filter + surge/inrush + DIN-rail MCB (~280×130mm, 4L, vertical) |
+| `PDU-AC-Entry.PrjPcb` | AC-ENTRY-04 | EMI filter + surge/inrush (~247×130mm, 4L, vertical) — MCB moved to cabinet backplane |
 | `PDU-PFC.PrjPcb` | PFC-01 | Vienna PFC (MSCSM120VR1M16CTPAG) + DC bus caps + contactor (~250×180mm, 6L) |
-| `PDU-DC-DC.PrjPcb` | DAB-01 | 3-phase interleaved DAB with 24× SiC MOSFETs (250×180mm, 6L) |
+| `PDU-DAB.PrjPcb` | DAB-01 | 3-phase interleaved DAB with 24× SiC MOSFETs (250×180mm, 6L) |
 | `PDU-Control.PrjPcb` | CTRL-01 | dsPIC33CH512MP506, sensing, gate driver interfaces (120×100mm, 4L) |
 | ~~`PDU-Aux-PSU.PrjPcb`~~ | ~~AUX-PSU-02~~ | **ELIMINATED** — Replaced by distributed power architecture (WDR-120-24 + COTS modules) |
 
@@ -20,7 +20,7 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 active board projects (
 - `AC-Entry-Top` — Top-level block diagram
 - `EMI-Filter` — Common-mode + differential-mode EMI filter
 - `Surge-Inrush` — MOV surge protection, NTC inrush limiter, bypass relay
-- `MCB-Zone` — D-curve 63A 3-pole DIN-rail MCB, DIN rail segment
+- ~~`MCB-Zone`~~ — **REMOVED** (MCB moved to cabinet backplane per Architecture A)
 - `Connectors-AC-Entry` — P1a (AC input), P1b (bus bar to PFC), S4 (Controller relay drives)
 
 ### PFC (7 sheets)
@@ -31,13 +31,13 @@ Open `PDU-Micro.DsnWrk` in Altium Designer to load all 4 active board projects (
 - `DC-Output-Contactor` — 60A contactor, pre-charge resistor, voltage dividers
 - `Connectors-PFC` — P1b (from AC-Entry), P2 (to DC-DC), P3a/P3b (DC output), S1/S5 (Controller)
 
-### DC-DC (8 sheets)
-- `DC-DC-Top` — Top-level block diagram
+### DAB (8 sheets)
+- `DAB-Top` — Top-level block diagram
 - `DAB-Phase-A/B/C` — Full-bridge primary + secondary per phase (8× MSC080SMA120B each)
 - `DAB-Transformers` — 3× planar transformer interface, Ls = 47 µH series inductors
 - `Gate-Drivers-DAB` — 24× isolated gate drivers
 - `Output-Filter` — Output capacitor bank, output contactors
-- `Connectors-DC-DC` — Power bus bars, signal harness
+- `Connectors-DAB` — Power bus bars, signal harness
 
 ### Control (9 sheets)
 - `Control-Top` — Top-level block diagram

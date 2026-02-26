@@ -179,7 +179,7 @@ From [[04-Thermal Budget]] §3.
 
 | Item | Specification | @100 | @500 | Notes |
 |------|--------------|------|------|-------|
-| Main power PCB (AC-DC + DC-DC) | 6-layer, 2 oz/4 oz mixed copper, ~300 x 450 mm, FR4 TG170 | $120.00 | $85.00 | DAB full-bridge layout differs from LLC half-bridge; 24x TO-263-7 footprints |
+| Main power PCB (AC-DC + DAB) | 6-layer, 2 oz/4 oz mixed copper, ~300 x 450 mm, FR4 TG170 | $120.00 | $85.00 | DAB full-bridge layout differs from LLC half-bridge; 24x TO-263-7 footprints |
 | AC-Entry PCB (AC-ENTRY-01) | 6-layer, 3 oz outer copper, 300 x 180 mm, FR4 TG170 | $135.00 | $95.00 | Merged power entry + Vienna PFC; see [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] |
 | S4 signal harness | 8-pin Micro-Fit 3.0, ~150 mm, Controller to AC-Entry | $3.00 | $2.50 | Relay/contactor coil drive + feedback |
 | Controller board | 4-layer, 1 oz copper, ~80 x 100 mm, FR4 | $12.00 | $9.00 | dsPIC33CH pinout (ICSP debug, different crystal/decoupling vs. STM32 SWD) |

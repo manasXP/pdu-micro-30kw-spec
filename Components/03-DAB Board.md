@@ -3,7 +3,7 @@ tags: [pdu-micro, components, dc-dc, dab, sic]
 created: 2026-02-23
 ---
 
-# DC-DC Board Components (DC-DC-01)
+# DAB Board Components (DAB-01)
 
 **Board:** 250 × 180 mm, 6-layer, 2 oz (L1/L2/L5/L6), 1 oz (L3/L4), FR4 TG170, ENIG
 **Topology:** 3-phase interleaved Dual Active Bridge (DAB), 100 kHz fixed, SPS modulation
@@ -65,7 +65,7 @@ created: 2026-02-23
 | Transformer assemblies (×3) | 6 | 18 | $149.70 |
 | Series inductors (×3) | 2 | 6 | $27.00 |
 | DC blocking caps (×3) | 1 | 3 | $3.00 |
-| **DC-DC Total** | **11** | **63** | **$641.70** |
+| **DAB Total** | **11** | **63** | **$641.70** |
 
 | Volume | Board Cost |
 |--------|-----------|
@@ -78,7 +78,7 @@ created: 2026-02-23
 
 | Item | @100 | @500 |
 |------|------|------|
-| DC-DC PCB fab (6L, 2 oz, 250×180 mm) | $120.00 | $85.00 |
+| DAB PCB fab (6L, 2 oz, 250×180 mm) | $120.00 | $85.00 |
 
 ---
 

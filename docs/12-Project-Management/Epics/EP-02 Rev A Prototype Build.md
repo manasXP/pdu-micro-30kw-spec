@@ -76,9 +76,9 @@ This epic covers receiving bare PCBs and components, assembling 5 Rev A prototyp
 | Board | Hand-solder items |
 |-------|-------------------|
 | AC-DC | 6× SiC MOSFETs, 12× SiC diodes, EMI chokes, boost inductors |
-| DC-DC | 6× SiC MOSFETs, 12× SiC diodes, 3× LLC transformers, 3× resonant inductors |
+| DAB | 6× SiC MOSFETs, 12× SiC diodes, 3× LLC transformers, 3× resonant inductors |
 | Power Entry | NTC thermistors, bypass relay, output contactor |
-| Per-board DC-DC modules | QA2403C-R3S modules on PFC/DC-DC boards, Controller regulators |
+| Per-board DC-DC modules | QA2403C-R3S modules on PFC/DAB boards, Controller regulators |
 | Controller | CAN transceiver (if through-hole), test headers |
 
 **Acceptance criteria:**
@@ -119,7 +119,7 @@ This epic covers receiving bare PCBs and components, assembling 5 Rev A prototyp
 | **Depends on** | EP-02-004, EP-01-006 |
 | **Blocks** | EP-02-006 |
 
-**Description:** Mount AC-DC and DC-DC boards to heatsink using thermal pads and mounting screws. Install Controller board on standoffs. Install WDR-120-24 DIN-rail PSU on DIN rail and connect 24V DC bus harness to all boards. Mount fans. Route airflow ducting. Install AC input and DC output connectors on enclosure panel.
+**Description:** Mount AC-DC and DAB boards to heatsink using thermal pads and mounting screws. Install Controller board on standoffs. Install WDR-120-24 DIN-rail PSU on DIN rail and connect 24V DC bus harness to all boards. Mount fans. Route airflow ducting. Install AC input and DC output connectors on enclosure panel.
 
 **Acceptance criteria:**
 - [ ] All boards mechanically secured (screw torque: 0.5 Nm for PCB, 1.0 Nm for heatsink)
@@ -149,7 +149,7 @@ This epic covers receiving bare PCBs and components, assembling 5 Rev A prototyp
 | Controller | 3.3 V rail, MCU current draw, LED blink, JTAG connect |
 | Power Entry | NTC resistance, relay coil drive, contactor coil drive |
 | AC-DC | Gate driver supply rails (18 V / −5 V), bootstrap cap charge |
-| DC-DC | Gate driver supply rails, LLC half-bridge midpoint (no ringing) |
+| DAB | Gate driver supply rails, LLC half-bridge midpoint (no ringing) |
 
 **Acceptance criteria:**
 - [ ] All rails within ±5% of nominal

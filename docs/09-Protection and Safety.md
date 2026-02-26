@@ -38,8 +38,8 @@ This document defines every protection function in the 30 kW PDU, specifying det
 
 ---
 
-> [!note] Internal MCB
-> A D-curve 63A 3-pole MCB on the AC-Entry board provides thermal-magnetic overcurrent protection upstream of the Vienna PFC. The contactor and output protection elements are on the PFC board (PFC-01).
+> [!note] Per-Slot MCB (Cabinet Backplane)
+> A D-curve 63A 3-pole MCB on the **cabinet backplane** (one per module slot) provides thermal-magnetic overcurrent protection upstream of the Vienna PFC. The MCB was formerly on the AC-Entry board; it has moved to the cabinet as part of Architecture A. See [[13-Cabinet Backplane Design]]. The contactor and output protection elements remain on the PFC board (PFC-01).
 
 ## 2. Voltage Protection
 
@@ -184,7 +184,7 @@ As output current hits 100 A, the voltage setpoint is reduced to maintain 30 kW:
 |-----------|-------|-------|
 | Detection | Per-phase current sensor (shunt + INA240 or Hall effect) | ADC-sampled at PFC switching rate |
 | Trip threshold | 66 A peak (110% of 60 A rated) | Per-phase measurement |
-| Response time | <1 ms (software, within PFC control loop) | Hardware backup via upstream MCB (63 A Type D) |
+| Response time | <1 ms (software, within PFC control loop) | Hardware backup via cabinet per-slot MCB (63 A Type D) |
 | Action | Reduce PFC duty cycle; if sustained >100 ms, disable PFC | Soft current limiting first, hard trip second |
 | Recovery | Auto after 5 s | Ramp PFC back to setpoint |
 
@@ -317,7 +317,7 @@ Per IEC 62368-1 for Class I equipment (protective earthing):
 | Parasitic capacitance (heatsink-to-chassis) | <0.5 | Depends on isolation pad (Kapton/SilPad) |
 | CM noise at switching frequency | <0.5 | CM choke attenuates by >40 dB (see [[05-EMI Filter Design]]) |
 | Transformer interwinding capacitance | <0.3 | Faraday shield reduces coupling |
-| DC-DC board parasitic | <0.2 | Via heatsink-to-secondary ground |
+| DAB board parasitic | <0.2 | Via heatsink-to-secondary ground |
 | **Total (worst case)** | **<2.5** | **Margin of 1.0 mA to 3.5 mA limit** |
 
 > [!warning] Y-Capacitor Selection
@@ -352,7 +352,7 @@ Per IEC 62955, DC charging stations must detect DC residual (fault) currents tha
 | Method | Insulation monitoring device (IMD) injecting low-frequency AC test signal | DC-safe measurement, does not interfere with charging | IEC 61557-8 |
 
 > [!note] Implementation
-> The IMD function can be integrated into the controller board using a dedicated IC (e.g., Bender iso685-D or ADI ADUM4190-based isolated measurement). The test signal is injected between output positive and PE, measuring leakage through the cable and vehicle chassis. See [[00-Board Partitioning]] for signal routing between controller and DC-DC boards.
+> The IMD function can be integrated into the controller board using a dedicated IC (e.g., Bender iso685-D or ADI ADUM4190-based isolated measurement). The test signal is injected between output positive and PE, measuring leakage through the cable and vehicle chassis. See [[00-Board Partitioning]] for signal routing between controller and DAB boards.
 
 ---
 
@@ -429,7 +429,7 @@ Per IEC 60664-1 and IEC 62368-1, at PD 2, Material Group IIIb:
 | CAN bus / signal to mains | 750 Vpk | Reinforced | 10.0 | 16.0 |
 
 > [!warning] PCB Layout Requirement
-> The primary-to-secondary clearance of 14 mm and creepage of 25 mm dictate the transformer bobbin design and the isolation barrier on the DC-DC board. This cannot be achieved with standard PCB routing — a physical slot or board edge cutout is required. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] for implementation details.
+> The primary-to-secondary clearance of 14 mm and creepage of 25 mm dictate the transformer bobbin design and the isolation barrier on the DAB board. This cannot be achieved with standard PCB routing — a physical slot or board edge cutout is required. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] for implementation details.
 
 ### 7.2 Hipot (Dielectric Withstand) Test Requirements
 

@@ -12,7 +12,7 @@ This document defines the EMI-aware layout strategies for the DC-DC DAB (Dual Ac
 
 ## 2. EMI Source Identification
 
-### 2.1 Primary EMI Sources on the DC-DC Board
+### 2.1 Primary EMI Sources on the DAB Board
 
 | Source | Mechanism | Frequency Range | Severity |
 |--------|-----------|-----------------|----------|
@@ -179,7 +179,7 @@ I_Ls_rms ≈ I_Ls_peak × duty_factor ≈ 28 × 0.85 ≈ 24 A RMS (per phase)
 Unlike an LLC resonant tank, the DAB series inductor does not carry high circulating current beyond the load current. The current waveform is trapezoidal rather than sinusoidal, with a simpler EMI spectrum (no resonant ringing). However, the abrupt current transitions at phase-shift boundaries produce broadband noise that must be contained by the power loop layout.
 
 > [!note] Power Transfer Loop vs. Commutation Loop
-> Do not confuse the DAB power transfer loop with the commutation loop. The **commutation loop** (analyzed in [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]]) is the high-frequency path during switching transitions and must be minimized to <8 nH. The **power transfer loop** (C_bus → H-bridge → Ls → TX primary → return) carries the trapezoidal load current and can tolerate more inductance — the extra PCB inductance adds a negligible fraction to the 47 µH series inductor.
+> Do not confuse the DAB power transfer loop with the commutation loop. The **commutation loop** (analyzed in [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]]) is the high-frequency path during switching transitions and must be minimized to <8 nH. The **power transfer loop** (C_bus → H-bridge → Ls → TX primary → return) carries the trapezoidal load current and can tolerate more inductance — the extra PCB inductance adds a negligible fraction to the 47 µH series inductor.
 
 ## 5. Transformer Common-Mode Current
 
@@ -393,10 +393,10 @@ Include the following test provisions on the PCB:
 
 ## 11. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board summary
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Commutation loop inductance (drives dV/dt)
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Isolation barrier, signal routing
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier physical dimensions
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board summary
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]] — Commutation loop inductance (drives dV/dt)
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/03-Gate Driver Layout|Gate Driver Layout]] — Isolation barrier, signal routing
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier physical dimensions
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/05-EMI-Aware Layout|AC-Entry EMI-Aware Layout]] — Input-side EMI strategies
 - [[09-Protection and Safety]] — EMC compliance requirements, earth leakage limits
 

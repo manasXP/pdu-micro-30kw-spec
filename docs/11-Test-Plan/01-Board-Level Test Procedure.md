@@ -85,12 +85,12 @@ status: draft
 | 31 | DUT mounting plate | Aluminum plate with standoff holes matching all 4 boards | 1 |
 | 32 | Bus bar set (P2) | Laminated Cu, 2 mm, tin-plated, matching [[00-Board Partitioning]] §4.3 | 1 |
 | 33 | Signal harness S1 | 12-pin Molex Pico-Lock, Controller → AC-Entry, shielded | 1 |
-| 34 | Signal harness S2 | 16-pin Molex Pico-Lock, Controller → DC-DC, shielded (12 DAB PWM + V_OUT_SENSE + I_OUT_SENSE + FAULT_DAB + GND) | 1 |
+| 34 | Signal harness S2 | 16-pin Molex Pico-Lock, Controller → DAB, shielded (12 DAB PWM + V_OUT_SENSE + I_OUT_SENSE + FAULT_DAB + GND) | 1 |
 | 35 | Signal harness S3 | DB-9 or M12, CAN bus + termination | 1 |
 | 36 | Signal harness S4 | 6-pin Molex Micro-Fit 3.0, Controller → AC-Entry (Zone P, relay drives) | 1 |
 | 37 | ~~Power harness P1b~~ | *(Eliminated — Zone P → Zone A is now on-board copper pour on AC-Entry board)* | — |
-| 38 | Power harness P3a | 2 × 8 AWG, DC-DC → AC-Entry (Zone P) | 1 |
-| 39 | 24V DC bus harness (P6) | Molex Micro-Fit 3.0, daisy-chain, WDR-120-24 → PFC / DC-DC / Controller | 1 |
+| 38 | Power harness P3a | 2 × 8 AWG, DAB → AC-Entry (Zone P) | 1 |
+| 39 | 24V DC bus harness (P6) | Molex Micro-Fit 3.0, daisy-chain, WDR-120-24 → PFC / DAB / Controller | 1 |
 | 40 | ~~Power harness P5~~ | *(Eliminated — 24V bus replaced dedicated Aux PSU outputs)* | — |
 | 41 | Fuses (AC input) | 80 A, 600 VAC, fast-blow (one per phase) | 3 |
 | 42 | Fuse (DC output) | 125 A, 1000 VDC, fast-blow | 1 |
@@ -143,7 +143,7 @@ status: draft
   (via variac)       │                                      │
                      │ +24V / GND ─────────────────────────▶ 24V DC Bus
                      │                                      │  │
-                     │ DC OK relay ─────▶ DMM               │  ├─▶ PFC DC-DC module (QA2403C-R3S)
+                     │ DC OK relay ─────▶ DMM               │  ├─▶ PFC gate drive module (QA2403C-R3S)
                      │                                      │  │    +18V ─▶ 36 Ω / 10W load
                      │                                      │  │    −5V  ─▶ 25 Ω / 1W load
                      │                                      │  │
@@ -220,11 +220,11 @@ status: draft
                      └──────────────────────────────────────┘
 ```
 
-### 2.5 DC-DC Board — Standalone
+### 2.5 DAB Board — Standalone
 
 ```
                      ┌──────────────────────────────────────┐
-                     │        DC-DC BOARD (DUT)             │
+                     │        DAB BOARD (DUT)               │
                      │                                      │
   HV DC Supply  ────▶│ P2 (DC_BUS+, DC_BUS−)                │
   (0–920 VDC)        │  via bus bar + fuse                  │
@@ -257,7 +257,7 @@ status: draft
        │ 80A fuses (×3)
        ▼
  ┌─────────────────────────────┐   P2 bus   ┌──────────┐
- │        AC-Entry Board      │ ═════════▶ │  DC-DC   │
+ │        AC-Entry Board      │ ═════════▶ │  DAB     │
  │  Zone P       │   Zone A   │  bar       │  Board   │
  │ (Power Entry) │(Vienna PFC)│            │          │──▶ P3a
  │  P1a ◀── AC   │  on-board  │            └────┬─────┘
@@ -383,7 +383,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Boa
 Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distributed power modules section)
 
 > [!note] Architecture change
-> The former AUX-PSU-02 board (custom flyback from 920 VDC bus) has been replaced by a Meanwell WDR-120-24 DIN-rail PSU feeding a 24V DC bus, with per-board isolated DC-DC modules generating local rails: PFC board (QA2403C-R3S: +18V/−5V), DC-DC board (3× QA2403C-R3S: +18V/−5V), Controller board (+5V, +3.3V, +12V).
+> The former AUX-PSU-02 board (custom flyback from 920 VDC bus) has been replaced by a Meanwell WDR-120-24 DIN-rail PSU feeding a 24V DC bus, with per-board isolated DC-DC modules generating local rails: PFC board (QA2403C-R3S: +18V/−5V), DAB board (3× QA2403C-R3S: +18V/−5V), Controller board (+5V, +3.3V, +12V).
 
 #### 3.2.1 Visual Inspection
 
@@ -391,7 +391,7 @@ Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distribu
 |:----:|--------|-----------|---------------|--------|
 | AX-V01 | Inspect WDR-120-24 DIN-rail mounting and AC input wiring | Visual | PSU snapped firmly onto DIN rail, AC wiring torqued, strain relief present | ☐ P / ☐ F |
 | AX-V02 | Inspect 24V DC bus harness connections to all boards | Visual | All P6 connectors seated, polarity correct, cable ties secured | ☐ P / ☐ F |
-| AX-V03 | Inspect per-board DC-DC module solder joints (QA2403C-R3S on PFC and DC-DC boards) | 10× magnifier | No cold joints, correct orientation, all pins wetted | ☐ P / ☐ F |
+| AX-V03 | Inspect per-board DC-DC module solder joints (QA2403C-R3S on PFC and DAB boards) | 10× magnifier | No cold joints, correct orientation, all pins wetted | ☐ P / ☐ F |
 | AX-V04 | Inspect LM393 UV comparator circuits on gate drive rails | 10× magnifier | Correct orientation, divider resistors match BOM values | ☐ P / ☐ F |
 | AX-V05 | Verify Controller board DC-DC modules (+5V, +3.3V, +12V regulators) | Visual | Correct placement, decoupling caps present | ☐ P / ☐ F |
 
@@ -400,7 +400,7 @@ Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distribu
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
 | AX-P01 | Apply AC mains to WDR-120-24 input. Measure 24V output at PSU terminals, no load | DMM | 24.0 V ±2% (23.5–24.5 V) | ___ V |
-| AX-P02 | Connect all board loads (PFC + DC-DC + Controller). Measure 24V bus under full load (~3.5 A) | DMM | 23.5–24.5 V (regulation within ±2%) | ___ V |
+| AX-P02 | Connect all board loads (PFC + DAB + Controller). Measure 24V bus under full load (~3.5 A) | DMM | 23.5–24.5 V (regulation within ±2%) | ___ V |
 | AX-P03 | Measure 24V bus ripple under full load | Oscilloscope, AC-coupled, 20 MHz BW | <150 mV pk-pk | ___ mV pp |
 | AX-P04 | Verify WDR-120-24 power LED and DC OK relay output | Visual + DMM | LED lit, DC OK relay closed (24V present) | ☐ P / ☐ F |
 
@@ -409,7 +409,7 @@ Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distribu
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
 | AX-F01 | PFC board: measure QA2403C-R3S outputs (+18V gate drive, −5V gate bias) under rated load | DMM | +18 V ±5% (17.1–18.9 V), −5 V ±5% (−4.75 to −5.25 V) | +18V: ___ V, −5V: ___ V |
-| AX-F02 | DC-DC board: measure all 3× QA2403C-R3S outputs (+18V/−5V per phase) under rated load | DMM | All six rails within ±5% | Phase A: +18V ___ V, −5V ___ V; Phase B: +18V ___ V, −5V ___ V; Phase C: +18V ___ V, −5V ___ V |
+| AX-F02 | DAB board: measure all 3× QA2403C-R3S outputs (+18V/−5V per phase) under rated load | DMM | All six rails within ±5% | Phase A: +18V ___ V, −5V ___ V; Phase B: +18V ___ V, −5V ___ V; Phase C: +18V ___ V, −5V ___ V |
 | AX-F03 | Controller board: measure +5V, +3.3V, +12V rails under rated load | DMM | +5.0 V ±2%, +3.3 V ±2%, +12.0 V ±5% | +5V: ___ V, +3.3V: ___ V, +12V: ___ V |
 | AX-F04 | Measure output ripple on +18V gate drive rail (any board) | Oscilloscope, AC-coupled, short ground lead | <100 mV pk-pk | ___ mV pp |
 | AX-F05 | Measure output ripple on +3.3V logic rail | Oscilloscope, short ground lead | <30 mV pk-pk | ___ mV pp |
@@ -419,7 +419,7 @@ Reference: [[Components/07-Total Component Cost|Total Component Cost]] (distribu
 | Step | Action | Instrument / Settings | Pass Criteria | Record |
 |:----:|--------|----------------------|---------------|--------|
 | AX-U01 | Ramp 24V bus down slowly using bench supply. Record voltage at which LM393 UV comparator trips on PFC board +18V rail | Bench supply (replacing WDR-120-24), oscilloscope on comparator output | Trip at +18V rail ≈ 13 V (UVLO threshold, ±1 V) | Trip: ___ V |
-| AX-U02 | Repeat AX-U01 for DC-DC board +18V rails (3 phases) | Same | Same threshold, all 3 phases trip within ±0.5 V of each other | Phase A: ___ V, Phase B: ___ V, Phase C: ___ V |
+| AX-U02 | Repeat AX-U01 for DAB board +18V rails (3 phases) | Same | Same threshold, all 3 phases trip within ±0.5 V of each other | Phase A: ___ V, Phase B: ___ V, Phase C: ___ V |
 | AX-U03 | Verify UV comparator output disables gate driver enable pin | Oscilloscope on gate driver enable + comparator output | Gate driver output goes tri-state within <10 µs of UV trip | ☐ P / ☐ F |
 
 #### 3.2.5 Protection Tests
@@ -578,9 +578,9 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Boa
 
 ---
 
-### 3.5 DC-DC Board (DAB DC-DC Converter)
+### 3.5 DAB Board (DAB DC-DC Converter)
 
-Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]], [[02-Magnetics Design]] (DAB), [[06-Firmware Architecture]] §4
+Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board]], [[02-Magnetics Design]] (DAB), [[06-Firmware Architecture]] §4
 
 #### 3.5.1 Visual Inspection
 
@@ -631,7 +631,7 @@ Reference: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]], 
 | DC-F02 | DAB regulation at V_bus = 920 V, V_out = 1000 V, 30 kW (full rated) | Power analyzer | V_out = 1000 V ±0.5%, I_out = 30 A, η measured | V_out: ___ V, η: ___% |
 | DC-F03 | DAB regulation at V_bus = 920 V, V_out = 300 V, 30 kW (100 A) — constant power point | Power analyzer | V_out = 300 V ±1%, I_out = 100 A | V_out: ___ V, I_out: ___ A |
 | DC-F04 | Efficiency at V_bus = 920 V, V_out = 800 V, 30 kW | Power analyzer | η ≥ 97.5% (per [[04-Thermal Budget]] DAB target) | η: ___% |
-| DC-F05 | Phase current balance: measure series inductor current in each of 3 phases at 30 kW | 3× Rogowski coils + oscilloscope | Phase currents balanced within ±2% (per DC-DC board design target) | I_A: ___ A, I_B: ___ A, I_C: ___ A |
+| DC-F05 | Phase current balance: measure series inductor current in each of 3 phases at 30 kW | 3× Rogowski coils + oscilloscope | Phase currents balanced within ±2% (per DAB board design target) | I_A: ___ A, I_B: ___ A, I_C: ___ A |
 | DC-F06 | ZVS verification: capture V_DS of primary and secondary MOSFET at turn-on, verify voltage = 0 before gate rises | Oscilloscope (HV probe + gate probe) | V_DS < 50 V at gate turn-on (ZVS achieved) on both primary and secondary bridges at all rated operating points | ☐ P / ☐ F |
 | DC-F07 | Primary and secondary overshoot measurement: capture V_DS peak at turn-off at 920 V bus, 30 kW. Check all 24 MOSFETs (sample representative switches per phase) | Oscilloscope (HV probe, single-shot, full BW) | V_DS_peak ≤ 1100 V (margin to 1200 V rating) | V_DS_pk: ___ V |
 
@@ -757,7 +757,7 @@ Measure end-to-end efficiency (AC input to DC output, including all boards and h
 | Distributed Power (WDR-120-24 + DC-DC modules) | | | | | ☐ PASS / ☐ FAIL |
 | Controller | | | | | ☐ PASS / ☐ FAIL |
 | AC-Entry — Zone A (VPFC-01) | | | | | ☐ PASS / ☐ FAIL |
-| DC-DC (DAB-01) | | | | | ☐ PASS / ☐ FAIL |
+| DAB (DAB-01) | | | | | ☐ PASS / ☐ FAIL |
 | **System Integration** | | | | | ☐ PASS / ☐ FAIL |
 
 ### 5.3 Sign-Off
@@ -840,7 +840,7 @@ Before touching any board or conductor after power-off:
 | [[06-Firmware Architecture]] | HS-PWM map, ADC channels, CAN frames, fault inputs |
 | [[04-Thermal Budget]] | Loss allocation, temperature limits per component |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry Board]] | AC-ENTRY-01: Zone P (power entry) + Zone A (Vienna PFC) references |
-| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board]] | DAB board references |
+| [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board]] | DAB board references |
 | [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller Board]] | Controller board references |
 | [[Components/07-Total Component Cost\|Total Component Cost]] | Distributed power system (WDR-120-24 + per-board DC-DC modules) |
 | [[Commissioning Procedure]] | Field-level commissioning (post-lab verification) |

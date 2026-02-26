@@ -205,7 +205,7 @@ The secondary H-bridge gate drivers use the same MSC080SMA120B MOSFETs as the pr
 
 ### 6.1 The Barrier Concept
 
-The DC-DC board has a unique layout challenge not present on the AC-Entry board: the **primary-secondary isolation barrier**. This barrier provides:
+The DAB board has a unique layout challenge not present on the AC-Entry board: the **primary-secondary isolation barrier**. This barrier provides:
 
 - **4 kV hipot test** withstand (per IEC 61851-23)
 - **Reinforced insulation** classification
@@ -385,9 +385,9 @@ No external anti-parallel diodes are typically needed for DAB topology with MSC0
 
 ## 12. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board-level context
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Power loop interaction with gate loop
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier and driver creepage
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board-level context
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]] — Power loop interaction with gate loop
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier and driver creepage
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/03-Gate Driver Layout|AC-Entry Gate Driver Layout]] — Similar isolated gate driver layout approach
 - [[04-SiC Device Thermal Parameters]] — MOSFET gate charge and switching characteristics
 

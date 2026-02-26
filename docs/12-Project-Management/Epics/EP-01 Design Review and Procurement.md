@@ -176,7 +176,7 @@ This epic closes the design phase and initiates procurement of long-lead items. 
 | **Depends on** | EP-01-001, EP-01-002 |
 | **Blocks** | EP-02-001 |
 
-**Description:** Consolidate complete BOM across all 4 boards + DIN-rail PSU (AC-Entry, PFC, DC-DC, Controller) per [[07-BOM and Cost Analysis]]. Verify all line items have part numbers, quantities for 5+1 units, and at least one alternate for critical parts. Generate POs for remaining components (passives, connectors, MCU, misc).
+**Description:** Consolidate complete BOM across all 4 boards + DIN-rail PSU (AC-Entry, PFC, DAB, Controller) per [[07-BOM and Cost Analysis]]. Verify all line items have part numbers, quantities for 5+1 units, and at least one alternate for critical parts. Generate POs for remaining components (passives, connectors, MCU, misc).
 
 **Acceptance criteria:**
 - [ ] BOM exported as CSV with columns: RefDes, MPN, Qty, Unit Cost, Vendor, Lead Time, Alternate
@@ -220,7 +220,7 @@ This epic closes the design phase and initiates procurement of long-lead items. 
 **Description:** Final layout review per [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] documentation. Verify creepage/clearance (25 mm primary-secondary, 16 mm output-PE), power loop inductance (PFC < 10 nH, LLC < 8 nH), thermal pad placement, copper pour connectivity, and DFM rules.
 
 **Acceptance criteria:**
-- [ ] Creepage/clearance measurement report for AC-DC and DC-DC boards
+- [ ] Creepage/clearance measurement report for AC-DC and DAB boards
 - [ ] Power loop inductance estimated (field solver or Q3D extraction)
 - [ ] Thermal via arrays verified under all power devices
 - [ ] DFM check passed (min trace width, drill sizes, solder mask expansion)

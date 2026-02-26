@@ -8,13 +8,13 @@ status: draft
 
 ## 1. Purpose
 
-This document defines the 4-layer PCB stack-up for the AC-ENTRY-02 board (~280×130 mm, vertical mount), including copper weights, dielectric thicknesses, zone-by-zone copper assignments, and IPC-2152 trace width calculations. The board carries only AC-domain components (zones P, A, and MCB) — all PFC power stage content has moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01).
+This document defines the 4-layer PCB stack-up for the AC-ENTRY-04 board (~247×130 mm, vertical mount), including copper weights, dielectric thicknesses, zone-by-zone copper assignments, and IPC-2152 trace width calculations. The board carries only AC-domain components (zones P and A) — the former Zone MCB has been removed (MCB moved to cabinet backplane, see [[13-Architecture A Trade Study]]).
 
 The stack-up is designed to support:
 
 - **60 A AC input** in Zones P and A (2 oz outer layers)
 - **Continuous unbroken L2 ground plane** for EMI shielding and return paths
-- **Signal routing** for relay control, MCB interface, and S4 connector on L3
+- **Signal routing** for relay control and S4 connector on L3
 
 ## 2. Layer Stack-Up
 
@@ -69,14 +69,10 @@ At 2 oz, three 60 A AC phase pours fit within the 130 mm board width with adequa
 | L3 | (unused or minimal) | — | — | — |
 | L4 | AC Phase C (post-filter) | >=35 mm | 60 A | 2 oz, CM choke connections |
 
-### 4.3 Zone MCB — Circuit Breaker Interface (~40 mm)
+### ~~4.3 Zone MCB — REMOVED~~
 
-| Layer | Net | Pour Width | Current | Notes |
-|-------|-----|-----------|---------|-------|
-| L1 | MCB terminal connections | >=30 mm | 60 A | 2 oz, if MCB is in series with AC path |
-| L2 | GND (continuous) | Full zone | — | — |
-| L3 | S4 connector traces, LED indicators | Signal width | mA | Control/status signals |
-| L4 | MCB return / PE connections | As needed | — | — |
+> [!warning] Zone MCB Eliminated (Architecture A)
+> The MCB zone (~40 mm) has been removed. Board shrinks from ~280mm to ~247mm. MCB overcurrent protection is now at the cabinet backplane. See [[13-Architecture A Trade Study]].
 
 ## 5. L2 Ground Plane Rules
 
@@ -94,23 +90,23 @@ The L2 ground plane must remain **continuous and unbroken** across all three zon
 ## 6. Cross-Section Detail
 
 ```
-Layer    Cu Wt    Thickness         Zone P          Zone A          Zone MCB
-─────    ─────    ─────────         ──────          ──────          ────────
-L1 TOP   2 oz     70 um           Ph A, Ph B      Ph A, Ph B      MCB terminals
-                                   (60A each)      (post-filter)   (60A)
+Layer    Cu Wt    Thickness         Zone P          Zone A
+─────    ─────    ─────────         ──────          ──────
+L1 TOP   2 oz     70 um           Ph A, Ph B      Ph A, Ph B
+                                   (60A each)      (post-filter)
 
-Prepreg           200 um          ────────────────────────────────────────────
+Prepreg           200 um          ──────────────────────────────
 
-L2 GND   1 oz     35 um           ═══════════ CONTINUOUS GROUND PLANE ══════
+L2 GND   1 oz     35 um           ═══ CONTINUOUS GROUND PLANE ══
 
-Core              800 um          ────────────────────────────────────────────
+Core              800 um          ──────────────────────────────
 
-L3 SIG   1 oz     35 um           Relay ctrl      (unused)        S4 signals
-                                   NTC bypass                      LED indicators
+L3 SIG   1 oz     35 um           Relay ctrl      (unused)
+                                   NTC bypass
 
-Prepreg           200 um          ────────────────────────────────────────────
+Prepreg           200 um          ──────────────────────────────
 
-L4 BOT   2 oz     70 um           Phase C         Phase C         PE connections
+L4 BOT   2 oz     70 um           Phase C         Phase C
                                    (60A, 35mm)     (post-filter)
 ```
 

@@ -124,27 +124,10 @@ Post-relay AC current flows through the EMI filter (CM choke and X/Y capacitor n
 | P1b bus bar pads | >=35 mm pour width, bolted connection | 60 A per phase output to PFC board |
 | CM choke to P1b distance | Minimize (<50 mm) | Reduce post-filter trace length |
 
-## 5. Current Path 4 — MCB Interface (Zone MCB)
+## ~~5. Current Path 4 — MCB Interface — REMOVED~~
 
-### 5.1 Path Description
-
-The miniature circuit breaker (MCB) provides over-current protection. It is in series with the AC path:
-
-```
-    From Zone A (EMI filter output)
-         |
-         +-- MCB terminals (series protection)
-         |
-         +-- P1b bus bar pads (or direct to relay)
-```
-
-### 5.2 Layout Requirements
-
-| Rule | Requirement | Rationale |
-|------|-------------|-----------|
-| MCB terminal pads | >=35 mm pour width | 60 A continuous |
-| MCB contact resistance | Per MCB datasheet | Typically <1 m-ohm |
-| MCB mounting | Through-hole or panel-mount with PCB terminal connections | Mechanical robustness |
+> [!warning] MCB Path Eliminated (Architecture A)
+> The MCB has been removed from the AC-Entry board. EMI filter output now connects directly to P1b bus bar pads. Per-module overcurrent protection is provided by the cabinet backplane. See [[13-Architecture A Trade Study]].
 
 ## 6. Resistive Loss Budget
 

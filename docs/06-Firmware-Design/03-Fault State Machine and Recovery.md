@@ -1,5 +1,5 @@
 ---
-tags: [PDU, firmware, fault-handling, protection, thermal-derate, dsPIC33CH]
+tags: [PDU, firmware, fault-handling, protection, thermal-derate, dsPIC33CH, dual-PIM]
 created: 2026-02-22
 ---
 
@@ -7,6 +7,15 @@ created: 2026-02-22
 
 > [!note] Scope
 > This document covers **firmware fault classification, detection, recovery logic, thermal derating, and fault logging**. For hardware protection thresholds and comparator-to-PWM fault routing, see [[06-Firmware Architecture]] §7. For insulation coordination, hipot, surge immunity, and safety compliance, see [[09-Protection and Safety]]. For thermal budget and junction temperature limits, see [[04-Thermal Budget]].
+
+> [!important] Dual-PIM Fault Architecture
+> Each PDU module contains two independent PIMs (PFC PIM and DAB PIM), each with its own dsPIC33CH512MP506. Fault propagation works at two levels:
+> - **Intra-PIM (MSI):** Within each PIM, the slave core communicates faults to the master core via MSI mailbox (same as before).
+> - **Inter-PIM (CAN):** Between PIMs, fault propagation uses the intra-module CAN bus:
+>   - PFC PIM fault → CAN broadcast to DAB PIM → DAB PIM disables its outputs
+>   - DAB PIM fault → CAN report to PFC PIM → PFC PIM decides system-level response
+>
+> The **PFC PIM is the system-level fault authority** — it decides whether a DAB fault requires full system shutdown or can be handled locally.
 
 ---
 
@@ -22,43 +31,49 @@ created: 2026-02-22
 
 ## 2. Fault Source Registry
 
-| ID | Fault Name | Source | Severity | Detection Latency | PWM Fault Input | Notes |
-|----|-----------|--------|----------|-------------------|-----------------|-------|
-| 0x01 | PFC_OCP_HW | Comparator → shunt | Critical | < 200 ns | FLT1 via PGxFPCIL | Cycle-by-cycle in normal, latch if persistent |
-| 0x02 | DAB_OCP_HW | FLT pin → CT | Critical | < 200 ns | FLT2 via PGxFPCIL | Resonant current exceeds 2× rated peak |
-| 0x03 | VBUS_OVP_HW | Comparator → divider | Critical | < 1 us | FLT3 via PGxFPCIH | V_bus > 966 V (920 × 1.05) |
-| 0x04 | VOUT_OVP_HW | Comparator → divider | Critical | < 1 us | FLT4 via PGxFPCIH | V_out > 1050 V |
-| 0x05 | GROUND_FAULT | External RCD relay | Critical | 10 ms | — | Residual current > 30 mA |
-| 0x06 | PFC_OCP_SW | ISR: I_phase > 70 A | Major | 1 PWM period | — | Software current limit exceeded |
-| 0x07 | DAB_OCP_SW | ISR: I_out > 105 A | Major | 1 sample | — | Output current limit exceeded |
-| 0x08 | VBUS_OVP_SW | ISR: V_bus > 940 V | Major | 1 ms | — | Below HW threshold but above FW limit |
-| 0x09 | VBUS_UVP | ISR: V_bus < 600 V | Major | 1 ms | — | Bus collapsed — DAB disabled |
-| 0x0A | VOUT_UVP | ISR: V_out < V_ref − 50 V | Warning | 20 ms | — | Output voltage droop |
-| 0x0B | PLL_TIMEOUT | Main: t > 2 s in PLL_LOCK | Major | 2 s | — | Grid absent or distorted |
-| 0x0C | PFC_START_TIMEOUT | Main: t > 5 s in SOFT_START_PFC | Major | 5 s | — | PFC failed to reach V_bus target |
-| 0x0D | DAB_START_TIMEOUT | Main: t > 5 s in SOFT_START_DAB | Major | 5 s | — | DAB failed to reach V_out target |
-| 0x0E | SHUTDOWN_TIMEOUT | Main: t > 3 s in SHUTDOWN | Critical | 3 s | — | Controlled shutdown failed |
-| 0x0F | OTP_SIC | ADC: T_SiC > 115°C | Critical | 10 ms | — | SiC junction over-temperature shutdown |
-| 0x10 | OTP_MAG | ADC: T_mag > 140°C | Critical | 10 ms | — | Magnetics over-temperature shutdown |
-| 0x11 | OTP_SIC_WARN | ADC: T_SiC > 100°C | Warning | 10 ms | — | Thermal derate begins |
-| 0x12 | OTP_MAG_WARN | ADC: T_mag > 120°C | Warning | 10 ms | — | Thermal derate begins |
-| 0x13 | OTP_AMB_WARN | ADC: T_amb > 55°C | Warning | 100 ms | — | Ambient thermal derate |
-| 0x14 | CAN_TIMEOUT_50 | Main: no cmd > 50 ms | Warning | 50 ms | — | Derate to 50% |
-| 0x15 | CAN_TIMEOUT_200 | Main: no cmd > 200 ms | Major | 200 ms | — | → SHUTDOWN |
-| 0x16 | CAN_BUSOFF | ECAN error state | Major | Immediate | — | CAN bus-off recovery |
-| 0x17 | AUX_12V_UV | ADC: V_12V < 11.4 V | Critical | 100 ms | — | +12V buck output under-voltage — fan/relay supply lost |
-| 0x18 | PHASE_LOSS | PLL: freq deviation > 5 Hz | Major | 20 ms | — | Grid phase lost |
-| 0x19 | DAB_DESAT | Gate driver DESAT output | Critical | < 1 us | FLT2 via PGxFPCIL | Gate driver desaturation detected on active secondary bridge |
-| 0x1A | AUX_3V3_UV | ADC: V_3V3 < 3.0V | Critical | 100 ms | — | +3.3V logic rail under-voltage — MCU/ADC integrity lost |
-| 0x1B | AUX_3V3_OV | ADC: V_3V3 > 3.6V | Critical | 100 ms | — | +3.3V logic rail over-voltage — component damage risk |
-| 0x1C | AUX_5V_UV | ADC: V_5V < 4.5V | Major | 100 ms | — | +5V CAN supply under-voltage — comms degraded |
-| 0x1D | AUX_5V_OV | ADC: V_5V > 5.5V | Major | 100 ms | — | +5V CAN supply over-voltage — transceiver stress |
-| 0x1E | AUX_12V_OV | ADC: V_12V > 13.2V | Major | 100 ms | — | +12V fan supply over-voltage (ADC saturates ~13.5V) |
-| 0x1F | AUX_24V_UV | ADC: V_24V < 20V (AN12) | Critical | 100 ms | — | 24V bus under-voltage — WDR-120-24 output lost |
-| 0x20 | AUX_24V_OV | ADC: V_24V > 28V (AN12) | Major | 100 ms | — | 24V bus over-voltage — PSU regulation fault |
+| ID | Fault Name | Source PIM | Severity | Detection Latency | PWM Fault Input | Notes |
+|----|-----------|------------|----------|-------------------|-----------------|-------|
+| 0x01 | PFC_OCP_HW | PFC PIM | Critical | < 200 ns | FLT1 via PGxFPCIL | Cycle-by-cycle in normal, latch if persistent |
+| 0x02 | DAB_OCP_HW | DAB PIM | Critical | < 200 ns | FLT2 via PGxFPCIL | Resonant current exceeds 2× rated peak |
+| 0x03 | VBUS_OVP_HW | PFC PIM | Critical | < 1 us | FLT3 via PGxFPCIH | V_bus > 966 V (920 × 1.05) |
+| 0x04 | VOUT_OVP_HW | DAB PIM | Critical | < 1 us | FLT4 via PGxFPCIH | V_out > 1050 V |
+| 0x05 | GROUND_FAULT | PFC PIM | Critical | 10 ms | — | Residual current > 30 mA |
+| 0x06 | PFC_OCP_SW | PFC PIM | Major | 1 PWM period | — | Software current limit exceeded |
+| 0x07 | DAB_OCP_SW | DAB PIM | Major | 1 sample | — | Output current limit exceeded |
+| 0x08 | VBUS_OVP_SW | PFC PIM | Major | 1 ms | — | Below HW threshold but above FW limit |
+| 0x09 | VBUS_UVP | PFC PIM | Major | 1 ms | — | Bus collapsed — DAB disabled |
+| 0x0A | VOUT_UVP | DAB PIM | Warning | 20 ms | — | Output voltage droop |
+| 0x0B | PLL_TIMEOUT | PFC PIM | Major | 2 s | — | Grid absent or distorted |
+| 0x0C | PFC_START_TIMEOUT | PFC PIM | Major | 5 s | — | PFC failed to reach V_bus target |
+| 0x0D | DAB_START_TIMEOUT | DAB PIM | Major | 5 s | — | DAB failed to reach V_out target |
+| 0x0E | SHUTDOWN_TIMEOUT | PFC PIM | Critical | 3 s | — | Controlled shutdown failed |
+| 0x0F | OTP_SIC | PFC or DAB PIM | Critical | 10 ms | — | SiC junction over-temperature shutdown |
+| 0x10 | OTP_MAG | PFC or DAB PIM | Critical | 10 ms | — | Magnetics over-temperature shutdown |
+| 0x11 | OTP_SIC_WARN | PFC or DAB PIM | Warning | 10 ms | — | Thermal derate begins |
+| 0x12 | OTP_MAG_WARN | PFC or DAB PIM | Warning | 10 ms | — | Thermal derate begins |
+| 0x13 | OTP_AMB_WARN | PFC PIM | Warning | 100 ms | — | Ambient thermal derate |
+| 0x14 | CAN_TIMEOUT_50 | PFC PIM | Warning | 50 ms | — | Derate to 50% (inter-module CAN) |
+| 0x15 | CAN_TIMEOUT_200 | PFC PIM | Major | 200 ms | — | → SHUTDOWN (inter-module CAN) |
+| 0x16 | CAN_BUSOFF | PFC or DAB PIM | Major | Immediate | — | CAN bus-off recovery |
+| 0x17 | AUX_12V_UV | PFC PIM | Critical | 100 ms | — | +12V buck output under-voltage — fan/relay supply lost |
+| 0x18 | PHASE_LOSS | PFC PIM | Major | 20 ms | — | Grid phase lost |
+| 0x19 | DAB_DESAT | DAB PIM | Critical | < 1 us | FLT2 via PGxFPCIL | Gate driver desaturation detected on active secondary bridge |
+| 0x1A | AUX_3V3_UV | PFC PIM | Critical | 100 ms | — | +3.3V logic rail under-voltage — MCU/ADC integrity lost |
+| 0x1B | AUX_3V3_OV | PFC PIM | Critical | 100 ms | — | +3.3V logic rail over-voltage — component damage risk |
+| 0x1C | AUX_5V_UV | PFC PIM | Major | 100 ms | — | +5V CAN supply under-voltage — comms degraded |
+| 0x1D | AUX_5V_OV | PFC PIM | Major | 100 ms | — | +5V CAN supply over-voltage — transceiver stress |
+| 0x1E | AUX_12V_OV | PFC PIM | Major | 100 ms | — | +12V fan supply over-voltage (ADC saturates ~13.5V) |
+| 0x1F | AUX_24V_UV | PFC PIM | Critical | 100 ms | — | 24V bus under-voltage — WDR-120-24 output lost |
+| 0x20 | AUX_24V_OV | PFC PIM | Major | 100 ms | — | 24V bus over-voltage — PSU regulation fault |
+| **0x21** | **INTER_PIM_CAN_TIMEOUT** | **PFC or DAB PIM** | **Critical** | **50 ms** | **—** | **CAN timeout between PFC and DAB PIMs within same module. 50 ms → DAB shutdown. Distinct from inter-module CAN timeout (0x14/0x15).** |
 
 > [!info] PWM Fault Pin Mapping
 > Hardware fault inputs FLT1–FLT4 are mapped to PWM generator fault-combinator inputs via the **PGxFPCIL** (low byte) and **PGxFPCIH** (high byte) registers. Each PG can independently select which FLT pins participate in its fault response. This replaces the HRTIM FLT1–FLT5 mapping used in the previous STM32G474 design.
+
+> [!info] Fault Origin by PIM
+> **PFC PIM faults:** 0x01, 0x03, 0x05, 0x06, 0x08, 0x09, 0x0B, 0x0C, 0x18 (PFC power stage + grid-side faults), 0x17, 0x1A–0x20 (aux voltage monitoring on Controller board, which is part of PFC PIM domain).
+> **DAB PIM faults:** 0x02, 0x04, 0x07, 0x0D, 0x19 (DAB power stage + output-side faults).
+> **Either PIM:** 0x0F–0x12 (SiC/magnetics thermal — each PIM monitors its own temperatures), 0x16, 0x21 (CAN bus faults).
 
 ---
 
@@ -79,8 +94,10 @@ created: 2026-02-22
                           │  1. HS-PWM outputs → idle       │
                           │     (OVRCON on both cores)      │
                           │  2. Log fault to ring buffer    │
-                          │  3. Broadcast on CAN            │
-                          │  4. Classify severity           │
+                          │  3. CAN fault to other PIM      │
+                          │  4. Broadcast on inter-module   │
+                          │     CAN (PFC PIM only)          │
+                          │  5. Classify severity           │
                           └─────┬───────────────┬───────────┘
                                 │               │
                      severity=0 │               │ severity=1
@@ -202,20 +219,21 @@ typedef struct __attribute__((packed)) {
     uint32_t timestamp_ms;   /* System tick at fault time (4 bytes) */
     uint8_t  fault_id;       /* Fault ID from registry (1 byte) */
     uint8_t  severity;       /* 0=Critical, 1=Major, 2=Warning (1 byte) */
+    uint8_t  source_pim;     /* 0=PFC PIM, 1=DAB PIM (1 byte) */
     uint16_t v_bus_x10;      /* V_bus × 10 at fault time (2 bytes) */
     uint16_t i_out_x10;      /* I_out × 10 at fault time (2 bytes) */
     uint8_t  t_sic;          /* SiC temperature °C (1 byte) */
     uint8_t  retry_count;    /* Retry attempt number (1 byte) */
-} FaultLogEntry_t;           /* Total: 12 bytes */
+} FaultLogEntry_t;           /* Total: 13 bytes (padded to 14) */
 ```
 
 ### 5.2 Ring Buffer in Flash
 
 | Parameter | Value |
 |-----------|-------|
-| Entry size | 12 bytes |
+| Entry size | 14 bytes (13 + 1 pad) |
 | Buffer depth | 256 entries |
-| Total flash | 3,072 bytes (3 kB) |
+| Total flash | 3,584 bytes (~3.5 kB) |
 | Flash page | Dedicated NVM page × 2 (double-buffered for wear leveling) |
 | Write endurance | ~10,000 cycles per page → 2.56 M fault entries lifetime |
 | NVM programming | dsPIC33CH NVM controller — row-erase then word-write sequence |
@@ -238,28 +256,35 @@ static FaultLog_t g_fault_log;  /* RAM shadow; flushed to NVM on write */
 
 ## 6. Pseudocode
 
-### 6.1 `Fault_Enter()`
+### 6.1 `Fault_Enter()` — PFC PIM
 
-Called from `App_SM_Run()` when a fault flag is detected.
+Called from `App_SM_Run()` on the PFC PIM when a fault flag is detected. The PFC PIM is the system-level fault authority.
 
-> [!important] Dual-Core Coordination
-> On the dsPIC33CH, PFC PWM generators run on the slave core and DAB generators on the master core (or vice versa depending on partitioning). If the slave core detects a PFC fault, it disables its local PG outputs via OVRCON and signals the master core via the **MSI (Master-Slave Interface)** mailbox. The master then decides the system-level response (e.g., whether to also shut down the DAB stage). Similarly, a DAB fault on the master triggers an MSI notification to the slave to disable PFC.
+> [!important] Dual-PIM Fault Coordination
+> Within each PIM, the dual-core MSI fault path works the same as before (slave core faults communicated to master core via MSI mailbox within that PIM). Between PIMs, fault propagation uses CAN:
+> - **PFC PIM `Fault_Enter()`:** disables local PFC outputs AND sends CAN fault command to DAB PIM
+> - **DAB PIM `Fault_Enter()`:** disables local DAB outputs AND sends CAN fault report to PFC PIM
 
 ```c
-void Fault_Enter(uint8_t fault_id)
+/* ===== PFC PIM: Fault_Enter() ===== */
+void PFC_Fault_Enter(uint8_t fault_id)
 {
     /* 1. Immediate output disable — write OVRCON registers on both cores */
-    PWM_DisableAllOutputs();         /* Master-side PGs */
-    MSI_SendCommand(MSI_CMD_FAULT);  /* Signal slave core to disable its PGs */
+    PWM_DisableAllOutputs();         /* PFC PIM master-side PGs (PG1-PG3) */
+    MSI_SendCommand(MSI_CMD_FAULT);  /* Signal PFC PIM slave core to disable its PGs */
 
-    /* 2. Classify severity */
+    /* 2. Send CAN fault command to DAB PIM — force DAB shutdown */
+    CAN_Send_DAB_FaultCmd(fault_id); /* PFC→DAB_CMD.fault = fault_id */
+
+    /* 3. Classify severity */
     uint8_t severity = Fault_GetSeverity(fault_id);
 
-    /* 3. Log to ring buffer */
+    /* 4. Log to ring buffer */
     FaultLogEntry_t entry = {
         .timestamp_ms = TMR_GetSystemTick(),
         .fault_id     = fault_id,
         .severity     = severity,
+        .source_pim   = PIM_PFC,
         .v_bus_x10    = (uint16_t)(ADC_Read_VbusFilt() * 10.0f),
         .i_out_x10    = (uint16_t)(ADC_Read_IoutFilt() * 10.0f),
         .t_sic        = (uint8_t)ADC_Read_TSiC(),
@@ -267,10 +292,10 @@ void Fault_Enter(uint8_t fault_id)
     };
     FaultLog_Write(&entry);
 
-    /* 4. Broadcast fault on CAN */
+    /* 5. Broadcast fault on inter-module CAN */
     CAN_SendFault(fault_id, severity);
 
-    /* 5. Set state */
+    /* 6. Set state */
     if (severity == 0) {
         /* Critical: latch — no auto-recovery */
         g_fault_latched = true;
@@ -286,9 +311,109 @@ void Fault_Enter(uint8_t fault_id)
 }
 ```
 
-### 6.2 `Fault_Recovery_Check()`
+### 6.2 `Fault_Enter()` — DAB PIM
 
-Called every 1 kHz tick while in `APP_FAULT` state.
+Called from `App_SM_Run()` on the DAB PIM when a local DAB fault is detected.
+
+```c
+/* ===== DAB PIM: Fault_Enter() ===== */
+void DAB_Fault_Enter(uint8_t fault_id)
+{
+    /* 1. Immediate output disable — write OVRCON registers on both cores */
+    PWM_DisableAllOutputs();         /* DAB PIM master-side PGs (PG4-PG8) */
+    MSI_SendCommand(MSI_CMD_FAULT);  /* Signal DAB PIM slave core to disable its PGs */
+
+    /* 2. Send CAN fault report to PFC PIM — PFC PIM decides system response */
+    CAN_Send_PFC_FaultReport(fault_id); /* DAB→PFC_STATUS.fault = fault_id */
+
+    /* 3. Classify severity */
+    uint8_t severity = Fault_GetSeverity(fault_id);
+
+    /* 4. Log to local ring buffer */
+    FaultLogEntry_t entry = {
+        .timestamp_ms = TMR_GetSystemTick(),
+        .fault_id     = fault_id,
+        .severity     = severity,
+        .source_pim   = PIM_DAB,
+        .v_bus_x10    = (uint16_t)(ADC_Read_VbusFilt() * 10.0f),
+        .i_out_x10    = (uint16_t)(ADC_Read_IoutFilt() * 10.0f),
+        .t_sic        = (uint8_t)ADC_Read_TSiC(),
+        .retry_count  = g_retry_count,
+    };
+    FaultLog_Write(&entry);
+
+    /* 5. Set local state — DAB PIM enters fault state
+     *    PFC PIM will decide whether to also shut down PFC stage */
+    if (severity == 0) {
+        g_fault_latched = true;
+        State_Transition(APP_FAULT);
+    } else if (severity == 1) {
+        g_fault_latched = false;
+        g_retry_count++;
+        g_fault_cooldown_start = TMR_GetSystemTick();
+        State_Transition(APP_FAULT);
+    }
+}
+```
+
+### 6.3 PFC PIM: Handle DAB Fault Report
+
+When the PFC PIM receives a fault report from the DAB PIM via CAN, it decides the system-level response:
+
+```c
+/* ===== PFC PIM: Process DAB fault report received via CAN ===== */
+void PFC_HandleDABFault(uint8_t dab_fault_id)
+{
+    uint8_t severity = Fault_GetSeverity(dab_fault_id);
+
+    /* Log the remote fault locally with DAB PIM source tag */
+    FaultLogEntry_t entry = {
+        .timestamp_ms = TMR_GetSystemTick(),
+        .fault_id     = dab_fault_id,
+        .severity     = severity,
+        .source_pim   = PIM_DAB,
+        .v_bus_x10    = (uint16_t)(ADC_Read_VbusFilt() * 10.0f),
+        .i_out_x10    = 0,  /* PFC PIM may not have I_out reading */
+        .t_sic        = (uint8_t)ADC_Read_TSiC(),
+        .retry_count  = g_retry_count,
+    };
+    FaultLog_Write(&entry);
+
+    /* Broadcast on inter-module CAN */
+    CAN_SendFault(dab_fault_id, severity);
+
+    /* System-level decision */
+    if (severity == 0) {
+        /* Critical DAB fault → shut down entire module */
+        PFC_Fault_Enter(FAULT_SHUTDOWN_TIMEOUT);  /* trigger PFC shutdown too */
+    } else if (severity == 1) {
+        /* Major DAB fault → initiate orderly shutdown sequence */
+        State_Transition(APP_SHUTDOWN);
+    }
+    /* severity == 2: warning only — PFC continues, DAB PIM handles locally */
+}
+```
+
+### 6.4 DAB PIM: Handle PFC Fault Command
+
+When the DAB PIM receives a fault command from the PFC PIM via CAN:
+
+```c
+/* ===== DAB PIM: Process PFC fault command received via CAN ===== */
+void DAB_HandlePFCFaultCmd(uint8_t pfc_fault_id)
+{
+    /* PFC PIM has authority — immediately disable all DAB outputs */
+    PWM_DisableAllOutputs();
+    MSI_SendCommand(MSI_CMD_FAULT);
+
+    /* Log and enter fault state */
+    DAB_Fault_Enter(pfc_fault_id);
+}
+```
+
+### 6.5 `Fault_Recovery_Check()`
+
+Called every 1 kHz tick while in `APP_FAULT` state. On the PFC PIM, recovery restarts from PLL_LOCK. On the DAB PIM, recovery waits for PFC PIM CAN enable.
 
 ```c
 #define FAULT_RETRY_MAX      3
@@ -311,9 +436,14 @@ void Fault_Recovery_Check(void)
     uint32_t elapsed = TMR_GetSystemTick() - g_fault_cooldown_start;
     if (elapsed >= FAULT_COOLDOWN_MS) {
         if (g_retry_count <= FAULT_RETRY_MAX) {
-            /* Attempt restart from PLL_LOCK */
-            PLL_Start();
-            State_Transition(APP_PLL_LOCK);
+            /* PFC PIM: restart from PLL_LOCK
+             * DAB PIM: restart to WAIT_PFC_ENABLE (waits for CAN enable) */
+            #if defined(PIM_IS_PFC)
+                PLL_Start();
+                State_Transition(APP_PLL_LOCK);
+            #elif defined(PIM_IS_DAB)
+                State_Transition(APP_WAIT_PFC_ENABLE);
+            #endif
         } else {
             /* Exhausted retries: latch */
             g_fault_latched = true;
@@ -323,7 +453,7 @@ void Fault_Recovery_Check(void)
 }
 ```
 
-### 6.3 `Thermal_Derate_Calc()`
+### 6.6 `Thermal_Derate_Calc()`
 
 Called every 1 kHz tick while in `APP_DERATE` (or `APP_RUN` to check entry condition).
 
@@ -443,6 +573,7 @@ static const uint8_t fault_severity_table[] = {
     [FAULT_AUX_12V_OV]        = 1,     /* Major — fan supply OV, recoverable */
     [FAULT_AUX_24V_UV]        = 0,     /* Critical — 24V bus lost, all aux power compromised */
     [FAULT_AUX_24V_OV]        = 1,     /* Major — 24V bus OV, PSU regulation fault */
+    [FAULT_INTER_PIM_CAN_TIMEOUT] = 0, /* Critical — intra-module PIM-to-PIM CAN lost */
 };
 
 uint8_t Fault_GetSeverity(uint8_t fault_id)
@@ -454,14 +585,56 @@ uint8_t Fault_GetSeverity(uint8_t fault_id)
 
 ---
 
-## 8. CAN Fault Diagnostic Read-Out
+## 8. Inter-PIM CAN Timeout Detection
+
+The intra-module CAN link between PFC PIM and DAB PIM is monitored with a 50 ms heartbeat. If either PIM fails to receive a heartbeat from the other within 50 ms, fault 0x21 (`INTER_PIM_CAN_TIMEOUT`) is raised.
+
+```c
+#define INTER_PIM_HEARTBEAT_PERIOD_MS  10   /* Send heartbeat every 10 ms */
+#define INTER_PIM_CAN_TIMEOUT_MS       50   /* Fault if no heartbeat for 50 ms */
+
+void InterPIM_CAN_Monitor(void)  /* called at 1 kHz from main loop */
+{
+    static uint32_t last_heartbeat_rx = 0;
+    static uint32_t last_heartbeat_tx = 0;
+    uint32_t now = TMR_GetSystemTick();
+
+    /* Send heartbeat */
+    if ((now - last_heartbeat_tx) >= INTER_PIM_HEARTBEAT_PERIOD_MS) {
+        CAN_Send_PIM_Heartbeat();
+        last_heartbeat_tx = now;
+    }
+
+    /* Check for received heartbeat (updated in CAN Rx ISR) */
+    if (g_inter_pim_heartbeat_received) {
+        last_heartbeat_rx = now;
+        g_inter_pim_heartbeat_received = false;
+    }
+
+    /* Timeout check */
+    if ((now - last_heartbeat_rx) > INTER_PIM_CAN_TIMEOUT_MS) {
+        #if defined(PIM_IS_DAB)
+            /* DAB PIM: immediate shutdown — cannot operate without PFC PIM */
+            DAB_Fault_Enter(FAULT_INTER_PIM_CAN_TIMEOUT);
+        #elif defined(PIM_IS_PFC)
+            /* PFC PIM: initiate orderly shutdown (DAB may be dead) */
+            PFC_Fault_Enter(FAULT_INTER_PIM_CAN_TIMEOUT);
+        #endif
+    }
+}
+```
+
+---
+
+## 9. CAN Fault Diagnostic Read-Out
 
 The fault log can be read out over CAN using diagnostic frames. See [[05-CAN Master and Module Stacking]] §6 for the full diagnostic frame specification.
 
 **Summary:**
 - Request: Master sends `DIAG_READ_FAULT_LOG` with start index
-- Response: Module sends 4 entries per frame (48 bytes) until buffer exhausted
+- Response: Module sends 4 entries per frame (56 bytes with source_pim field) until buffer exhausted
 - Clear: Master sends `DIAG_CLEAR_FAULTS` to reset the fault log write index
+- Both PIMs maintain independent fault logs; the PFC PIM consolidates DAB PIM faults via CAN for unified read-out
 
 ---
 
@@ -471,7 +644,7 @@ The fault log can be read out over CAN using diagnostic frames. See [[05-CAN Mas
 - [[09-Protection and Safety]] — OVP/OCP/OTP thresholds, insulation coordination, safety compliance
 - [[04-Thermal Budget]] — SiC junction temperatures, magnetics temperatures, cooling system design
 - [[01-Application State Machine]] — FAULT and DERATE state transitions (this sub-folder)
-- [[05-CAN Master and Module Stacking]] — Diagnostic CAN frames (this sub-folder)
+- [[05-CAN Master and Module Stacking]] — Diagnostic CAN frames, inter-module and intra-module PIM-to-PIM CAN protocol (this sub-folder)
 - [[03-DAB Power Transfer Analysis]] — DAB operating point verification and power transfer curves
 
 ---
@@ -484,3 +657,4 @@ The fault log can be read out over CAN using diagnostic frames. See [[05-CAN Mas
 | 0.2 | 2026-02-23 | Manas Pradhan | Migrate from STM32G474/HRTIM/LLC to dsPIC33CH/HS-PWM/DAB: rename LLC faults to DAB, add DAB_DESAT (0x19), replace HRTIM FLT1-5 with PWM FLT1-4 via PGxFPCIL/H, dual-core fault coordination via MSI, NVM flash log, update cross-references |
 | 0.3 | 2026-02-24 | Manas Pradhan | Added per-rail aux voltage fault codes: AUX_3V3_UV (0x1A), AUX_3V3_OV (0x1B), AUX_5V_UV (0x1C), AUX_5V_OV (0x1D), AUX_12V_OV (0x1E); updated severity lookup table |
 | 0.4 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: renamed 0x17 to AUX_12V_UV, added 24V bus fault codes 0x1F/0x20. Gate drive faults now detected by on-board LM393 UV comparators. |
+| 0.5 | 2026-02-26 | Manas Pradhan | Dual-PIM architecture: fault propagation now via CAN between PIMs (not MSI between cores on different chips). Split Fault_Enter() into PFC PIM and DAB PIM variants. PFC PIM is system-level fault authority. Added Source PIM column to fault registry, source_pim field to fault log entry. Added fault 0x21 INTER_PIM_CAN_TIMEOUT (50 ms, Critical). Added inter-PIM CAN heartbeat monitor. DAB PIM faults report to PFC PIM for system-level decision. |

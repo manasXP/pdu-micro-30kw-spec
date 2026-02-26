@@ -44,7 +44,7 @@ This document defines the 6-layer PCB stack-up for the DC-DC DAB (Dual Active Br
 
 ### 2.2 Layer Assignment Table
 
-| Layer | Name | Weight | Primary Function (DC-DC Board) |
+| Layer | Name | Weight | Primary Function (DAB Board) |
 |-------|------|--------|-------------------------------|
 | L1 | Top Power | 2 oz | Primary H-bridge copper pours, secondary H-bridge pours, bus bar landing pads, series inductor pads |
 | L2 | Continuous GND | 2 oz | **Unbroken** ground reference plane. Primary GND and secondary GND are separate — connected only at a single star point or through isolation barrier |
@@ -143,7 +143,7 @@ Each of the 3 phases occupies approximately **80 mm × 80 mm** in the primary H-
 > Each DAB phase uses 4 MOSFETs on the primary (Q1–Q4) and 4 on the secondary (Q5–Q8), totalling **8 MOSFETs per phase** and **24 MOSFETs** for all three phases. All MOSFETs are MSC080SMA120B 1200V SiC in TO-247 package. This is double the 12-MOSFET count of an LLC half-bridge topology and must be accounted for in area allocation, thermal design, and gate driver count (~12 isolated drivers total, one per H-bridge leg).
 
 > [!tip] Phase Symmetry
-> All three phases must be **mirror-symmetric** in layout. Use KiCad's "Replicate Layout" feature: design Phase A completely, then replicate to Phase B and Phase C with identical component placement and routing. This ensures matched parasitic inductances and balanced current sharing. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] for inductance matching requirements.
+> All three phases must be **mirror-symmetric** in layout. Use KiCad's "Replicate Layout" feature: design Phase A completely, then replicate to Phase B and Phase C with identical component placement and routing. This ensures matched parasitic inductances and balanced current sharing. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]] for inductance matching requirements.
 
 ## 4. Transformer Cutout / Mounting
 
@@ -172,7 +172,7 @@ The transformer mounting strategy is the single biggest board-level mechanical d
 | Disadvantage | Larger footprint, higher profile, limited power handling |
 
 > [!note] Decision Pending
-> The transformer mounting method is tracked as an open issue in [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]]. Either approach must maintain the **4 kV primary-secondary isolation** requirement. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] for isolation barrier requirements around the transformer.
+> The transformer mounting method is tracked as an open issue in [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]]. Either approach must maintain the **4 kV primary-secondary isolation** requirement. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage and Clearance]] for isolation barrier requirements around the transformer.
 
 ## 5. IPC-2152 Trace and Pour Sizing
 
@@ -294,7 +294,7 @@ Resistive loss check:
 | L6 | Transformer secondary pin pads (or planar winding traces) |
 
 > [!warning] Isolation Barrier — All Layers
-> **No copper on any layer** may cross the primary-secondary isolation barrier except through the transformer itself. This includes L2 GND, L3/L4 signal, and L5 power. The barrier must be maintained on all 6 layers as a continuous PCB slot or keep-out zone. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] for detailed barrier requirements.
+> **No copper on any layer** may cross the primary-secondary isolation barrier except through the transformer itself. This includes L2 GND, L3/L4 signal, and L5 power. The barrier must be maintained on all 6 layers as a continuous PCB slot or keep-out zone. See [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage and Clearance]] for detailed barrier requirements.
 
 ### 7.4 DAB Secondary H-Bridge Zone (140–190 mm)
 
@@ -326,16 +326,16 @@ Resistive loss check:
 | Minimum trace spacing (signal) | 0.15 mm | Fabrication capability |
 | Minimum via hole | 0.3 mm | Standard drill |
 | Minimum annular ring | 0.15 mm | IPC Class 2 |
-| Minimum pour-to-pour gap | 0.20 mm (same net), creepage-dependent (different net) | See [[07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage]] |
+| Minimum pour-to-pour gap | 0.20 mm (same net), creepage-dependent (different net) | See [[07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage]] |
 | Solder mask expansion | 0.05 mm per side | Standard |
 | Board edge clearance | 0.5 mm (copper), 1.0 mm (component) | Mechanical |
 
 ## 9. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board summary and design targets
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Why switching node pour area is minimized
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/04-Thermal Layout|Thermal Layout]] — Thermal via specifications and heatsink interface
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier dimensions
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board summary and design targets
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]] — Why switching node pour area is minimized
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/04-Thermal Layout|Thermal Layout]] — Thermal via specifications and heatsink interface
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/06-Creepage and Clearance|Creepage and Clearance]] — Isolation barrier dimensions
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/01-Stack-Up and Layer Assignment|AC-Entry Stack-Up]] — Identical stack-up for fabrication standardization
 
 ---

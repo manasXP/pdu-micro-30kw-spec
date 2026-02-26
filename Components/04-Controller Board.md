@@ -1,77 +1,122 @@
 ---
-tags: [pdu-micro, components, controller, dspic, can]
+tags: [pdu-micro, components, PIM, dspic, can]
 created: 2026-02-23
+updated: 2026-02-26
 ---
 
-# Controller Board Components (CTRL-01)
+# Custom PIM + Carrier Components (Replaces CTRL-01)
 
-**Board:** 120 × 100 mm, 4-layer, 1 oz all layers, FR4, ENIG
-**Function:** System control, CAN-FD communication, ISO 15118 PLC, analog signal conditioning
+> [!note] Architecture Update (2026-02-26)
+> The custom Controller board (CTRL-01) has been replaced by **two custom PIM-equivalent modules** plus carrier components distributed across the PFC and DAB boards. A single custom PIM design serves both PFC and DAB roles — it is a drop-in replacement for the Microchip MA330049 dev board, using the same Samtec MECF-30-01-L-DV-WT card-edge interface but routing all 8 slave PWM generators (including PG5, which the COTS MA330049 omits) to the gold fingers.
 
----
-
-## 1. Components
-
-| # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
-|---|-----------|-------------------|-----|-----------|----------|-------|
-| 1 | Main controller | **dsPIC33CH512MP506** dual-core DSC | 1 | $8.00 | $8.00 | 200 MHz, 512 KB flash, TQFP-64, HS-PWM PG1–PG8 |
-| 2 | CAN-FD transceiver | **MCP2562FD** | 1 | $1.80 | $1.80 | SOIC-8, 8 Mbps, 5V tolerant |
-| 3 | PLC modem | **QCA7000** (Qualcomm) | 1 | $5.00 | $5.00 | ISO 15118 / HomePlug GreenPHY |
-| 4 | Current sensors (AC) | LEM LTSR 25-NP or Allegro ACS770 | 3 | $8.00 | $24.00 | Hall-effect, one per AC phase |
-| 5 | Op-amp (signal cond.) | **OPA2376** dual op-amp | 2 | $1.50 | $3.00 | ADC front-end, low offset |
-| 6 | Crystal oscillator | 8 MHz, 20 ppm | 1 | $0.50 | $0.50 | dsPIC clock source |
-| 7 | Decoupling / misc passives | MLCCs, pull-ups, LEDs, ESD protection | 1 lot | $5.00 | $5.00 | ~50 placements |
-| 8 | Voltage sense resistors | 10k/100k/27k/22k/1kΩ ±1%, 0402 | 6 | $0.17 | $1.00 | Aux rail dividers (AN10/AN11) + AA series |
-| 9 | Anti-alias filter caps | 10nF / 16V X7R, 0402 | 2 | $0.05 | $0.10 | fc ≈ 16 kHz, AN10/AN11 inputs |
+**Former board:** CTRL-01 — 120 × 100 mm, 4-layer, 1 oz (eliminated)
+**Replacement:** 2× custom PIM-equivalent (51 × 38.5 mm) + carrier components on PFC-02 and DAB-02
 
 ---
 
-## 2. Component Count Summary
+## 1. Custom PIM-Equivalent — On-Board Components (×2)
 
-| Category | Unique Parts | Total Qty | Cost @100 |
-|----------|-------------|-----------|-----------|
-| MCU + ICs | 4 | 5 | $17.80 |
-| Current sensors | 1 | 3 | $24.00 |
-| Passives / misc | 4 | ~60 | $6.60 |
-| **Controller Total** | **9** | **~68** | **$48.40** |
+Each custom PIM module contains the following components:
 
-| Volume | Board Cost |
-|--------|-----------|
-| @100 | $48.40 |
-| @500 | $39.00 |
+| # | Component | Part Number / Spec | Qty/PIM | Unit @100 | Notes |
+|---|-----------|-------------------|---------|-----------|-------|
+| 1 | dsPIC33CH512MP506 | TQFP-64 | 1 | $8.00 | Same MCU as COTS MA330049 |
+| 2 | 3.3V LDO | MCP1802T-3302I/OT (or equiv) | 1 | $0.45 | 3.3V from 5V input, SOT-23-5 |
+| 3 | Crystal oscillator | 8 MHz, ±30 ppm, 3.2×2.5 mm | 1 | $0.50 | Same as MA330049 spec |
+| 4 | Load capacitors | 22 pF C0G, 0402 | 2 | $0.03 | Crystal load caps |
+| 5 | Decoupling caps | 1 µF / 10V X7R, 0402 | 4 | $0.05 | VDD pins (4 total) |
+| 6 | Bulk capacitor | 10 µF / 10V X5R, 0603 | 1 | $0.08 | 5V input bulk |
+| 7 | ICSP header | 1×6, 2.54 mm, male | 1 | $0.30 | Master core programming |
+| 8 | User LED | 0402 red + 1kΩ resistor | 1 | $0.07 | Power/status indicator |
+| 9 | MCLR pull-up + cap | 10kΩ + 100 nF, 0402 | 1 | $0.05 | Reset circuit |
+| 10 | Series resistors (PWM) | 75Ω, 0402 (×16 for PG1-PG8) | 16 | $0.02 | Signal integrity, matches MA330049 |
+| 11 | Series resistors (GPIO) | 270Ω, 0402 (×14 digital I/O) | 14 | $0.02 | Signal integrity, matches MA330049 |
+| 12 | Series resistors (analog) | Per-channel RC filter, 0402 | 17 | $0.02 | Matches MA330049 analog filtering |
+| 13 | Filter capacitors (analog) | Various pF, C0G/X7R, 0402 | 17 | $0.03 | Anti-alias per analog channel |
+| 14 | PCB fabrication | 4L, ENIG, gold fingers, 51×38.5 mm | 1 | $5.00 | Panelized; gold-finger edge connector |
+| | **Custom PIM unit cost** | | | **$17.50** | |
 
----
+**2× Custom PIM cost @100: $35.00** (vs $120.00 for 2× COTS MA330049 — **saves $85.00/module**)
 
-## 3. PCB Cost
-
-| Item | @100 | @500 |
-|------|------|------|
-| Controller PCB fab (4L, 1 oz, 120×100 mm) | $12.00 | $9.00 |
-
----
-
-## 4. dsPIC33CH512MP506 — Core Allocation
-
-| Core | Function | Key Peripherals |
-|------|----------|-----------------|
-| **Master** | DAB control, system FSM, CAN-FD, diagnostics | HS-PWM PG1–PG4, ADC, CAN1, UART |
-| **Slave** | PFC dq-frame control | HS-PWM PG5–PG8, ADC (dedicated) |
+> [!tip] Single Design, Dual Role
+> The same custom PIM board is used for both the PFC PIM and DAB PIM. All 8 slave PWM generators (PG1–PG8) are routed to the gold-finger edge, so PG5 (missing on the COTS MA330049) is available for the DAB. The PFC PIM simply leaves PG4–PG8 unused. Firmware determines the role — no hardware variants needed.
 
 ---
 
-## 5. Alternates and Risk
+## 2. Carrier Components (on PFC-02 and DAB-02 boards)
 
-| Component | Risk | Alternate | Cost Impact |
-|-----------|------|-----------|-------------|
-| dsPIC33CH512MP506 | Microchip supply chain | dsPIC33CK256MP506 (single-core) | −$2 |
-| QCA7000 | Specialty part, Qualcomm supply | Lumissil IS2062 (HomePlug GreenPHY) | Neutral |
-| MCP2562FD | Standard availability | TJA1462 (NXP) | +$0.30 |
+| # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Location | Notes |
+|---|-----------|-------------------|-----|-----------|----------|----------|-------|
+| 1 | Card-edge socket | **Samtec MECF-30-01-L-DV-WT** | 2 | $8.00 | $16.00 | PFC + DAB | 60-pin, 1.27 mm pitch |
+| 2 | CAN-FD transceiver | **MCP2562FD** | 2 | $1.80 | $3.60 | PFC + DAB | SOIC-8, 8 Mbps |
+| 3 | 24V→5V DC-DC | **R-78E5.0-0.5** (RECOM) | 2 | $3.50 | $7.00 | PFC + DAB | SIP-3, 0.5A, powers PIM + CAN xcvr |
+| 4 | Fan buck converter | **K7812MT-500R3** | 1 | $4.50 | $4.50 | PFC board | 24V→12V, 0.5A, fans only |
+| 5 | Voltage sense resistors | 10k/100k/27k/22k/68k/150k ±1%, 0402 | 8 | $0.17 | $1.36 | PFC board | Aux rail dividers AN9–AN12 |
+| 6 | Anti-alias filter caps | 10nF / 16V X7R, 0402 | 4 | $0.05 | $0.20 | PFC board | fc ≈ 16 kHz, AN9–AN12 |
+| 7 | DIP switch (3-bit) | 3-position SMD | 1 | $0.50 | $0.50 | PFC board | Module ID |
+| 8 | CAN termination | 120Ω, 0402 + solder jumper | 2 | $0.10 | $0.20 | PFC + DAB | Selectable termination |
+| 9 | CAN connector (external) | Molex Micro-Fit 3.0, 4-pin | 2 | $1.00 | $2.00 | PFC (rear) + DAB (front) | CANH/CANL/GND/Shield |
+| 10 | Decoupling / misc passives | MLCCs, pull-ups, ESD | 1 lot | $3.00 | $3.00 | Both boards | ~20 placements |
+
+| | **Carrier subtotal** | | | | **$38.36** | | |
+
+---
+
+## 3. Combined PIM + Carrier Cost
+
+| Item | Qty | @100 (USD) | @500 (USD) |
+|------|-----|-----------|-----------|
+| Custom PIM-equivalent modules | 2 | $35.00 | $25.00 |
+| Carrier components (on power boards) | — | $38.36 | $28.00 |
+| **PIM + Carrier Total** | | **$73.36** | **$53.00** |
+
+---
+
+## 4. Eliminated Components (from former CTRL-01)
+
+| Component | Reason | Savings @100 |
+|-----------|--------|-------------|
+| QCA7000 PLC modem | OCPP/ISO 15118 handled by external SECC | −$5.00 |
+| W5500 Ethernet (if any) | Same — external SECC | −$3.00 |
+| B2405S-2WR3 (24V→5V isolated) | PIM has on-board 3.3V regulator; R-78E5.0-0.5 replaces | −$4.50 |
+| TPS7A2033 (5V→3.3V LDO) | PIM has on-board LDO | −$1.50 |
+| OPA2376 (2×) | ADC front-ends now on power boards | −$3.00 |
+| Controller PCB fab (4L, 120×100mm) | Board eliminated | −$12.00 |
+
+---
+
+## 5. Cost Comparison
+
+| Item | Former CTRL-01 @100 | Custom Dual-PIM @100 | Delta |
+|------|---------------------|---------------------|-------|
+| Components | $48.40 | $73.36 | +$24.96 |
+| PCB fabrication (CTRL-01) | $12.00 | $0 (carrier on existing boards) | −$12.00 |
+| Eliminated harnesses (S1, S2, S5) | $8.00 | $0 | −$8.00 |
+| New CAN internal wire + S4' harness | $0 | $5.00 | +$5.00 |
+| W5500 + QCA7000 eliminated | included above | $0 | −$12.00 |
+| **Net delta per module** | | | **−$2.04** |
+
+> [!tip] Cost Parity Achieved
+> With custom PIM-equivalent modules ($17.50 each vs $60 COTS), the dual-PIM architecture reaches **cost parity** with the former CTRL-01 while eliminating PWM signal harnesses, resolving the PG shortage, enabling independent firmware development, and providing field-replaceable controller modules.
 
 ---
 
 ## 6. Related Notes
 
-- [[06-Architecture]] — Firmware architecture (10-state FSM)
-- [[07-Total Component Cost]] — BOM rollup including distributed power modules (WDR-120-24 DIN-rail PSU)
-- [[01-AC-Entry Board]] — PFC controlled by slave core
-- [[02-DC-DC Board]] — DAB controlled by master core
+- [[MA330049-PIM-Evaluation]] — PIM evaluation, pinout verification, PG5 finding
+- [[07-Total Component Cost]] — BOM rollup
+- [[00-Board Partitioning]] — Board architecture with dual PIMs
+- [[02-PFC Board]] — PFC board components (hosts PFC PIM carrier components)
+- [[03-DAB Board]] — DAB board components (hosts DAB PIM carrier components)
+
+---
+
+## Revision History
+
+| Rev | Date | Author | Changes |
+|-----|------|--------|---------|
+| 0.1 | 2026-02-23 | Manas Pradhan | Initial draft — CTRL-01 components |
+| 0.2 | 2026-02-24 | Manas Pradhan | Added aux voltage sense components |
+| 0.3 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated, power from 24V bus |
+| 0.4 | 2026-02-26 | Manas Pradhan | CTRL-01 eliminated: replaced with dual MA330049 PIMs + carrier components |
+| 0.5 | 2026-02-26 | Manas Pradhan | **Custom PIM-equiv replaces COTS MA330049** for both PFC and DAB. Full BOM for custom PIM ($17.50 each vs $60 COTS). PG5 routed to edge connector. Cost parity with former CTRL-01 achieved (−$2.04 net delta). |

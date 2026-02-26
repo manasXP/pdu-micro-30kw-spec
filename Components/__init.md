@@ -1,7 +1,7 @@
 ---
 tags: [pdu-micro, components, bom]
 created: 2026-02-23
-updated: 2026-02-24
+updated: 2026-02-26
 ---
 
 # Components
@@ -12,10 +12,10 @@ Board-wise component selection, quantities, and cost analysis for the 30 kW PDU-
 
 | Board | Designation | Notes |
 |-------|-------------|-------|
-| [[01-AC-Entry Board]] | AC-ENTRY-02 | Power entry, EMI filter, MCB |
+| [[01-AC-Entry Board]] | AC-ENTRY-04 | Power entry, EMI filter (MCB moved to cabinet backplane) |
 | [[02-PFC Board]] | PFC-01 | Vienna PFC, DC bus, output contactor |
-| [[03-DC-DC Board]] | DC-DC-01 | 3-phase interleaved DAB converter |
-| [[04-Controller Board]] | CTRL-01 | dsPIC33CH, CAN-FD, ISO 15118 |
+| [[03-DAB Board]] | DAB-01 | 3-phase interleaved DAB converter |
+| [[04-Controller Board\|Custom PIM + Carrier]] | 2× custom PIM-equiv + carrier | Custom PIM replaces COTS MA330049 (routes PG5, $17.50 vs $60 each); carrier on PFC/DAB boards |
 | *(Distributed Power Modules)* | WDR-120-24 + DC-DC modules | COTS — see board-specific docs and [[07-Total Component Cost]] |
 | [[06-Thermal and Mechanical]] | — | Heatsink, fans, enclosure, connectors |
 
@@ -23,14 +23,17 @@ Board-wise component selection, quantities, and cost analysis for the 30 kW PDU-
 
 | Board / Category | @100 (USD) | @500 (USD) |
 |------------------|-----------|-----------|
-| AC-Entry | $160.60 | $130.00 |
+| AC-Entry | $171.60 | $140.00 |
 | PFC | $415.50 | $333.00 |
-| DC-DC | $641.70 | $518.50 |
-| Controller | $48.40 | $39.00 |
+| DAB | $641.70 | $518.50 |
+| Custom PIM + Carrier | $73.36 | $53.00 |
 | Distributed Power Modules | $108.00 | $90.00 |
-| Thermal & Mechanical | $373.50 | $305.00 |
-| PCB + Assembly | $225.00 | $165.00 |
-| **Per-Module Total** | **~$1,967** | **~$1,563** |
+| Thermal & Mechanical | $220.00 | $180.00 |
+| PCB + Assembly | $218.00 | $159.00 |
+| **Per-Module Total** | **~$1,806** | **~$1,436** |
+
+> [!note] Architecture A Impact
+> Module cost reduced by ~$189 (MCB $29.50 + enclosure $90 + fans $60 + misc $9.50 removed; backplane connector $10 added, PCB savings $5). Cabinet backplane adds ~$201/module amortized. See [[13-Architecture A Trade Study]] for net cost analysis.
 
 See [[07-Total Component Cost]] for full cost breakdown, volume pricing, and optimization opportunities.
 

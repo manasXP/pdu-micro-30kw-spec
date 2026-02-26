@@ -1,35 +1,39 @@
 ---
-tags: [pdu, pcb-layout, dc-dc, dab, power-electronics]
+tags: [pdu, pcb-layout, dc-dc, dab, power-electronics, PIM]
 created: 2026-02-22
 status: draft
-aliases: [DC-DC Board Layout, DAB Board]
+aliases: [DAB Board Layout, DAB Board]
 ---
 
-# DC-DC Converter Board — 3-Phase Interleaved Dual Active Bridge (DAB)
+# DAB Board — 3-Phase Interleaved Dual Active Bridge (DAB) + DAB PIM
 
 ## 1. Overview
 
-This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|PFC board]]) down to the 150–1000 VDC output required for EV battery charging.
+This subfolder documents the PCB layout design for the **DC-DC stage** of the 30 kW PDU. The board implements a **3-phase interleaved Dual Active Bridge (DAB) converter** that converts the 920 VDC bus (from the [[07-PCB-Layout/PFC/__init|PFC board]]) down to the 150–1000 VDC output required for EV battery charging.
 
 > [!note] Single Heatsink Mounting
-> The DC-DC board shares a single ~400x280mm heatsink with the PFC board. The P2 bus bar from the PFC board (DC bus) connects at the board input zone, replacing the former connection from the AC-Entry board.
+> The DAB board shares a single ~400x280mm heatsink with the PFC board. The P2 bus bar from the PFC board (DC bus) connects at the board input zone.
 
 > [!note] Per-Phase Gate Drive Power
-> Each DAB phase has its own Mornsun QA2403C-R3S isolated DC-DC module (24V → +18V/−5V, 3W) powering 4× MCP14700 gate drivers. This provides per-phase fault isolation — one module failure only affects one phase. An LM393 UV comparator on each +18V rail feeds the FAULT_DAB line (S2 pin 15).
+> Each DAB phase has its own Mornsun QA2403C-R3S isolated DC-DC module (24V → +18V/−5V, 3W) powering 4× MCP14700 gate drivers. An LM393 UV comparator on each +18V rail feeds the FAULT_DAB line to the DAB PIM FLT1 input.
 
-The DC-DC board is the most layout-critical board in the PDU due to:
+> [!note] DAB PIM Integration
+> The board hosts the **DAB PIM** via a Samtec MECF-30-01-L-DV-WT card-edge socket (PIM dimensions: 51 × 38.5 mm, stands ~47 mm above board), plus an MCP2562FD CAN-FD transceiver. The PIM controls all 6 DAB phase-shift legs (PG1–PG6) with no external harness — all PWM and ADC signals connect directly through the card-edge socket.
+
+> [!note] Custom PIM-Equivalent
+> Both PFC and DAB use the same custom PIM-equivalent board (51 × 38.5 mm), which routes all 8 slave PWM generators (PG1–PG8) to the gold-finger edge — including PG5 that the COTS MA330049 omits. The DAB PIM uses PG1–PG6; PG7–PG8 are available as spares. Custom PIM cost: ~$17.50 each @100. See [[MA330049-PIM-Evaluation]] §9 and [[04-Controller Board]].
+
+The DAB board is the most layout-critical board in the PDU due to:
 - **24 active SiC MOSFETs** across 6 H-bridges (4 per H-bridge × 2 bridges × 3 phases)
 - **High-frequency transformer mounting** with 4 kV isolation requirements
 - **Three interleaved phases** requiring symmetric layout for current sharing
 - **Dual high-voltage domains** (920V primary, up to 1000V secondary) with reinforced insulation between them
 
-> [!tip] DAB ZVS Advantage
-> The DAB topology achieves Zero Voltage Switching (ZVS) through phase-shift control between primary and secondary H-bridges. ZVS eliminates need for mandatory snubber; optional TVS for protection. This relaxes the primary switching node voltage margin compared to hard-switched topologies and simplifies the power loop layout.
-
 ## 2. Board Summary
 
 | Parameter | Value |
 |-----------|-------|
+| **Board Designation** | DAB-02 |
 | **Board Dimensions** | 250 mm × 180 mm |
 | **Layer Count** | 6 layers |
 | **Copper Weights** | L1/L2/L5/L6: 2 oz; L3/L4: 1 oz |
@@ -40,9 +44,12 @@ The DC-DC board is the most layout-critical board in the PDU due to:
 | **Secondary Switches** | 12× MSC080SMA120B 1200V SiC MOSFETs (TO-247), 4 per H-bridge × 3 phases |
 | **Gate Drivers** | Microchip-compatible isolated gate driver (both primary and secondary) |
 | **Gate Drive Modules** | 3× Mornsun QA2403C-R3S (24V→+18V/−5V, 3W each, one per phase) |
-| **Gate Drive UV Detect** | 3× LM393 comparator (threshold ~13V, OR'd to FAULT_DAB) |
+| **Gate Drive UV Detect** | 3× LM393 comparator (threshold ~13V, OR'd to FAULT_DAB → DAB PIM FLT1) |
 | **Transformers** | 3× planar/wound, mounted through PCB cutout or on-board |
 | **Switching Frequency** | ~100–200 kHz (phase-shift modulated) |
+| **PIM Socket** | Samtec MECF-30-01-L-DV-WT (60-pin card-edge) for DAB PIM (MA330049 #2) |
+| **CAN Transceiver** | MCP2562FD (CAN-FD, 8 Mbps) |
+| **5V Supply** | R-78E5.0-0.5 (24V→5V) for PIM + CAN transceiver |
 | **Peak Efficiency Target** | >98% (SiC-based) |
 
 ## 3. Key Design Targets
@@ -51,34 +58,16 @@ The DC-DC board is the most layout-critical board in the PDU due to:
 |--------|--------|-------------|
 | Primary H-bridge loop inductance | ≤8 nH (PCB contribution) | **CRITICAL** |
 | Total primary loop inductance | ~34 nH (incl. package + cap) | **CRITICAL** |
-| Primary overshoot (ZVS mitigated) | Reduced by DAB ZVS operation | High |
 | Secondary H-bridge loop inductance | ≤12 nH (PCB contribution) | **CRITICAL** |
-| Secondary overshoot (ZVS mitigated) | Reduced by DAB ZVS operation | High |
 | Switching node area | ≤1.5 cm² per phase | High |
 | Gate loop inductance | <5 nH | High |
 | Primary–secondary creepage | Per 4 kV reinforced insulation | **CRITICAL** |
 | DC bus to PE clearance | 8 mm clearance, 14 mm creepage | High |
 | Output to PE clearance | 8.5 mm clearance, 15 mm creepage | High |
 | Phase current symmetry | ≤2% imbalance at full load | Medium |
-| Board temperature rise | ≤40°C above ambient (forced air) | Medium |
+| PIM socket to switching node clearance | ≥30 mm | Medium |
 
-## 4. 6-Layer Stack-Up
-
-The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] to simplify fabrication and reduce cost:
-
-| Layer | Function | Weight | Notes |
-|-------|----------|--------|-------|
-| L1 | Top Power | 2 oz | Primary H-bridge, secondary H-bridge, bus bars |
-| L2 | Continuous GND | 2 oz | Unbroken ground reference plane |
-| L3 | Signal | 1 oz | Gate drive signals, control, sensing |
-| L4 | Signal / Power Return | 1 oz | Auxiliary power, additional signal routing |
-| L5 | Power Plane | 2 oz | DC bus distribution, output power |
-| L6 | Bottom Power | 2 oz | Return current paths, additional power |
-
-> [!tip] Stack-Up Standardization
-> Using the identical 6-layer stack-up across both AC-Entry and DC-DC boards enables a single PCB fabrication order with shared layer specifications, reducing lead time and cost.
-
-## 5. Board Zone Map (Top View)
+## 4. Board Zone Map (Top View)
 
 ```
 ┌───────────────────────────────────────────────────────────┐
@@ -109,14 +98,12 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 │  │ C_out_A      │  │ C_out_B      │  │ C_out_C      │     │
 │  └──────────────┘  └──────────────┘  └──────────────┘     │
 ├───────────────────────────────────────────────────────────┤
-│  Output Zone (~30mm)                                       │
-│  [C_out combined] [Output Bus Bar / P3a] [Sense/Ctrl]     │
-│  DC output → P3a → AC-Entry board Zone D (contactor) → P3b│
+│  Output Zone + PIM/Signal Zone (~30mm)                     │
+│  [C_out combined] [Output Bus Bar / P3a]                   │
+│  [DAB PIM Socket] [MCP2562FD] [R-78E5.0] [CAN connectors] │
+│  DC output → P3a → PFC board (contactor) → P3b            │
 └───────────────────────────────────────────────────────────┘
 ```
-
-> [!note] DC Output Routing
-> The DC-DC board output connects to the [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry board]] via P3a (internal bus bar / cable). The output contactor (TE EV200) resides on the AC-Entry board and isolates the vehicle-facing DC output connector (P3b). See [[00-Board Partitioning]] for the complete power interface chain.
 
 ### Connectors
 
@@ -124,47 +111,60 @@ The DC-DC board uses the **same standardized stack-up** as the [[__Workspaces/PD
 |----|--------|--------|------|-----------|
 | P2 | DC bus input from PFC board | 920 VDC, 40 A | Laminated bus bar, M4 bolted | From [[PFC Board]] |
 | P3a | DC output to PFC board (contactor) | 150–1000 VDC, 100 A | M8 stud / bus bar | To [[PFC Board]] |
-| S2 | DAB control harness from Controller | Signal | Molex Pico-Lock 16-pin (PWM, analog sense, fault) | From [[Controller Board]] |
-| P6 | 24V DC input from DIN-rail PSU | Power | Molex Micro-Fit 3.0 2-pin (24V + GND) | From WDR-120-24 via 24V bus |
+| P6 | 24V DC input from DIN-rail PSU | Power | Molex Micro-Fit 3.0 2-pin | From WDR-120-24 |
+| CAN_EXT | External CAN output (front panel) | Signal | Molex Micro-Fit 3.0 4-pin (CANH/CANL/GND/Shield) | External (front panel) |
+| CAN_INT | Internal CAN to PFC board | Signal | Twisted pair wire ~200-250mm (CANH/CANL/GND) | To PFC board |
+| PIM | DAB PIM card-edge socket | Signal + Power | Samtec MECF-30-01-L-DV-WT (60-pin) | Custom PIM-equiv #2 |
+| ICSP | PIM debug/programming | Signal | On-PIM 6-pin header | PICkit / debugger |
+
+## 5. DAB PIM Integration Details
+
+The DAB PIM (MA330049 #2) controls all 6 DAB phase-shift legs:
+
+| PIM Function | Details |
+|-------------|---------|
+| **Master core** | DAB phase-shift control (PG1–PG6, 100 kHz), CC/CV outer loop, DAB FSM, CAN-FD intra-module, diagnostics |
+| **Slave core** | Available for high-priority DAB ISR (optional) or unused |
+| **CAN role** | Intra-module slave (receives commands from PFC PIM) |
+| **ADC channels** | AN0–AN4 (V_out, I_out, I_DAB_ph1/2/3) |
+| **PWM generators** | PG1–PG6 (DAB 6 legs); PG7–PG8 available |
 
 ## 6. Design Document Index
 
 | # | Document | Description |
 |---|----------|-------------|
-| 1 | [[07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] | 6-layer stack-up details, zone map, IPC-2152 trace sizing |
-| 2 | [[07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] | Primary and secondary H-bridge loop inductance analysis, ZVS voltage margins |
-| 3 | [[07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] | Isolated gate driver placement, gate loop optimization, isolation barrier |
-| 4 | [[07-PCB-Layout/DC-DC/04-Thermal Layout|Thermal Layout]] | Heatsinking, thermal vias, airflow path, transformer thermal |
-| 5 | [[07-PCB-Layout/DC-DC/05-EMI-Aware Layout|EMI-Aware Layout]] | Switching node area, phase symmetry, CM current |
-| 6 | [[07-PCB-Layout/DC-DC/06-Creepage and Clearance|Creepage and Clearance]] | Isolation barrier design, DRC net classes, IPC-2221B |
+| 1 | [[07-PCB-Layout/DAB/01-Stack-Up and Layer Assignment\|Stack-Up and Layer Assignment]] | 6-layer stack-up details, zone map |
+| 2 | [[07-PCB-Layout/DAB/02-Power Loop Analysis\|Power Loop Analysis]] | Primary and secondary H-bridge loop inductance, ZVS margins |
+| 3 | [[07-PCB-Layout/DAB/03-Gate Driver Layout\|Gate Driver Layout]] | Isolated gate driver placement, gate loop optimization |
+| 4 | [[07-PCB-Layout/DAB/04-Thermal Layout\|Thermal Layout]] | Heatsinking, thermal vias, airflow, transformer thermal |
+| 5 | [[07-PCB-Layout/DAB/05-EMI-Aware Layout\|EMI-Aware Layout]] | Switching node area, phase symmetry, CM current |
+| 6 | [[07-PCB-Layout/DAB/06-Creepage and Clearance\|Creepage and Clearance]] | Isolation barrier design, DRC net classes |
 
 ## 7. Cross-References
 
-### 7.1 Topology and Component Selection
-- [[01-Topology Selection]] — DAB converter topology rationale and trade-offs
-- [[02-Magnetics Design]] — Transformer and series inductor (Lr) design parameters
+- [[MA330049-PIM-Evaluation]] — PIM evaluation and pinout verification
+- [[00-Board Partitioning]] — Board architecture with dual PIMs
+- [[07-PCB-Layout/PFC/__init|PFC Board (PFC-02)]] — PFC + PFC PIM, CAN interconnect partner
+- [[01-Topology Selection]] — DAB converter topology rationale
+- [[02-Magnetics Design]] — Transformer and series inductor design
 - [[04-SiC Device Thermal Parameters]] — MOSFET Rth_jc, power loss budgets
-
-### 7.2 Companion Board Layout
-- [[07-PCB-Layout/PFC/__init|PFC Board Layout]] — Shares same 6-layer stack-up, similar gate driver approach
-- [[07-PCB-Layout/Controller/04-Power Distribution|Controller Power Distribution]] — 24V bus and on-board converter details
-
-### 7.3 System-Level
-- [[10-Mechanical Integration]] — Enclosure, heatsink mounting, bus bar routing between boards
-- [[09-Protection and Safety]] — OVP, OCP, OTP requirements that influence layout
+- [[06-Firmware Architecture]] — DAB PIM firmware (pdu-dab-firmware)
+- [[10-Mechanical Integration]] — Enclosure, heatsink mounting, bus bar routing
 
 ## 8. Open Issues
 
-- [ ] Transformer mounting method: through-board cutout vs. surface-mount planar — affects zone sizing
-- [ ] Series inductor (Lr) integration: discrete inductor vs. integrated into transformer leakage
-- [ ] Output bus bar routing: direct to connector or through current sensor first
-- [ ] Exact switching frequency range affects EMI filter component sizing on output
+- [ ] Transformer mounting method: through-board cutout vs. surface-mount planar
+- [ ] Series inductor integration: discrete vs. integrated into transformer leakage
+- [ ] PIM socket placement relative to isolation barrier (must be on signal side)
+- [ ] CAN termination strategy for internal wire segment
+- [x] **PG5 not on COTS PIM edge connector** — confirmed via DS50002853A. DAB PIM must be custom PIM-equivalent. See [[MA330049-PIM-Evaluation]] §9.
 
 ## Revision History
 
 | Rev | Date | Author | Changes |
 |-----|------|--------|---------|
 | 0.1 | 2026-02-22 | Manas Pradhan | Initial draft |
-| 0.2 | 2026-02-23 | Manas Pradhan | Migrated to DAB topology with MSC080SMA120B MOSFETs: updated device references, active secondary bridge, gate driver count |
-| 0.3 | 2026-02-24 | Manas Pradhan | Updated for 5-board / single heatsink restructure: P2 bus bar now from PFC board (was AC-Entry), shared ~400x280mm heatsink context |
-| 0.4 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: added 3× per-phase Mornsun QA2403C-R3S gate drive modules (24V→+18V/−5V) fed from 24V DC bus via P6 connector. Added 3× LM393 UV comparators for per-phase fault detection. Updated zone map, cross-references. |
+| 0.2 | 2026-02-23 | Manas Pradhan | Migrated to DAB topology with MSC080SMA120B MOSFETs |
+| 0.3 | 2026-02-24 | Manas Pradhan | Updated for 5-board / single heatsink restructure |
+| 0.4 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: per-phase Mornsun QA2403C-R3S + LM393 UV |
+| 0.5 | 2026-02-26 | Manas Pradhan | **Dual-PIM architecture:** added DAB PIM socket (Samtec MECF-30-01-L-DV-WT), MCP2562FD CAN transceiver, R-78E5.0-0.5 (5V for PIM), CAN external/internal connectors. Removed S2 connector. Board redesignated DAB-02. |

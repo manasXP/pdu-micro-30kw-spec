@@ -8,7 +8,7 @@ status: draft
 
 ## 1. Purpose
 
-This document specifies the thermal design for the AC-ENTRY-02 board (~280×130 mm, 4L, 2 oz, vertical mount). The AC-ENTRY-02 board is a **low-dissipation board** carrying only AC input protection, EMI filter, and MCB components. It is vertically mounted in the intake plenum of the 3U rack enclosure, with no heatsink attachment.
+This document specifies the thermal design for the AC-ENTRY-04 board (~247×130 mm, 4L, 2 oz, vertical mount). The AC-ENTRY-04 board is a **low-dissipation board** carrying only AC input protection and EMI filter components (the former MCB zone has been removed per Architecture A). It is vertically mounted within the cabinet module slot, with no heatsink attachment.
 
 All PFC power stage thermal management (MSCSM120VR1M16CTPAG module heatsink mounting, thermal interface materials, thermal via arrays for power devices, gate driver thermal pours) has moved to the [[07-PCB-Layout/PFC/__init|PFC Board]] (PFC-01) documentation.
 
@@ -24,8 +24,7 @@ All PFC power stage thermal management (MSCSM120VR1M16CTPAG module heatsink moun
 | CM choke core loss | A | ~15 W | Continuous at load | Nanocrystalline core loss from PFC switching harmonics |
 | X/Y capacitor ESR | A | <1 W | Continuous | Film capacitors, very low ESR |
 | PCB copper I squared R | P, A | ~7 W | Continuous at 60 A | Per [[07-PCB-Layout/AC-Entry/02-Power Loop Analysis]] section 6 |
-| MCB contact resistance | MCB | <2 W | Continuous | <0.5 m-ohm at 60 A |
-| **Total steady-state** | | **~32.5 W** | | |
+| **Total steady-state** | | **~30.5 W** | | |
 | **Peak transient (startup)** | | **~230 W** | 3 seconds | NTC inrush dominates |
 
 ### 2.2 Temperature Targets
@@ -43,7 +42,7 @@ All PFC power stage thermal management (MSCSM120VR1M16CTPAG module heatsink moun
 
 ### 3.1 Board Position and Airflow
 
-The AC-ENTRY-02 board is mounted **vertically** in the intake plenum of the 3U rack enclosure. Cool ambient air enters through the rear panel ventilation slots and passes across the AC-Entry board before reaching the PFC and DC-DC heatsinks.
+The AC-ENTRY-04 board is mounted **vertically** within the cabinet module slot. Cool ambient air from the cabinet fan tray passes across the AC-Entry board before reaching the PFC and DAB heatsinks.
 
 ```
     Rear panel (cool air intake)
@@ -65,13 +64,13 @@ The AC-ENTRY-02 board is mounted **vertically** in the intake plenum of the 3U r
 
 ### 3.2 Natural Convection Adequacy
 
-At ~32.5 W steady-state dissipation, natural convection in the intake plenum is adequate (supplemented by forced airflow from intake fans):
+At ~30.5 W steady-state dissipation, natural convection in the intake plenum is adequate (supplemented by forced airflow from the cabinet fan tray):
 
 | Parameter | Value |
 |-----------|-------|
-| Board surface area (both sides) | ~2 x 280 x 130 = ~73,000 mm squared (~730 cm squared) |
+| Board surface area (both sides) | ~2 x 247 x 130 = ~64,220 mm squared (~642 cm squared) |
 | Natural convection coefficient (vertical plate, enclosed) | ~8–12 W/(m squared K) |
-| Estimated board temperature rise (uniform) | 32.5 W / (0.073 m squared x 10 W/(m squared K)) = ~44 C |
+| Estimated board temperature rise (uniform) | 30.5 W / (0.064 m squared x 10 W/(m squared K)) = ~48 C |
 | Ambient temperature (intake) | <=40 C (rack intake, not exhaust) |
 | Estimated max board temp | ~84 C (natural convection); ~65 C with forced airflow |
 
@@ -136,13 +135,10 @@ The CM choke is the dominant heat source on the AC-ENTRY-02 board:
 > [!warning] CM Choke Placement
 > Position the CM choke with maximum exposure to intake airflow. Avoid placing it in a flow shadow behind the NTC discs or relays. Orienting the choke with its winding axis parallel to the airflow direction maximizes convective heat transfer from the winding surfaces.
 
-### 4.4 MCB (Negligible Dissipation)
+### ~~4.4 MCB — REMOVED~~
 
-| Parameter | Value |
-|-----------|-------|
-| Contact resistance | <0.5 m-ohm |
-| I squared R at 60 A | <1.8 W |
-| Thermal management | None required — MCB body has adequate thermal mass |
+> [!warning] MCB Eliminated (Architecture A)
+> The MCB has been removed from the AC-Entry board. Its ~2W dissipation is eliminated. See [[13-Architecture A Trade Study]].
 
 ## 5. Copper Pour Sizing (IPC-2152)
 
@@ -184,10 +180,9 @@ Where current transitions between L1 and L4:
 | NTC thermistors | Self-absorbing (transient) | 200 W (3 s) | Self-limiting | Adequate (bypassed after inrush) |
 | Bypass relays (24V) | Forced convection + Cu pour | 7.5 W total | ~50 C (forced air) | ~15 C to coil max (with forced air) |
 | CM choke | Natural convection + intake airflow | 15 W | ~40 C | 30 C to core max |
-| MCB | Self-cooling | <2 W | Negligible | Large |
 | PCB copper | Conduction + convection | ~7 W | ~15 C (local) | 75 C to Tg |
 
-**Total board dissipation: ~32.5 W steady-state. Forced airflow from intake plenum fans is required for relay coil thermal margin. No dedicated heatsink required.**
+**Total board dissipation: ~30.5 W steady-state. Forced airflow from cabinet fan tray is required for relay coil thermal margin. No dedicated heatsink required.**
 
 ## 7. Cross-References
 

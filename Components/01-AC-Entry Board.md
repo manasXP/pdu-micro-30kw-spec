@@ -4,10 +4,10 @@ created: 2026-02-23
 updated: 2026-02-24
 ---
 
-# AC-Entry Board Components (AC-ENTRY-02)
+# AC-Entry Board Components (AC-ENTRY-04)
 
-**Board:** ~280 × 130 mm, 4-layer, 2 oz, FR4 TG170, ENIG, vertical mount
-**Zones:** P (power entry) → A (EMI filter) → MCB (circuit breaker)
+**Board:** ~247 × 130 mm, 4-layer, 2 oz, FR4 TG170, ENIG, vertical mount
+**Zones:** P (power entry) → A (EMI filter)
 
 > [!note] Scope Reduction
 > AC-ENTRY-02 replaces the former AC-ENTRY-01 (300×180mm, 6L). Zones B (Vienna PFC), C (DC bus caps), and D (DC output/contactor) have migrated to the dedicated PFC board. See [[02-PFC Board]] for those components.
@@ -46,15 +46,22 @@ updated: 2026-02-24
 
 ---
 
-## 3. Zone MCB — Circuit Breaker
+## ~~3. Zone MCB — REMOVED (Architecture A)~~
+
+> [!warning] Zone MCB Eliminated
+> The D-curve 63A MCB ($18), DIN rail segment ($1.50), and P1b output connector ($10) have been removed from the AC-Entry board. Per-module overcurrent protection is now provided by the cabinet backplane (one MCB per slot). See [[13-Architecture A Trade Study]] and [[13-Cabinet Backplane Design]].
+>
+> The P1b bus bar landing pads remain on the board (Zone A output), but the terminal block connector is no longer needed — the bus bar connects directly to Zone A output pads.
+
+---
+
+## 3a. Backplane AC Input Connector (Replaces P1a M6 Studs)
 
 | # | Component | Part Number / Spec | Qty | Unit @100 | Ext @100 | Notes |
 |---|-----------|-------------------|-----|-----------|----------|-------|
-| 11 | D-curve MCB | 63A 3-pole DIN-rail (e.g., Schneider iC60N D63A) | 1 | $18.00 | $18.00 | Rides through 75A inrush |
-| 12 | DIN rail segment | 35 mm steel, 100 mm length | 1 | $1.50 | $1.50 | Standard mounting rail |
-| 13 | P1b output connector | High-current terminal block, 3-phase | 1 | $10.00 | $10.00 | Bus bar landing to PFC board |
+| 11 | Backplane AC connector | 3P+PE blind-mate, 60A, 530 VAC rated | 1 | $10.00 | $10.00 | Replaces former P1a M6 panel-mount studs; mates with cabinet backplane |
 
-**Zone MCB subtotal: $29.50 @100**
+**Backplane connector subtotal: $10.00 @100**
 
 ---
 
@@ -64,13 +71,13 @@ updated: 2026-02-24
 |----------|-------------|-----------|
 | Power entry (Zone P) | 3 | $51.50 |
 | EMI filter (Zone A) | 8 | $110.10 |
-| Circuit breaker (Zone MCB) | 3 | $29.50 |
-| **AC-Entry Total** | **~14** | **$191.10** |
+| Backplane connector | 1 | $10.00 |
+| **AC-Entry Total** | **~12** | **$171.60** |
 
 | Volume | Board Cost |
 |--------|-----------|
-| @100 | $191.10 |
-| @500 | ~$155.00 |
+| @100 | $171.60 |
+| @500 | ~$140.00 |
 
 ---
 
@@ -78,7 +85,7 @@ updated: 2026-02-24
 
 | Item | @100 | @500 |
 |------|------|------|
-| AC-Entry PCB fab (4L, 2 oz, ~280×130 mm) | $45.00 | $32.00 |
+| AC-Entry PCB fab (4L, 2 oz, ~247×130 mm) | $40.00 | $28.00 |
 
 ---
 
@@ -86,4 +93,4 @@ updated: 2026-02-24
 
 - [[02-PFC Board]] — Vienna PFC, DC bus caps, and DC output components (migrated from former Zones B/C/D)
 - [[05-EMI Filter Design]] — Filter design calculations
-- [[02-DC-DC Board]] — Downstream DAB converter
+- [[02-DAB Board]] — Downstream DAB converter

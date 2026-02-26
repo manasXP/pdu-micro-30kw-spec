@@ -90,5 +90,5 @@ created: 2026-02-24
 
 - [[03-Microchip SiC Device Selection]] — PFC module trade study
 - [[01-AC-Entry Board]] — Upstream AC input and EMI filter
-- [[03-DC-DC Board]] — Downstream DAB converter
+- [[03-DAB Board]] — Downstream DAB converter
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/PFC/__init|PFC Board Layout]] — PCB layout documentation

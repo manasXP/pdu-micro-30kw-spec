@@ -33,7 +33,7 @@ Modular slot installation; complies with EN/IEC 61851-23 for DC EVSE up to 1500 
 
 ## Physical and Environmental
 
-- Dimensions: ~482 x 320 x 133.5 mm (3U rack, ~17 kg); fan-cooled, noise ≤65 dB.[[evcharging-station](https://www.evcharging-station.com/sale-12796897-1000v-constant-power-ev-charging-module-30-kw-for-dc-fast-charging-station.html)]​
+- Module: Open-frame sub-assembly (~440 × 320 × 120 mm, ~12 kg) for managed cabinet; 5 modules per cabinet (150 kW).[[evcharging-station](https://www.evcharging-station.com/sale-12796897-1000v-constant-power-ev-charging-module-30-kw-for-dc-fast-charging-station.html)]​
     
 - Temperature: -30°C to +55°C full load; IP20 enclosure (NEMA 3S/IP54 options).esolutions.free2move+1
     
@@ -52,12 +52,13 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 - [[03-DAB Power Transfer Analysis]] -- DAB power transfer analysis, ZVS boundary verification, phase-shift operating map
 - [[04-Thermal Budget]] -- System loss breakdown, junction temperatures, cooling design (draft)
 - [[05-EMI Filter Design]] -- Input EMI filter for EN 55032 Class B, surge protection, inrush limiting (draft)
-- [[06-Firmware Architecture]] -- dsPIC33CH512MP506 firmware: HS-PWM resource map, dual-core ADC, Vienna PFC dq control, DAB phase-shift, CAN stacking protocol, protection, OCPP/ISO 15118 interface
+- [[06-Firmware Architecture]] -- Dual-PIM firmware (PFC PIM + DAB PIM, each MA330049/dsPIC33CH512MP506): per-PIM HS-PWM resource map, dual-core ADC, Vienna PFC dq control, DAB phase-shift, intra/inter-module CAN-FD protocol, protection, OCPP/ISO 15118 via external SECC
 - [[__Workspaces/PDU-ST/docs/06-Firmware-Design/__init|06-Firmware Design]] -- Implementation details: application state machine, power-on sequencing, fault recovery, DAB light-load mode, CAN master stacking, ADC/DMA pipeline, neutral point balancing (7 sub-documents)
 - [[10-Mechanical Integration]] -- Enclosure design, 5-board mounting, heatsink attachment, bus bar routing, airflow path, fan system, connector panel layout, assembly sequence
 - [[07-BOM and Cost Analysis]] -- Per-module BOM, cost breakdown @100/@500 qty, procurement notes, alternates
-- [[Components/__init|Components]] -- Board-wise component selection, quantities, and cost analysis: [[Components/01-AC-Entry Board|AC-Entry]], [[Components/02-PFC Board|PFC]], [[Components/03-DC-DC Board|DC-DC]], [[Components/04-Controller Board|Controller]], [[Components/06-Thermal and Mechanical|Thermal & Mechanical]], [[Components/07-Total Component Cost|Total Cost]]
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] -- 5-board architecture: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] (EMI + power entry + MCB), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/PFC/__init|PFC]] (Vienna PFC + DC bus + contactor), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC]] (DAB), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller]],  6-layer stack-ups, power loop optimization, gate driver layout, thermal management, EMI-aware routing, creepage/clearance
+- [[Components/__init|Components]] -- Board-wise component selection, quantities, and cost analysis: [[Components/01-AC-Entry Board|AC-Entry]], [[Components/02-PFC Board|PFC]], [[Components/03-DAB Board|DAB]], [[Components/04-Controller Board|PIM + Carrier]], [[Components/06-Thermal and Mechanical|Thermal & Mechanical]], [[Components/07-Total Component Cost|Total Cost]]
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/__init|07-PCB Layout]] -- 3-board + 2-PIM architecture: [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/__init|AC-Entry]] (EMI + power entry), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/PFC/__init|PFC]] (Vienna PFC + DC bus + contactor + PFC PIM), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB]] (DAB + DAB PIM), [[__Workspaces/PDU-ST/docs/07-PCB-Layout/Controller/__init|Controller (archived)]]; 6-layer stack-ups, power loop optimization, gate driver layout, thermal management, EMI-aware routing, creepage/clearance
+- [[13-Cabinet Backplane Design]] -- Cabinet backplane concept: per-slot MCBs, AC/DC bus distribution, CAN backplane, mechanical slot definition, cooling
 - [[08-Power-On Sequence and Inrush Management]] -- Startup/shutdown sequence, inrush analysis, NTC pre-charge, output contactor, cold-start verification
 - [[09-Protection and Safety]] -- OVP/OCP/OTP/short-circuit/ground-fault protection design, insulation coordination, surge immunity, hipot requirements, safety compliance matrix (IEC 61851-23, IEC 62368-1, UL 2202)
 - [[__Workspaces/PDU-ST/docs/11-Test-Plan/__init|11-Test Plan]] -- Board-level test procedure (lab bring-up, per-board pass/fail criteria), end-to-end test plan (requirements traceability, type tests per standards, environmental qualification, HALT/burn-in, communication validation, charging profiles, production test spec, certification matrix)
@@ -68,7 +69,8 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 | Repo | URL | Contents |
 |------|-----|----------|
 | **pdu-micro-docs** | https://github.com/manasXP/pdu-micro-docs | Design documentation, project management (this workspace) |
-| **pdu-micro-firmware** | https://github.com/manasXP/pdu-micro-firmware | dsPIC33CH512MP506 embedded C — HS-PWM, PFC/DAB control, CAN stacking, OCPP interface |
+| **pdu-pfc-firmware** | https://github.com/manasXP/pdu-pfc-firmware | PFC PIM (MA330049 #1) — Vienna PFC control, system FSM, CAN master, relay/contactor/fan |
+| **pdu-dab-firmware** | https://github.com/manasXP/pdu-dab-firmware | DAB PIM (MA330049 #2) — DAB phase-shift control, CC/CV loop, CAN slave |
 
 > [!note] Workspace sync
 > This Obsidian vault syncs via iCloud. The `pdu-micro-docs` git repo tracks the same workspace folder for version control and collaboration.
@@ -94,3 +96,5 @@ For medical/precision applications like your robotics work, prioritize SiC-based
 | 0.3 | 2026-02-23 | Manas Pradhan | Updated for 4-board architecture (AC-Entry merger), removed KiCad references (superseded by Rev 0.5 5-board restructure) |
 | 0.4 | 2026-02-24 | Manas Pradhan | Added Components folder with board-wise component selection, quantities, cost analysis |
 | 0.5 | 2026-02-24 | Manas Pradhan | Restructured to 5-board architecture (AC-Entry + PFC split), single heatsink, 3U rack enclosure (482 x 320 x 133.5 mm) |
+| 0.6 | 2026-02-26 | Manas Pradhan | **Dual-PIM architecture:** CTRL-01 eliminated, replaced by 2× MA330049 PIMs on PFC and DAB boards. Firmware split into pdu-pfc-firmware + pdu-dab-firmware. Updated PCB layout, component, and firmware references. |
+| 0.7 | 2026-02-26 | Manas Pradhan | **Architecture A migration:** Module becomes open-frame sub-assembly for managed cabinet. AC-Entry MCB removed (→ cabinet backplane per-slot MCB). AC-ENTRY-03 → AC-ENTRY-04 (~247mm). Added cabinet backplane design doc. |

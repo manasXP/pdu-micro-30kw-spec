@@ -402,10 +402,10 @@ The secondary uses 1200V-rated devices (same as primary), so decoupling capacito
 
 ## 8. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board-level design targets
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — Layer usage for power loop routing
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Gate loop interaction with power loop
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/05-EMI-Aware Layout|EMI-Aware Layout]] — Switching node area limits derived from this analysis
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board-level design targets
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — Layer usage for power loop routing
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/03-Gate Driver Layout|Gate Driver Layout]] — Gate loop interaction with power loop
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/05-EMI-Aware Layout|EMI-Aware Layout]] — Switching node area limits derived from this analysis
 - [[01-Topology Selection]] — DAB topology choice and operating conditions
 - [[04-SiC Device Thermal Parameters]] — MOSFET switching characteristics (dI/dt, C_oss)
 

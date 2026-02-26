@@ -147,7 +147,7 @@ T_j_max = 175°C → margin = 99°C (excellent)
 
 ## 5. Transformer Thermal Design
 
-The transformers are the **largest individual heat sources** on the DC-DC board, each dissipating 30–50 W of combined core and winding losses.
+The transformers are the **largest individual heat sources** on the DAB board, each dissipating 30–50 W of combined core and winding losses.
 
 ### 5.1 Mounting Options and Thermal Paths
 
@@ -259,7 +259,7 @@ The PCB cutout removes copper and FR-4 material, affecting nearby component cool
 
 ### 8.1 Forced-Air Cooling Architecture
 
-The PDU enclosure uses forced-air cooling with fans drawing air across the boards. The airflow direction across the DC-DC board is designed to cool the **lowest-power components first** (entering cool air) and **highest-power components last** (where the air is warmest but the components have the highest temperature ratings):
+The PDU enclosure uses forced-air cooling with fans drawing air across the boards. The airflow direction across the DAB board is designed to cool the **lowest-power components first** (entering cool air) and **highest-power components last** (where the air is warmest but the components have the highest temperature ratings):
 
 ```
   AIR INLET (cool)
@@ -297,7 +297,7 @@ The PDU enclosure uses forced-air cooling with fans drawing air across the board
 
 | Parameter | Value | Notes |
 |-----------|-------|-------|
-| Required airflow | 15–25 CFM across DC-DC board | Depends on heatsink fin design |
+| Required airflow | 15–25 CFM across DAB board | Depends on heatsink fin design |
 | Air velocity at components | 2–3 m/s minimum | Below MOSFET heatsink fins |
 | Pressure drop budget | 5–10 Pa across board | Typical for 40 mm axial fans |
 | Fan specification | 2× 80 mm, 12V, 25 CFM each | Redundant; one fan sustains derating |
@@ -316,7 +316,7 @@ Per the PDU specification, thermal derating begins at **55°C ambient**:
 
 ## 9. IPC-2152 Thermal Trace Sizing Summary
 
-Consolidated from [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]], with thermal context:
+Consolidated from [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]], with thermal context:
 
 | Current Path | Current (A) | Layer | Cu Weight | Min Width (mm) | ΔT Target (°C) |
 |-------------|-------------|-------|-----------|-----------------|-----------------|
@@ -397,10 +397,10 @@ Before fabrication, perform a thermal simulation to validate the layout:
 
 ## 12. Cross-References
 
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/__init|DC-DC Board Overview]] — Board dimensions and specifications
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — IPC-2152 trace widths
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/02-Power Loop Analysis|Power Loop Analysis]] — Power loop optimization
-- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DC-DC/03-Gate Driver Layout|Gate Driver Layout]] — Driver thermal vias
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/__init|DAB Board Overview]] — Board dimensions and specifications
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/01-Stack-Up and Layer Assignment|Stack-Up and Layer Assignment]] — IPC-2152 trace widths
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/02-Power Loop Analysis|Power Loop Analysis]] — Power loop optimization
+- [[__Workspaces/PDU-ST/docs/07-PCB-Layout/DAB/03-Gate Driver Layout|Gate Driver Layout]] — Driver thermal vias
 - [[__Workspaces/PDU-ST/docs/07-PCB-Layout/AC-Entry/04-Thermal Layout|AC-Entry Thermal Layout]] — Shared heatsink and airflow architecture
 - [[10-Mechanical Integration]] — Enclosure, heatsink, fan specifications
 - [[04-SiC Device Thermal Parameters]] — MOSFET Rth_jc values and Tj_max
