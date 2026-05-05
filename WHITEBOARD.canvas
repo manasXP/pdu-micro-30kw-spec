@@ -1,6 +1,7 @@
 {
 	"nodes":[
-		{"id":"a195e2a85c9a5243","x":-160,"y":-253,"width":250,"height":133,"color":"1","type":"text","text":"How will 1 controller card work for both AC DC and DC DC PCBS? "}
+		{"id":"ea0100483cf1559b","x":-280,"y":-400,"width":250,"height":60,"type":"text","text":"Review all notes"},
+		{"id":"1bf5d7e83543652f","x":-220,"y":-300,"width":250,"height":64,"type":"text","text":"Confirm availability of Gerber, BOM and Firmware"}
 	],
 	"edges":[]
 }
