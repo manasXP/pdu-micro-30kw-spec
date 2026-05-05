@@ -30,7 +30,7 @@ This document consolidates every component specified across the design documents
 | PFC topology | 3-phase Vienna PFC, discrete 700 V mSiC MOSFETs + 1200 V mSiC Schottky diodes (per MSCSICPFC/REF5, DS50002952B). Rev 0.9 PFC BOM line items still under refresh — see banner. |
 | DC-DC topology | 3-leg interleaved DAB per Microchip 11 kW DAB DS70005603A × 3, bus-paralleled, 120° phase-shift. Per leg: 8× MSC025SMA120B4 (4 primary + 4 active-secondary), 1× Payton 63166 main TX + 1× 63296 shim. Total: 24 SiC FETs, 3 main TX + 3 shim. |
 | PFC controller | 1× dsPIC33AK DSC (single-core, DP-FP, integrated CAN-FD), on-board on PFC-02 — no PIM |
-| DC-DC controllers | 4× dsPIC33CK256MP506: 1× supervisor (CC/CV outer loop, leg arbitration, 120° SYNC, CAN-FD master) + 3× per-leg slaves (PG1–PG4 SPS phase-shift, primary + active-secondary H-bridges, ZVS monitor, adaptive F_sw 65–230 kHz). All on-board on DCDC-02. |
+| DC-DC controllers | 4× dsPIC33CK256MP506: 1× supervisor on the **Controller board** (CC/CV outer loop, leg arbitration, 120° SYNC, CAN-FD master) + 3× per-leg slaves on **DCDC-02** secondary side (PG1–PG4 SPS phase-shift, primary + active-secondary H-bridges, ZVS monitor, adaptive F_sw 65–230 kHz). |
 | Output voltage | 150–900 VDC, 0–60 A (30 kW constant-power 500–900 V; current-limited below 500 V). 750 V internal DC bus. |
 | Excludes | Test fixtures, development tools, certification costs, NRE tooling (noted separately) |
 

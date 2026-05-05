@@ -30,13 +30,14 @@ Design documentation for a **30 kW DC fast-charging power module** intended for 
 
 ## Multi-Board Architecture
 
-The PDU is split into 3 PCBs + a DIN-rail PSU, housed as an open-frame module in a managed cabinet with a single shared heatsink:
+The PDU is split into 4 PCBs + a DIN-rail PSU, housed as an open-frame module in a managed cabinet with a single shared heatsink:
 
 | Board | Designation | Function | Layers | Size | Mount |
 |-------|-------------|----------|--------|------|-------|
 | **AC-Entry** | AC-ENTRY-04 | AC input protection, EMI filter (MCB on cabinet backplane) | 4 | ~247 × 130 mm | Vertical, in cabinet slot |
-| **PFC** | PFC-02 | Vienna PFC (6× 700 V mSiC MOSFETs + 12× 1200 V mSiC Schottky, per MSCSICPFC/REF5 DS50002952B), DC bus caps (750 V nominal), DC output contactor, dsPIC33AK controller | 6 | ~250 × 180 mm | Heatsink, horizontal |
-| **DC-DC** | DCDC-02 | 3-leg interleaved DAB per DS70005603A × 3: 24× MSC025SMA120B4, 3× Payton 63166 main TX + 3× Payton 63296 shim inductor, 3× dsPIC33CK256MP506 per-leg slaves + 1× dsPIC33CK256MP506 supervisor (V_BUS via PFC CAN-FD; no per-leg primary sense MCU) | 6 | ~460 × 300 mm | Heatsink, horizontal |
+| **PFC** | PFC-02 | Vienna PFC (6× 700 V mSiC MOSFETs + 12× 1200 V mSiC Schottky, per MSCSICPFC/REF5 DS50002952B), DC bus caps (750 V nominal), DC output contactor, on-board dsPIC33AK controller | 6 | ~250 × 180 mm | Heatsink, horizontal |
+| **DC-DC** | DCDC-02 | 3-leg interleaved DAB per DS70005603A × 3: 24× MSC025SMA120B4, 3× Payton 63166 main TX + 3× Payton 63296 shim inductor, 3× on-board per-leg dsPIC33CK256MP506 slaves on secondary side (V_BUS via PFC CAN-FD; no per-leg primary sense MCU) | 6 | ~460 × 300 mm | Heatsink, horizontal |
+| **Controller** | Controller | DC-DC supervisor 1× dsPIC33CK256MP506 (CC/CV outer loop, 3-leg arbitration, 120° SYNC distribution) + intra-module CAN-FD hub (5 nodes: PFC + supervisor + 3 leg slaves) | 4 | ~100 × 80 mm | Piggyback (mounts on PFC-02 or shared with DIN-rail PSU in cabinet) |
 | **DIN-Rail PSU** | WDR-120-24 | Meanwell 24V/5A/120W centralized SELV supply | — | ~40 × 125 × 114 mm | DIN rail |
 
 **Estimated module cost:** ~$1,950–2,100 @100 qty, ~$1,500–1,600 @500 qty *(Rev 1.0 DAB migration; DC-DC stage rises from ~$363 Polymorphic to ~$950 DAB due to 24× SiC FETs + 3× magnetics — refreshed BOM pending)*
