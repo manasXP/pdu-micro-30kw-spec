@@ -45,6 +45,9 @@ From [[__Workspaces/Energy/PDU/PDU-Micro-30KW/PDU-Micro-30KW-TCC/Testing/__init]
 
 Type D is preferred over Type C because the NTC-limited inrush peak (~75 A per phase at 530 VAC) is only 1.2× the breaker rating — well below the Type D magnetic trip threshold of 630 A. Type B or C breakers at 63 A would also not nuisance-trip at 75 A peak (their magnetic thresholds start at 189 A and 315 A respectively), but Type D provides the widest margin for cold-start scenarios and capacitor charging transients.
 
+> [!note] Aggregate Inrush Across 5 Modules (Cabinet Sequencing)
+> Per-module NTC inrush is ~71 A peak/phase. With 5 modules cold-starting simultaneously, aggregate AC inrush at the cabinet main contactor would peak at ~355 A/phase. The cabinet Main ECU bounds this by closing the per-slot K-PM contactors with **≥150 ms stagger** between modules, so only one module's inrush peak is on the line at a time. Cabinet-level sequencing is owned by DCFC — see [[__Workspaces/Energy/DCFC/DCFC-Spec/docs/Hardware/04 - Backplane Power Management|DCFC backplane sequencing]] §5.1.
+
 ### 1.2 DC Bus Capacitance
 
 From [[__Workspaces/Energy/PDU/PDU-Micro-30KW/PDU-Micro-30KW-Spec/docs/Common/07-BOM and Cost Analysis]] §5:
@@ -486,3 +489,4 @@ At −30°C, inrush is ~41 A peak — **less** than the 63 A breaker continuous 
 | 1.2 | 2026-02-24 | Manas Pradhan | Aux PSU eliminated: updated T0 startup to WDR-120-24 DIN-rail PSU. Replaced flyback references with centralized 24V bus architecture. |
 | 2.0 | 2026-03-12 | Manas Pradhan | Polymorphic: duty-cycle ramp, output 650 VDC. |
 | **3.0** | **2026-04-22** | **Manas Pradhan** | **Rev 1.0 DAB migration.** DC-DC stage now 3 interleaved DAB legs per DS70005603A × 3. Sequential per-leg enable (Leg A → B → C @ 100 ms intervals) orchestrated by DC-DC supervisor. Per-leg soft-start uses SPS phase-shift θ ramp from 0 → setpoint at 1 V/ms V_OUT slew cap (DS70005603A §2 user-note). Output voltage ceiling 650 → 900 VDC. PFC bus setpoint 700 → 750 V. Output contactor uprated 650 V / 100 A → 1000 V / 100 A. Gate-driver count across DC-DC rises from 7 channels (Polymorphic) to 24 channels (3 legs × 8 FETs × isolated driver). Startup time envelope remains ≤ 6 s. |
+| 3.1 | 2026-05-06 | Manas Pradhan | Added cabinet-level aggregate inrush note in §1.1: DCFC sequences K-PM1..5 with ≥150 ms stagger to bound 5-module aggregate AC inrush. Cross-link to DCFC backplane doc 04 added. |

@@ -47,6 +47,11 @@ Each slot has its own 63A 3-pole MCB on the cabinet DIN rail. The MCB provides:
 - Firmware failure backstop — hardware-level protection
 - Short-circuit protection (magnetic trip at 630–1260 A for D-curve)
 
+> [!info] Authoritative Rating
+> 63 A Type D is the authoritative per-slot MCB rating across both projects. The DCFC cabinet specs ([[__Workspaces/Energy/DCFC/DCFC-Spec/docs/Components/07 - AC Input and Protection|DCFC doc 07]] §2.3, [[__Workspaces/Energy/DCFC/DCFC-Spec/docs/Hardware/04 - Backplane Power Management|DCFC doc 04]] §4.1) have been brought into sync with this rating. Prior 50 A Type C entries in DCFC docs were inconsistent and are obsolete.
+
+Per-slot K-PM contactors live on the cabinet downstream of the MCB; the Main ECU closes them with **≥150 ms stagger** between modules to bound aggregate AC inrush across 5 cold modules. See [[__Workspaces/Energy/DCFC/DCFC-Spec/docs/Hardware/04 - Backplane Power Management|DCFC backplane sequencing]] §5.1.
+
 ### 2.3 AC Bus Bars
 
 | Parameter | Value |
